@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useRef } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
@@ -10,6 +11,8 @@ import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { formatDate, formatTime, isSameDayInZone, toClinicDateTime } from '@/lib/datetime/index.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
+import { AppointmentButtons } from '../actions/AppointmentButtons.tsx';
+import { useStatusActions } from '../actions/use-status-actions.tsx';
 import { useAppointment, type Appointment } from '../api/appointments.ts';
 import { PatientName, PractitionerName } from '../AppointmentPeople.tsx';
 import { StatusLabel } from '../StatusLabel.tsx';
@@ -44,15 +47,26 @@ function Details({
     : t`${endTime} (next day)`;
   const cancelledOn = cancelledAt ? moment(cancelledAt) : undefined;
   const day = toClinicDateTime({ iso: startsAt, timeZone }).date;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const actions = useStatusActions({ focusTarget: heading });
 
   return (
     <>
       <BackToAppointments href={`/appointments?branch=${branch.id}&date=${day}`} />
-      <h1>{t`Appointment`}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {t`Appointment`}
+      </h1>
+      {actions.feedback}
       {cancelledOn && (
         <p className="font-semibold">{t`Cancelled on ${cancelledOn}: ${cancelReason ?? ''}`}</p>
       )}
       {timeZone !== clinicZone && <p>{t`Times are in ${timeZone}.`}</p>}
+      <AppointmentButtons
+        appointment={appointment}
+        timeZone={timeZone}
+        actions={actions}
+        primaryEdit
+      />
       <dl className="flex flex-col gap-3">
         <DetailRow label={t`Status`}>
           <StatusLabel status={status} />
@@ -126,9 +140,12 @@ export function AppointmentPage({ appointmentId }: { appointmentId: string }) {
   const appointment = useAppointment(appointmentId);
 
   if (appointment.isPending) return <LoadingState label={t`Loading the appointment…`} />;
+  // Also when it was read before and is gone now.
+  if (appointment.isError && isAppointmentNotFound(asApiError(appointment.error))) {
+    return <AppointmentNotFound />;
+  }
   if (!appointment.data) {
     const error = asApiError(appointment.error);
-    if (isAppointmentNotFound(error)) return <AppointmentNotFound />;
     return (
       <ErrorState
         message={messageForError(error)}

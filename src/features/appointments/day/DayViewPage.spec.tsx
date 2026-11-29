@@ -514,6 +514,20 @@ describe('DayViewPage: the rows', () => {
   });
 });
 
+describe('DayViewPage: the week', () => {
+  it('links to the week of the shown day, with the same branch and filters', async () => {
+    serve();
+    renderWithProviders(
+      <Harness initial={{ date: '2026-12-10', practitioner: MAYA, status: 'closed' }} />,
+    );
+    await screen.findByRole('combobox', { name: 'Branch' });
+    expect(screen.getByRole('link', { name: 'Week view' })).toHaveAttribute(
+      'href',
+      `/appointments/week?branch=${MAIN}&from=2026-12-10&practitioner=${MAYA}&status=closed`,
+    );
+  });
+});
+
 describe('DayViewPage: booking', () => {
   const manage = () => {
     signIn({ permissions: [...ALL, 'appointments.manage'] });
@@ -542,6 +556,109 @@ describe('DayViewPage: booking', () => {
     await table();
     expect(screen.queryByRole('link', { name: 'Book an appointment' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Register a walk-in' })).not.toBeInTheDocument();
+  });
+});
+
+describe('DayViewPage: the status buttons', () => {
+  const manage = () => {
+    signIn({ permissions: [...ALL, 'appointments.manage'] });
+  };
+
+  it('offers each row its buttons, and none to someone who may only read', async () => {
+    serve();
+    const first = renderWithProviders(<Harness />);
+    await table();
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Check in/ })).not.toBeInTheDocument();
+    first.unmount();
+    manage();
+    const { container } = renderWithProviders(<Harness />);
+    const rows = await table();
+    expect(
+      within(rows).getByRole('button', { name: 'Check in Juan Dela Cruz' }),
+    ).toBeInTheDocument();
+    expect(
+      within(rows).getByRole('button', { name: 'Cancel appointment for Juan Dela Cruz' }),
+    ).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('drops a cancelled row from the Active tab and reads the day again', async () => {
+    manage();
+    const { requests } = serve();
+    let cancelled = false;
+    server.use(
+      http.get(`${API}/appointments`, ({ request }) => {
+        requests.push(new URL(request.url));
+        const data = cancelled ? [] : [appointmentAnswer()];
+        return HttpResponse.json({
+          data,
+          meta: { page: 1, pageSize: 100, totalItems: data.length, totalPages: 1 },
+        });
+      }),
+      http.post(`${API}/appointments/:id/cancel`, () => {
+        cancelled = true;
+        return HttpResponse.json({ data: appointmentAnswer({ status: 'cancelled' }) });
+      }),
+    );
+    renderWithProviders(<Harness />);
+    await user().click(
+      await screen.findByRole('button', { name: 'Cancel appointment for Juan Dela Cruz' }),
+    );
+    await user().click(screen.getByRole('radio', { name: 'Booked by mistake' }));
+    await user().click(screen.getByRole('button', { name: 'Cancel appointment' }));
+    expect(await screen.findByText('No appointments on this day')).toBeInTheDocument();
+    expect(requests.length).toBeGreaterThan(1);
+  });
+
+  it('keeps the notice about a stale row after the row has left the list', async () => {
+    manage();
+    serve();
+    let changed = false;
+    server.use(
+      http.get(`${API}/appointments`, () => {
+        const data = changed ? [] : [appointmentAnswer()];
+        return HttpResponse.json({
+          data,
+          meta: { page: 1, pageSize: 100, totalItems: data.length, totalPages: 1 },
+        });
+      }),
+      http.get(`${API}/appointments/:id`, () =>
+        HttpResponse.json({ data: appointmentAnswer({ status: 'cancelled' }) }),
+      ),
+      http.post(`${API}/appointments/:id/check-in`, () => {
+        changed = true;
+        return HttpResponse.json(
+          { error: { status: 409, code: 'VERSION_CONFLICT', message: 'x', requestId: 'r' } },
+          { status: 409 },
+        );
+      }),
+    );
+    renderWithProviders(<Harness />);
+    await user().click(await screen.findByRole('button', { name: 'Check in Juan Dela Cruz' }));
+    expect(await screen.findByText('No appointments on this day')).toBeInTheDocument();
+    const notice = screen.getByTestId('action-problem');
+    expect(notice).toHaveTextContent('Juan Dela Cruz');
+    expect(await within(notice).findByText('Cancelled')).toBeInTheDocument();
+  });
+});
+
+describe('DayViewPage: narrow screens', () => {
+  it('shows cards, not a table, below 1280 px', async () => {
+    // Wider than a tablet's 48em, narrower than the table needs.
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes('48em'),
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    serve();
+    renderWithProviders(<Harness />);
+    expect(await screen.findByRole('list', { name: 'Appointments' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });
 

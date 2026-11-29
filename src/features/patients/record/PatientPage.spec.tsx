@@ -499,7 +499,43 @@ describe('PatientPage: booking a visit', () => {
       platformRole: 'none',
       practitionerProfileId: null,
     });
+    const empty = { data: [], meta: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } };
+    server.use(
+      http.get(`${API}/patients/p1/appointments`, () => HttpResponse.json(empty)),
+      http.get(`${API}/branches`, () => HttpResponse.json(empty)),
+    );
   };
+
+  it('shows the visits, also of an archived patient', async () => {
+    booker();
+    serve({ archivedAt: '2026-02-01T00:00:00.000Z', archiveReason: 'Moved away' });
+    render();
+    await heading();
+    expect(section('Visits')).toBeInTheDocument();
+    expect(await screen.findByText('No upcoming visits')).toBeInTheDocument();
+  });
+
+  it('shows no visits section without appointments.read', async () => {
+    serve();
+    render();
+    await heading();
+    expect(screen.queryByRole('region', { name: 'Visits' })).not.toBeInTheDocument();
+  });
+
+  it('asks for no visits of a patient it cannot find', async () => {
+    booker();
+    // An unexpected request fails the test.
+    server.resetHandlers();
+    server.use(
+      http.get(`${API}/patients/p1`, () => errorBody(404, 'NOT_FOUND')),
+      http.get(`${API}/tenant`, () => HttpResponse.json({ data: { timezone: 'Asia/Manila' } })),
+    );
+    render();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'We could not find this patient' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Visits' })).not.toBeInTheDocument();
+  });
 
   it('opens the booking form with the patient, for someone who may book', async () => {
     booker();

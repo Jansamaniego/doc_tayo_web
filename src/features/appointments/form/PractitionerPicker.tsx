@@ -21,8 +21,11 @@ export function PractitionerPicker({
   value,
   onChange,
   error,
+  booked,
 }: {
   everyone: DirectoryEntry[];
+  /** The practitioner an appointment already has, offered even when the list no longer holds them. */
+  booked?: { value: string; label: string } | undefined;
   /** Membership ids of those with hours at the branch. */
   atBranch: Set<string>;
   branchName: string | undefined;
@@ -47,7 +50,7 @@ export function PractitionerPicker({
       value={value}
       onChange={onChange}
       emptyOption={t`Choose a practitioner`}
-      options={[]}
+      options={booked && !choices.some((choice) => choice.value === booked.value) ? [booked] : []}
       groups={[
         { label: t`Works at ${name}`, options: here },
         { label: t`Other practitioners`, options: elsewhere },

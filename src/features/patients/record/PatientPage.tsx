@@ -8,6 +8,7 @@ import { useSession } from '@/api/session/session-store.ts';
 import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { PatientVisits } from '@/features/appointments/PatientVisits.tsx';
 import { useClinicTimeZone } from '@/features/staff/api/clinic-time-zone.ts';
 import { todayInZone } from '@/lib/datetime/index.ts';
 import { ageOn } from '@/lib/datetime/plain-date.ts';
@@ -150,6 +151,8 @@ function PatientRecord({ patient }: { patient: Patient }) {
       <Section title={t`Front desk notes (not medical)`}>
         <p className="whitespace-pre-wrap break-words">{patient.notes ?? t`None recorded`}</p>
       </Section>
+
+      <PatientVisits patientId={patient.id} />
     </div>
   );
 }

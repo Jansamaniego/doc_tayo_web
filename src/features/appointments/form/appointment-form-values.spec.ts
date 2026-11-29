@@ -4,7 +4,11 @@ import {
   bookingEnd,
   bookingLength,
   bookingProblems,
+  editMinutes,
+  editProblems,
+  editValues,
   toBookRequest,
+  toChanges,
   type BookingValues,
 } from './appointment-form-values.ts';
 
@@ -199,5 +203,95 @@ describe('bookingLength', () => {
     expect(length({ end: '08:00' })).toBeUndefined();
     expect(length({ start: '' })).toBeUndefined();
     expect(length({ date: '' })).toBeUndefined();
+  });
+});
+
+describe('editing', () => {
+  /** 9:00 to 9:45 AM on 7 December in Manila. */
+  const booked = {
+    branchId: 'b1',
+    patient: { id: 'p1' },
+    practitioner: { membershipId: 'm1' },
+    service: { id: 's1' },
+    startsAt: '2026-12-07T01:00:00.000Z',
+    endsAt: '2026-12-07T01:45:00.000Z',
+    reason: 'Follow-up',
+  } as Parameters<typeof editValues>[0]['appointment'];
+  const base = editValues({ appointment: booked, timeZone: MANILA });
+  const length = (serviceId: string, usual?: number) =>
+    editMinutes({ appointment: booked, serviceId, usual });
+  const changes = (over: Partial<BookingValues>, minutes = 45) =>
+    toChanges({ appointment: booked, values: { ...base, ...over }, minutes, timeZone: MANILA });
+  const problemsOf = (over: Partial<BookingValues>, now = NOW) =>
+    editProblems({
+      appointment: booked,
+      values: { ...base, ...over },
+      minutes: 45,
+      timeZone: MANILA,
+      now,
+    }).map(({ field }) => field);
+
+  it('starts from the appointment, in the branch’s zone', () => {
+    expect(base).toEqual({
+      kind: 'scheduled',
+      branchId: 'b1',
+      patientId: 'p1',
+      practitionerId: 'm1',
+      serviceId: 's1',
+      date: '2026-12-07',
+      start: '09:00',
+      end: undefined,
+      nextDay: false,
+      reason: 'Follow-up',
+    });
+    expect(
+      editValues({ appointment: { ...booked, service: null, reason: null }, timeZone: MANILA }),
+    ).toMatchObject({ serviceId: '', reason: '' });
+  });
+
+  it('keeps the booked length until another service is chosen', () => {
+    expect(length('s1', 15)).toBe(45);
+    expect(length('s2', 90)).toBe(90);
+    expect(length('', undefined)).toBe(30);
+  });
+
+  it('sends nothing for nothing changed', () => {
+    expect(changes({})).toEqual({});
+    expect(changes({ reason: '  Follow-up ' })).toEqual({});
+    expect(changes({ end: '09:45' })).toEqual({});
+  });
+
+  it.each([
+    [{ practitionerId: 'm2' }, { practitionerMembershipId: 'm2' }],
+    [{ serviceId: '' }, { serviceId: null }],
+    [{ reason: ' ' }, { reason: null }],
+    [{ reason: ' New ' }, { reason: 'New' }],
+  ])('sends only what changed: %j', (over, expected) => {
+    expect(changes(over)).toEqual(expected);
+  });
+
+  it.each([
+    [{ start: '10:00' }, '2026-12-07T02:00:00.000Z', '2026-12-07T02:45:00.000Z'],
+    [{ date: '2026-12-08' }, '2026-12-08T01:00:00.000Z', '2026-12-08T01:45:00.000Z'],
+    [{ end: '10:00' }, '2026-12-07T01:00:00.000Z', '2026-12-07T02:00:00.000Z'],
+    [{ start: '23:30' }, '2026-12-07T15:30:00.000Z', '2026-12-07T16:15:00.000Z'],
+  ])('sends both times when one changed: %j', (over, startsAt, endsAt) => {
+    expect(changes(over)).toEqual({ startsAt, endsAt });
+  });
+
+  it('judges the times only when they changed', () => {
+    // A week later the appointment is long past, and its purpose may still be corrected.
+    const later = new Date('2026-12-14T00:00:00.000Z');
+    expect(problemsOf({ reason: 'Corrected' }, later)).toEqual([]);
+    expect(problemsOf({ start: '10:00' }, later)).toEqual(['endsAt']);
+    expect(problemsOf({ end: '08:00' })).toEqual(['endsAt']);
+    expect(problemsOf({ date: '', start: '' })).toEqual(['date', 'startsAt', 'endsAt']);
+  });
+
+  it('requires a practitioner and limits the purpose', () => {
+    expect(problemsOf({ practitionerId: '', reason: 'x'.repeat(201) })).toEqual([
+      'practitionerMembershipId',
+      'reason',
+    ]);
   });
 });

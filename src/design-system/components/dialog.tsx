@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { X } from 'lucide-react';
 import { Dialog as RadixDialog } from 'radix-ui';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 
 import { Button } from './button.tsx';
 import { useReturnFocus } from './use-return-focus.ts';
@@ -17,6 +17,11 @@ export interface DialogProps {
   footer?: ReactNode;
   /** Unsaved changes: Escape and the Close button ask before closing, with "Stay" as the default. */
   dirty?: boolean;
+  /**
+   * Gets the focus when the dialog opens (the safe choice). Do not focus it from a ref callback: the
+   * button that opened the dialog would be forgotten, and focus could not return to it.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
 }
 
 export function Dialog({
@@ -27,6 +32,7 @@ export function Dialog({
   children,
   footer,
   dirty = false,
+  initialFocus,
 }: DialogProps) {
   const { t } = useLingui();
   const returnFocus = useReturnFocus();
@@ -50,6 +56,13 @@ export function Dialog({
           <RadixDialog.Overlay className="fixed inset-0 z-50 bg-overlay" />
           <RadixDialog.Content
             {...returnFocus}
+            onOpenAutoFocus={(event) => {
+              returnFocus.onOpenAutoFocus();
+              if (initialFocus?.current) {
+                event.preventDefault();
+                initialFocus.current.focus();
+              }
+            }}
             className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-lg bg-surface p-6 shadow-3 max-md:inset-0 max-md:left-0 max-md:top-0 max-md:h-full max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none"
           >
             <div className="flex items-start justify-between gap-3">

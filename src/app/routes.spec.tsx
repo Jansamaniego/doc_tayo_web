@@ -13,6 +13,7 @@ import { sessionStore, type SessionState } from '@/api/session/session-store.ts'
 import { SessionControllerProvider } from '@/features/auth/session-context.tsx';
 import { i18n } from '@/i18n/index.ts';
 import { fakeController } from '@/test/fake-session.tsx';
+import { appointmentAnswer } from '@/test/appointments.ts';
 import { server } from '@/test/msw/server.ts';
 
 import { createQueryClient } from './query-client.ts';
@@ -1603,5 +1604,150 @@ describe('booking (Phase 9.2)', () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/appointments');
     });
+  });
+});
+
+describe('editing an appointment (Phase 9.4)', () => {
+  const API = 'http://localhost:3000/api/v1';
+  const ID = 'ap000000-0000-4000-8000-000000000001';
+  let requests: string[] = [];
+  beforeEach(() => {
+    requests = [];
+    server.use(
+      http.get(`${API}/appointments/${ID}`, ({ request }) => {
+        requests.push(request.url);
+        return HttpResponse.json(
+          { error: { status: 404, code: 'NOT_FOUND', message: 'No', requestId: 'r' } },
+          { status: 404 },
+        );
+      }),
+    );
+  });
+
+  it('opens the edit form’s address, with Appointments the current item', async () => {
+    signedIn({
+      permissions: [
+        'tenant.read',
+        'appointments.read',
+        'appointments.manage',
+        'directory.read',
+        'services.read',
+      ],
+    });
+    renderAt(`/appointments/${ID}/edit`);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'We could not find this appointment' }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', {
+        name: 'Appointments',
+      }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('asks before a half-typed time is lost', async () => {
+    const empty = { data: [], meta: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } };
+    const main = 'a0000000-0000-4000-8000-000000000001';
+    server.use(
+      http.get(`${API}/appointments/${ID}`, () =>
+        HttpResponse.json({
+          data: appointmentAnswer({
+            startsAt: '2030-12-07T01:00:00.000Z',
+            endsAt: '2030-12-07T01:30:00.000Z',
+          }),
+        }),
+      ),
+      http.get(`${API}/branches/${main}`, () =>
+        HttpResponse.json({ data: { id: main, name: 'Main', timezone: null, isActive: true } }),
+      ),
+      http.get(`${API}/tenant`, () => HttpResponse.json({ data: { timezone: 'Asia/Manila' } })),
+      http.get(`${API}/directory`, () => HttpResponse.json(empty)),
+      http.get(`${API}/services`, () => HttpResponse.json(empty)),
+      http.get(`${API}/practitioners/pr1/availability`, () =>
+        HttpResponse.json({
+          data: { date: '2030-12-07', timeZone: 'Asia/Manila', intervals: [] },
+        }),
+      ),
+    );
+    signedIn({
+      permissions: [
+        'tenant.read',
+        'branches.read',
+        'appointments.read',
+        'appointments.manage',
+        'directory.read',
+        'services.read',
+      ],
+    });
+    const { router } = renderAt(`/appointments/${ID}/edit`);
+    const start = within(await screen.findByRole('group', { name: /^Start/ }));
+    // The hour emptied: no complete time, so nothing could be sent yet.
+    await userEvent.selectOptions(start.getByLabelText('Hour'), '');
+    await userEvent.click(screen.getByRole('link', { name: 'Cancel' }));
+    expect(await screen.findByText('Leave without saving?')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(`/appointments/${ID}/edit`);
+  });
+
+  it('shows "no access" without appointments.manage, asking for nothing', async () => {
+    signedIn({ permissions: ['tenant.read', 'appointments.read'] });
+    renderAt(`/appointments/${ID}/edit`);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "You don't have access to this page" }),
+    ).toBeInTheDocument();
+    expect(requests).toEqual([]);
+  });
+});
+
+describe('the week view (Phase 9.5)', () => {
+  const API = 'http://localhost:3000/api/v1';
+  let requests: URL[] = [];
+  beforeEach(() => {
+    requests = [];
+    window.localStorage.clear();
+    const empty = { data: [], meta: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 } };
+    const main = {
+      id: 'a0000000-0000-4000-8000-000000000001',
+      name: 'Main',
+      timezone: null,
+      isActive: true,
+    };
+    server.use(
+      http.get(`${API}/appointments`, ({ request }) => {
+        requests.push(new URL(request.url));
+        return HttpResponse.json(empty);
+      }),
+      http.get(`${API}/branches`, () => HttpResponse.json({ ...empty, data: [main] })),
+      http.get(`${API}/tenant`, () => HttpResponse.json({ data: { timezone: 'Asia/Manila' } })),
+      http.get(`${API}/directory`, () => HttpResponse.json(empty)),
+    );
+    signedIn({
+      permissions: ['tenant.read', 'branches.read', 'appointments.read', 'directory.read'],
+    });
+  });
+
+  it('opens the week from the address, with Appointments the current item', async () => {
+    renderAt('/appointments/week?from=2026-12-10&status=closed');
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Week of Dec 7 – 13, 2026' }),
+    ).toBeInTheDocument();
+    await screen.findByText('No appointments this week.');
+    expect(requests[0]?.searchParams.get('from')).toBe('2026-12-07');
+    expect(requests[0]?.searchParams.get('status')).toBe('cancelled,no_show');
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', {
+        name: 'Appointments',
+      }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('drops values it cannot use, and never sends them', async () => {
+    renderAt('/appointments/week?branch=x&from=2026-13-40&practitioner=me&status=cancelled');
+    await screen.findByText('No appointments this week.');
+    const asked = requests[0]?.searchParams;
+    expect(asked?.get('branchId')).toBe('a0000000-0000-4000-8000-000000000001');
+    expect(asked?.get('from')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(asked?.get('from')).not.toBe('2026-13-40');
+    expect(asked?.has('practitionerMembershipId')).toBe(false);
+    expect(asked?.get('status')).toBe('scheduled,checked_in');
   });
 });

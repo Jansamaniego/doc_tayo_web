@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -199,5 +200,59 @@ describe('AppointmentPage', () => {
     render();
     expect(await screen.findByText('Reference: req-z')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/\d:\d{2} (AM|PM)/);
+  });
+});
+
+describe('AppointmentPage: the status buttons', () => {
+  const manage = () => {
+    signIn(['appointments.read', 'appointments.manage']);
+  };
+
+  it('offers the buttons to someone who manages appointments', async () => {
+    manage();
+    serve();
+    const { container } = render();
+    await ready();
+    expect(
+      screen.getByRole('button', { name: 'Cancel appointment for Juan Dela Cruz' }),
+    ).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('offers none to someone who may only read, or on a final appointment', async () => {
+    serve();
+    const first = render();
+    await ready();
+    expect(screen.queryByRole('button', { name: /Cancel appointment/ })).not.toBeInTheDocument();
+    first.unmount();
+    manage();
+    serve({ appointment: appointmentAnswer({ status: 'no_show' }) });
+    render();
+    await ready();
+    expect(screen.queryByRole('button', { name: /Cancel appointment/ })).not.toBeInTheDocument();
+  });
+
+  it('shows "not found" when the appointment is gone at the press', async () => {
+    manage();
+    serve();
+    render();
+    await ready();
+    const gone = () =>
+      HttpResponse.json(
+        { error: { status: 404, code: 'NOT_FOUND', message: 'x', requestId: 'r' } },
+        { status: 404 },
+      );
+    server.use(
+      http.get(`${API}/appointments/ap1`, gone),
+      http.post(`${API}/appointments/:id/cancel`, gone),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Cancel appointment for Juan Dela Cruz' }),
+    );
+    await userEvent.click(screen.getByRole('radio', { name: 'Booked by mistake' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel appointment' }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'We could not find this appointment' }),
+    ).toBeInTheDocument();
   });
 });

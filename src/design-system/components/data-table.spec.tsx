@@ -202,3 +202,23 @@ describe('DataTable (auto layout)', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });
+
+describe('DataTable on a screen too narrow for it', () => {
+  // jsdom measures nothing, so this holds the cause: hidden screen-reader text in a cell is positioned
+  // absolutely, and escapes a scrolling box that is not positioned, widening the whole page.
+  it('keeps what is in its cells inside the box that scrolls', () => {
+    renderWithProviders(
+      <DataTable
+        caption="Branches"
+        layout="table"
+        columns={[{ id: 'name', header: 'Name', cell: () => <span className="sr-only">x</span> }]}
+        rows={['a']}
+        rowKey={(row) => row}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Branches' })).toHaveClass(
+      'relative',
+      'overflow-x-auto',
+    );
+  });
+});

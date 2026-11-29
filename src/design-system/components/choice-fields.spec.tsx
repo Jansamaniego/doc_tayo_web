@@ -236,3 +236,22 @@ describe('Switch', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('RadioGroup in an error summary', () => {
+  it('carries a name on its first choice, so a summary link can focus it', () => {
+    renderWithProviders(
+      <RadioGroup
+        legend="Payment"
+        name="payment"
+        options={[
+          { value: 'cash', label: 'Cash' },
+          { value: 'card', label: 'Card' },
+        ]}
+        value=""
+        onChange={() => undefined}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Cash' })).toHaveAttribute('name', 'payment');
+    expect(screen.getByRole('radio', { name: 'Card' })).not.toHaveAttribute('name');
+  });
+});

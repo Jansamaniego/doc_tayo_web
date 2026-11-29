@@ -1,5 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { useRef } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
@@ -8,9 +9,12 @@ import { StatusPill } from '@/design-system/components/badge.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
+import { useMediaQuery } from '@/design-system/components/use-media-query.ts';
 import { patientFullName } from '@/features/patients/patient-name.ts';
 import { AppLink } from '@/lib/app-link.tsx';
 
+import { AppointmentButtons } from '../actions/AppointmentButtons.tsx';
+import { useStatusActions } from '../actions/use-status-actions.tsx';
 import { useDayAppointments, type Appointment, type DayFilters } from '../api/appointments.ts';
 import { appointmentTime } from '../appointment-time.ts';
 import { PatientName, PractitionerName } from '../AppointmentPeople.tsx';
@@ -31,6 +35,10 @@ export function DayList({
 }) {
   const { t } = useLingui();
   const day = useDayAppointments(filters);
+  const list = useRef<HTMLDivElement>(null);
+  const actions = useStatusActions({ focusTarget: list });
+  // The columns and their buttons need about 1280 px; narrower screens get one card per appointment.
+  const wide = useMediaQuery('(min-width: 80em)');
 
   const columns = [
     {
@@ -40,7 +48,9 @@ export function DayList({
         const { shown, spoken } = appointmentTime({ appointment: row, timeZone });
         return (
           <AppLink href={`/appointments/${row.id}`}>
-            <span aria-hidden="true">{shown}</span>
+            <span aria-hidden="true" className="whitespace-nowrap">
+              {shown}
+            </span>
             <span className="sr-only">{`${spoken}, ${patientFullName(row.patient)}`}</span>
           </AppLink>
         );
@@ -62,14 +72,14 @@ export function DayList({
       cell: (row: Appointment) => <PractitionerName practitioner={row.practitioner} />,
     },
     {
-      id: 'service',
-      header: t`Service`,
-      cell: (row: Appointment) => row.service?.name ?? t`No service`,
-    },
-    {
-      id: 'reason',
-      header: t`Purpose of visit`,
-      cell: (row: Appointment) => row.reason ?? t`Not given`,
+      id: 'visit',
+      header: t`Service and purpose`,
+      cell: (row: Appointment) => (
+        <span className="flex flex-col">
+          <span>{row.service?.name ?? t`No service`}</span>
+          <span className="text-small text-ink-muted">{row.reason ?? t`Not given`}</span>
+        </span>
+      ),
     },
     {
       id: 'status',
@@ -104,7 +114,14 @@ export function DayList({
   const failure = day.isError ? asApiError(day.error) : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      ref={list}
+      role="group"
+      aria-label={t`Appointments of the day`}
+      tabIndex={-1}
+      className="flex flex-col gap-3"
+    >
+      {actions.feedback}
       <p role="status" className="sr-only">
         {day.data &&
           plural(day.data.length, {
@@ -127,9 +144,17 @@ export function DayList({
       )}
       <DataTable
         caption={t`Appointments`}
+        layout={wide ? 'table' : 'cards'}
         columns={columns}
         rows={day.data ?? []}
         rowKey={(row) => row.id}
+        rowActions={
+          actions.may
+            ? (row) => (
+                <AppointmentButtons appointment={row} timeZone={timeZone} actions={actions} />
+              )
+            : undefined
+        }
         loading={day.isPending ? t`Loading appointments…` : undefined}
         empty={empty}
         error={

@@ -17,19 +17,22 @@ export interface OpenedClinic {
   name: string;
 }
 
+/** The clinic that is open at this moment: what is done now is meant for it. */
+export function clinicOpenNow(): OpenedClinic {
+  const session = sessionStore.get();
+  return {
+    // The clinic guard lets nobody onto a clinic page without a clinic.
+    tenantId: session.status === 'signed-in' ? (session.activeTenantId ?? '') : '',
+    name: activeMembership(session)?.tenantName ?? '',
+  };
+}
+
 /**
  * The clinic that is open when the form is: what is typed here is meant for it, and only it (P6-4).
  * It does not change when another clinic is chosen, here or in another tab.
  */
 export function useOpenedClinic(): OpenedClinic {
-  const [clinic] = useState(() => {
-    const session = sessionStore.get();
-    return {
-      // The clinic guard lets nobody onto a form without a clinic.
-      tenantId: session.status === 'signed-in' ? (session.activeTenantId ?? '') : '',
-      name: activeMembership(session)?.tenantName ?? '',
-    };
-  });
+  const [clinic] = useState(clinicOpenNow);
   return clinic;
 }
 

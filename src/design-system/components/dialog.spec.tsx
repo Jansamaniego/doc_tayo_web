@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { axe } from 'vitest-axe';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -356,5 +356,45 @@ describe('Sheet (side panel on desktop, bottom sheet on mobile)', () => {
     expect(
       await axe(document.body, { rules: { region: { enabled: false } } }),
     ).toHaveNoViolations();
+  });
+});
+
+describe('Dialog with a chosen first focus', () => {
+  function Harness() {
+    const [open, setOpen] = useState(false);
+    const safe = useRef<HTMLButtonElement>(null);
+    return (
+      <>
+        <Button
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          Cancel visit
+        </Button>
+        <Dialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Cancel the visit?"
+          initialFocus={safe}
+          footer={<Button ref={safe}>Go back</Button>}
+        >
+          <p>Why?</p>
+        </Dialog>
+      </>
+    );
+  }
+
+  it('starts on it, and still returns focus to the button that opened it', async () => {
+    renderWithProviders(<Harness />);
+    const opener = screen.getByRole('button', { name: 'Cancel visit' });
+    await userEvent.click(opener);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Go back' })).toHaveFocus();
+    });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(opener).toHaveFocus();
+    });
   });
 });

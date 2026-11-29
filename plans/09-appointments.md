@@ -1,6 +1,6 @@
 # Phase 9: Appointments
 
-Status: **in progress**: 9.0 (2026-11-27), 9.1 and 9.2 (2026-11-28) built (see "As Built"); 9.3 to 9.5 not built. Written and **approved by the product owner** 2026-11-27, including every decision and the default answers to Q33 to Q36 (§11). Backend: **available**. Backend Phase 5, sub-phase **5.3 "Appointments"**, shipped: the day and week lists, booking and walk-ins, check-in, cancel, no-show, rescheduling and a patient's visits ([docs/appointments-integration.md](../docs/appointments-integration.md), [docs/clinical-integration.md](../docs/clinical-integration.md) §5.3, [docs/error-codes.md](../docs/error-codes.md) "Phase 5.3 codes", `docs/openapi.json`, now **69 operations**, tag `appointments`). Availability (`GET /practitioners/:profileId/availability`) now leaves out booked time. Depends on Phase 6 (patients, the opened-clinic rule P6-4, `LeaveGuard`, `VersionConflictNotice`, idempotency keys), Phase 7 (the directory, practitioner profiles, availability, `practitionerProfileId`, the wall-clock helpers) and Phase 8 (the services and `formatDuration`).
+Status: **in progress**: 9.0 (2026-11-27) and 9.1 to 9.5 (2026-11-28) built (see "As Built"); the end-to-end items (M6) not written, and nothing has been run against the real API. Written and **approved by the product owner** 2026-11-27, including every decision and the default answers to Q33 to Q36 (§11). Backend: **available**. Backend Phase 5, sub-phase **5.3 "Appointments"**, shipped: the day and week lists, booking and walk-ins, check-in, cancel, no-show, rescheduling and a patient's visits ([docs/appointments-integration.md](../docs/appointments-integration.md), [docs/clinical-integration.md](../docs/clinical-integration.md) §5.3, [docs/error-codes.md](../docs/error-codes.md) "Phase 5.3 codes", `docs/openapi.json`, now **69 operations**, tag `appointments`). Availability (`GET /practitioners/:profileId/availability`) now leaves out booked time. Depends on Phase 6 (patients, the opened-clinic rule P6-4, `LeaveGuard`, `VersionConflictNotice`, idempotency keys), Phase 7 (the directory, practitioner profiles, availability, `practitionerProfileId`, the wall-clock helpers) and Phase 8 (the services and `formatDuration`).
 
 **Numbering.** "Phase 9" and "9.x" are the frontend's; "5.3" is the **backend's** sub-phase. Plan 07 first said appointments would be added to Phase 7 as 7.5 onward. On 2026-11-27 the owner asked for a child plan `09-appointments`, so appointments became a phase of their own, as the services catalog did, and the later phases moved down by one: consultations are now Phase 10, the queue and TV display Phase 11, billing 12, notifications and reports 13, the patient portal 14, production hardening 15 and Filipino 16. The backend guide still says "frontend Phase 7" for appointments and "frontend Phase 10" for the queue: those are the old numbers in a copied document, which is not edited here.
 
@@ -50,7 +50,7 @@ End-to-end runs for all of them are milestone M6. The order follows the guide's 
 | P9-20 | **Check in** needs no confirmation. **Cancel** opens a dialog: quick choices ("Patient called to cancel", "Practitioner unavailable", "Booked by mistake") plus **Other reason** with a text field (required, at most 500 characters, trimmed), and the symptoms hint of P9-16. **No-show** asks first ("Mark {patient} as a no-show?" / "This cannot be undone. The time becomes free again."). Each sends the `version` it read and the clinic it was opened in. The answer replaces the appointment in the cache; the day's queries are read again; a toast confirms. | The guide, part C: "No-show and Cancel cannot be undone, so confirm them." |
 | P9-21 | **An out-of-date screen recovers by reading again:** `409 VERSION_CONFLICT` and `409 CONFLICT` read the appointment (and the day) again and say, where the action was pressed, "This appointment was changed by someone else. Here is what it shows now." with the new status; nothing is retried by itself. `404` → "We could not find this appointment" and the day is read again. A form keeps what was typed (`VersionConflictNotice`, Phase 6). | The guide: the error carries no version; "let the user decide again". |
 | P9-22 | **Edit is a full page** (`/appointments/$appointmentId_/edit`) for a booked, still `scheduled` appointment: the same fields as booking **without Branch, Patient and kind**, which the API refuses to change (the page says "To change the branch or the patient, cancel this appointment and book again."). It opens on a fresh read, sends `version` and **only what changed** (`serviceId` or `reason` `null` to remove; both times together when either changed), and no change sends nothing ("Nothing to change."). A service deactivated since the booking stays chosen and is marked "(no longer offered)". Errors as P9-18 and P9-21. | The guide, part D. |
-| P9-23 | **The week view (Q36, decided)** shows Monday to Sunday of one branch (the week holding `from`, in the branch's zone) as **seven day columns, each a list of its appointments in time order** ("9:00 AM – 9:30 AM, Dela Cruz, Juan, Dr. Dan Doctor"), not a time grid with boxes sized by length. It reads every page of `from`/`to` (7 days, under the API's 31) before drawing, with the same practitioner and status filters. **Walk-ins are not listed** in the week; each day shows "{count} walk-ins" instead. On a phone the days are stacked. Previous and next week, and **This week**. | A list per day reads well to a screen reader and at 320 px; walk-ins have no real length (the guide). |
+| P9-23 | **The week view (Q36, decided)** shows Monday to Sunday of one branch (the week holding `from`, in the branch's zone) as **seven days, each a list of its appointments in time order** (stacked on a phone, two across from 768 px and four from 1280 px: seven columns do not fit the page) ("9:00 AM – 9:30 AM, Dela Cruz, Juan, Dr. Dan Doctor"), not a time grid with boxes sized by length. It reads every page of `from`/`to` (7 days, under the API's 31) before drawing, with the same practitioner and status filters. **Walk-ins are not listed** in the week; each day shows "{count} walk-ins" instead. On a phone the days are stacked. Previous and next week, and **This week**. | A list per day reads well to a screen reader and at 320 px; walk-ins have no real length (the guide). |
 | P9-24 | **A patient's visits** on the patient page (`GET /patients/:patientId/appointments`), shown with `appointments.read`: **Upcoming** (`status=scheduled`) and **History** (every status), newest start first as the API sends them, 20 a page, each with its branch name (`GET /branches`), date and time in that branch's zone, practitioner, service, purpose and status, opening the appointment page. Also for an archived patient. | The guide, part E. |
 | P9-25 | **Working hours change (part F):** the line "Booked appointments are not counted yet." on the practitioner page goes, replaced by "Booked appointments are already taken out. Booking outside these hours is allowed." A day with no intervals, whether none are set or all are booked, says "No free working hours on this day". The heading stays "Working hours", never "free slots" (P7-8). | The guide, part F. |
 | P9-26 | **Not built here:** a queue or TV display (Phase 11, no API), reminders (backend Phase 6), blocking days for leave or holidays, recurring appointments, undoing a status change, `completed` (reached by signing a consultation, Phase 10), moving an appointment to another branch or patient (cancel and book again), assigning staff to branches (D-9), a printed appointment slip, deleting an appointment (the API has none). | Not in the API, or a later phase. |
@@ -99,16 +99,16 @@ All text in the English catalogue; lists use `DataTable` and `Pagination`; forms
 
 ### 9.3 Check in, cancel, no-show (M3)
 
-On each day-view row and on the appointment page: the buttons of P9-19, the dialogs of P9-20 and the recovery of P9-21. While a request runs, its button shows that it is working and cannot be pressed again. Two receptionists pressing Check in at once: one sees the toast, the other sees "This appointment was changed by someone else" and the row already checked in.
+On each day-view row and on the appointment page: the buttons of P9-19, the dialogs of P9-20 and the recovery of P9-21. While a request runs, its button shows that it is working and cannot be pressed again, and the row's other buttons do nothing. A refusal is said above the list (or on the page), naming the patient, so it stays when the row leaves the list. When the pressed button is gone, the focus goes to the list (or the page heading). Two receptionists pressing Check in at once: one sees the toast, the other sees "This appointment was changed by someone else" and the row already checked in.
 
 ### 9.4 Move or edit (M4)
 
-`/appointments/$appointmentId_/edit` (P9-22), from **Edit** on the appointment page and on the row. `200` → the appointment page, toast "Appointment changed." The form keeps the clinic it was opened in.
+`/appointments/$appointmentId_/edit` (P9-22), from **Edit** on the appointment page and on the row. The end follows the start and keeps the booked length until it is typed, or takes the usual length of another service once one is chosen. `200` → the appointment page, toast "Appointment changed." The form keeps the clinic it was opened in.
 
 ### 9.5 Week view and a patient's visits (M5)
 
 - `/appointments/week` (P9-23): heading "Week of Dec 7 – 13, 2026", the branch picker and filters of the day view, **Previous week**, **This week**, **Next week**; each day's heading opens that day in the day view. Empty week: "No appointments this week."
-- Patient page **Visits** (P9-24): two tabs, **Upcoming** and **History**; "No upcoming visits" / "No visits yet"; error with request id.
+- Patient page **Visits** (P9-24): two tabs, **Upcoming** and **History**; "No upcoming visits" / "No visits yet"; error with request id. Changing the tab, page or page size never makes the area shorter, so the page does not jump.
 
 ## 6. Code layout
 
@@ -121,15 +121,20 @@ src/features/appointments/
   appointment-time.ts      an appointment's time in a zone, shown and spoken (+ spec)
   StatusLabel.tsx          the five statuses as StatusPill
   AppointmentPeople.tsx    patient and practitioner names, linked by permission
-  day/          DayViewPage, DayFilters (branch, day, practitioner), DayList (the rows),
-                day-search.ts (the address, read by the route)
-  week/         WeekViewPage, WeekDay
+  view/         BranchViewFrame, ViewFilters (branch, practitioner, status tabs),
+                use-view-choice.ts and view-href.ts: shared by the day and week views
+  day/          DayViewPage, DayPickerBar, DayList (the rows), day-search.ts (the address,
+                read by the route)
+  week/         WeekViewPage, WeekDays, week-range.ts (+ spec), week-search.ts
   record/       AppointmentPage, AppointmentNotFound
-  actions/      AppointmentButtons, CancelDialog, NoShowDialog
+  actions/      use-status-actions (sends them; holds the dialogs and refusals), AppointmentButtons,
+                CancelDialog, ActionProblem (the no-show question is the design system's
+                ConfirmDialog)
   form/         BookAppointmentPage (permissions, branches, zone), BookingForm,
-                EditAppointmentPage (9.4), PatientPicker, PractitionerPicker, FreeHours,
-                appointment-form-values.ts (+ spec: times, limits, proposed end, walk-in body;
-                9.4 adds changed fields only)
+                EditAppointmentPage (permissions, fresh read), EditForm, AppointmentFields and
+                use-appointment-choices.ts (shared by both forms), PatientPicker,
+                PractitionerPicker, FreeHours, their-changes.ts, appointment-form-values.ts
+                (+ spec: times, limits, proposed end, walk-in body, changed fields only)
   PatientVisits.tsx        the Visits section for the patient page
 src/routes/_app/_clinic/appointments.tsx        the appointments.read gate
 src/routes/_app/_clinic/appointments/  index.tsx, week.tsx, new.tsx, $appointmentId.tsx,
@@ -137,6 +142,7 @@ src/routes/_app/_clinic/appointments/  index.tsx, week.tsx, new.tsx, $appointmen
 src/lib/datetime/                     + addDays, startOfWeek, addMinutes, isSameDayInZone
 src/lib/duration.ts                   formatDuration, moved from features/services (P9-13)
 src/lib/use-now.ts                    the time, renewed each minute (+ spec)
+src/lib/changed-meanwhile.tsx         "someone else saved first", for patients and appointments
 tests/e2e/appointments.spec.ts             reads the seeded day; the refusals; cross-clinic
 tests/e2e/appointment-booking.spec.ts      every change, in a clinic the spec creates
 ```
@@ -197,7 +203,7 @@ Every component spec includes axe; every e2e page calls `expectNoAxeViolations`.
 - `appointment-actions.spec.ts` (written first): every status × kind; Check in only on the appointment's day in the branch's zone (yesterday, today, tomorrow, and an appointment at 23:30 Manila seen from New York); No-show one minute before and at `startsAt`; Edit never for a walk-in; nothing for final statuses.
 - `AppointmentButtons.spec.tsx`: the buttons named with the patient; No-show appears when the minute ticks past the start (fake timers); Check in sends `{ version }` with no dialog; the answer replaces the row; `VERSION_CONFLICT` and `CONFLICT` read the appointment again and show the notice with the new status; `404`; a second press while running sends nothing.
 - `CancelDialog.spec.tsx`: a reason is required; each quick choice sends its text; **Other reason** at 500 and 501 characters, trimmed; the symptoms hint; Escape cancels and focus returns to **Cancel appointment**.
-- `NoShowDialog.spec.tsx`: asks with the patient's name, focuses **Go back**, sends `{ version }`.
+- The no-show question (in `AppointmentButtons.spec.tsx`): asks with the patient's name, focuses **Go back**, sends `{ version }`.
 
 ### M4: Move or edit (9.4)
 
@@ -236,7 +242,7 @@ Chromium, serial, in two files. `tests/e2e/appointments.spec.ts` only **reads** 
 - Row buttons are named with the patient ("Check in Juan Dela Cruz") so a screen-reader user hears which row they act on.
 - The day and week toolbars are reachable by keyboard in order (branch, day, filters, tabs); the status tabs are real tabs.
 - Dialogs use `useReturnFocus`; destructive ones (No-show) focus the safe choice.
-- Works at 320 px: on a phone the day's rows are cards (`DataTable`'s `auto` layout) and the week's days are stacked.
+- Works at 320 px: below 1280 px the day's rows are cards (the table and its buttons do not fit narrower screens) and the week's days are stacked.
 
 ## 11. Open questions
 
@@ -306,3 +312,65 @@ Verified (2026-11-28): the new specs failed first for the expected reason; 135 V
 A temporary Chromium check of the built app **with faked API answers** (not committed) passed on the day view, patient picker, booking form and appointment page at 1280 px and 360 px: axe, no Content-Security-Policy violation, no sideways scrolling (not measured with the picker open), and a booking reaching the appointment page.
 
 Not verified: anything against the real API (it was not running), so not the server's own refusals, the idempotency replay or the seeded data; walk-in and error states in a browser; Firefox and WebKit; manual screen-reader (the server-searched Combobox included) and zoom checks. The end-to-end items are M6.
+
+### 9.3 Check in, cancel, no-show (2026-11-28)
+
+Built as planned (P9-19 to P9-21, the screens of §5 and the tests of M3), with these differences, which the plan body above already describes or which are recorded here:
+
+- **No Edit button yet:** `appointmentActions` returns `edit`, the buttons leave it out until 9.4.
+- **Refusals are shown above the list or on the page,** not inside the row (P9-21's "where the action was pressed"): under **Active** a changed appointment leaves the list, and its row would take the notice with it. The notice names the patient, shows the status read again, and closes on request or on the next press. Another branch or day starts without it.
+- **The cancel dialog** keeps itself open for a refusal of the reason or any other failure; an out-of-date or missing appointment closes it and shows the notice. It asks before typed words are lost, not before a ticked choice is.
+- **Quick reasons are sent as shown,** so in a later Filipino release they would be stored in the screen's language.
+- **No-show has no file of its own** (it is `ConfirmDialog`).
+- **Focus** moves to the list or the heading when the pressed button has gone.
+- **Day view layout (changed from 9.1):** with the buttons the table did not fit. Service and purpose share one column, and below 1280 px the day is shown as cards.
+- **Two design system fixes found on the way:** `DataTable`'s scrolling box is `relative` (hidden text in the buttons widened the whole page at 1024 px); `Dialog` takes `initialFocus` (focusing from a ref callback lost the way back to the opening button). `RadioGroup` takes a `name` for the error summary. **Not fixed:** the patient **Archive** dialog has the same lost focus (confirmed with a temporary spec).
+- **Files:** `features/appointments/actions/`, `appointment-actions.ts`, `api/appointments.ts` (`useCheckIn`, `useCancelAppointment`, `useMarkNoShow`), `day/` (`DayList`, `DayViewPage`), `record/AppointmentPage.tsx`, `src/lib/opened-clinic.tsx` (`clinicOpenNow`), `design-system/components/` (`data-table`, `dialog`, `choice-fields`).
+
+Verified (2026-11-28): the new specs failed first for the expected reason; 138 Vitest files, 2157 specs pass (New York) and the Manila pass (830 for `src/lib`, `src/test`, appointments, practitioners, clinic, patients and services); lint, format check, typecheck, `api:check`, `tokens:check`, `build` and `storybook:build` pass; every string is in the catalogue. `size` still fails: startup JavaScript 238.2 kB gzip (237.0 after 9.2; budget 170 kB).
+
+Temporary Chromium checks of the built app **with faked API answers** (not committed) passed: axe and the Content-Security-Policy on the day view, cancel dialog and appointment page; the cancel dialog starting on **Go back** and returning focus on Escape; a cancel through to its confirmation; no sideways page scrolling at 1440, 1280, 1024, 768 and 360 px, and the table fitting at 1440 and 1280 px with short names.
+
+Not verified: anything against the real API (it was not running); the stale and refusal states in a browser; the table with long names; Firefox and WebKit; manual screen-reader and zoom checks. The end-to-end items are M6.
+
+### 9.4 Move or edit (2026-11-28)
+
+Built as planned (P9-18, P9-21, P9-22, the screen of §5 and the tests of M4), with these differences, which the plan body above already describes or which are recorded here:
+
+- **Moving keeps the length** (the plan said only "the same fields as booking"): the end follows the start with the booked length until it is typed; another service proposes its usual length.
+- **Times are judged only when they change,** so the purpose of an appointment already started, or of a past day, can still be corrected. The date field allows the booked day even when it has passed.
+- **After someone else saved first** (`VERSION_CONFLICT`, or `CONFLICT` with the appointment still scheduled) only what the person entered stays on the form; everything else shows the newer appointment, so the next Save sends only their own changes. If it can no longer be edited, the form stays, Save is replaced by the new status and a link.
+- **A refused service** goes back to the booked one (clearing it would ask to remove it). A refused practitioner is cleared.
+- **`404` on Save** reads the appointment: gone → "We could not find this appointment"; still there → "Something you chose is no longer available." and the pickers are read again.
+- **A booked practitioner or service no longer on the lists** stays offered, marked "(not in the list)" or "(no longer offered)".
+- **The free hours** say "This appointment’s own time counts as booked."
+- **Permissions:** `directory.read` and `services.read`; without one the reason is shown instead of the form (`patients.read` is not needed: nothing is picked).
+- **Shared code:** `AppointmentFields` and `useAppointmentChoices` now serve both forms; the patient "someone else saved first" notice and this one use `src/lib/changed-meanwhile.tsx`.
+- **Files:** `features/appointments/form/`, `appointment-actions.ts` (`isEditable`), `actions/AppointmentButtons.tsx` (the **Edit** link, primary on the appointment page), `api/appointments.ts` (`useRescheduleAppointment`, `fetchAppointment`), route `_clinic/appointments/$appointmentId_.edit.tsx`, `features/patients/form/VersionConflictNotice.tsx`.
+
+Verified (2026-11-28): the new specs failed first for the expected reason; 140 Vitest files, 2202 specs pass (New York) and the Manila pass (872 for `src/lib`, `src/test`, appointments, practitioners, clinic, patients and services); lint, format check, typecheck, `api:check`, `tokens:check`, `build` and `storybook:build` pass; every string is in the catalogue. `size` still fails: startup JavaScript 240.1 kB gzip (238.2 after 9.3; budget 170 kB).
+
+A temporary Chromium check of the built app **with faked API answers** (not committed) passed at 1440, 1280, 1024, 768 and 360 px: the day view with all four buttons (the table fits at 1440 and 1280 px, also with a long name), the edit page, "Nothing to change.", the leave question, and a save reaching the appointment page, with no axe or Content-Security-Policy violation and no sideways scrolling.
+
+Not verified: anything against the real API (it was not running); the refusal and "someone else saved first" states in a browser; Firefox and WebKit; manual screen-reader and zoom checks. The end-to-end items are M6.
+
+### 9.5 Week view and a patient's visits (2026-11-28)
+
+Built as planned (P9-1's week address, P9-5 to P9-7, P9-23, P9-24, the screens of §5 and the tests of M5), with these differences, which the plan body above already describes or which are recorded here:
+
+- **Not seven columns:** the days are stacked on a phone, two across from 768 px and four from 1280 px, still Monday to Sunday in order.
+- **Each entry shows its status,** so cancelled and no-show appointments can be told apart under **All**. An entry has one link (the time); the names are text.
+- **The week view has no booking or status buttons,** and no 60-second refresh (it reads again when the window regains focus).
+- **An empty week** shows only "No appointments this week.", with no day headings.
+- **Between the views:** **Week view** keeps the branch, the chosen day and the filters. **Day view** keeps the branch and filters and shows today; a day's heading opens that day.
+- **Visits:** cards on every screen, with a choice of 20, 50 or 100 a page; the tab and page are not in the address, and changing the tab starts at page 1. A visit at a branch the app cannot find says "Unknown branch" and "Time not available".
+- **Shared code:** `view/` holds what the day and week views share; `DayFilters.tsx` is gone. `useWeekAppointments` and the day view read every page through one function.
+- **Files:** `features/appointments/` (`view/`, `week/`, `day/`, `PatientVisits.tsx`, `api/appointments.ts`), `features/patients/record/PatientPage.tsx`, route `_clinic/appointments/week.tsx`.
+
+Verified (2026-11-28): the new specs failed first for the expected reason; 143 Vitest files, 2233 specs pass (New York) and the Manila pass (901 for `src/lib`, `src/test`, appointments, practitioners, clinic, patients and services); lint, format check, typecheck, `api:check`, `tokens:check`, `build` and `storybook:build` pass; every string is in the catalogue. The week route's chunk is about 2.1 kB gzip. `size` still fails: startup JavaScript 242.4 kB gzip (240.1 after 9.4; budget 170 kB).
+
+A temporary Chromium check of the built app **with faked API answers** (not committed) passed at 1440, 1280, 1024, 768 and 360 px: the week view reached from the day view, and the patient page's History tab, with no axe or Content-Security-Policy violation and no sideways scrolling.
+
+Not verified: anything against the real API (it was not running); a busy week in a browser; Firefox and WebKit; manual screen-reader and zoom checks.
+
+**Fix after 9.5 (2026-11-29):** switching between **Upcoming** and **History** moved the whole screen. While the newly chosen list loaded, the area collapsed, the page got shorter and the browser scrolled it back (about 250 px at 1280 px in a faked-API Chromium measurement, then back). The area now keeps at least the height just shown (`PatientVisits.tsx`); after a longer list, a shorter one leaves blank space under it until the page is left. The new specs failed first, and the same measurement then showed the tabs staying in place. The day and week views' tabs were not measured or changed.

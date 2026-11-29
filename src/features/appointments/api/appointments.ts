@@ -21,18 +21,23 @@ export interface DayFilters {
 const PAGE_SIZE = 100;
 const REFRESH_MILLISECONDS = 60_000;
 
-async function fetchWholeDay(filters: DayFilters): Promise<Appointment[]> {
+/** Which appointments of a branch: one day, or a range of days. */
+type ListQuery = Pick<DayFilters, 'branchId' | 'practitionerMembershipId' | 'status'> &
+  ({ date: string } | { from: string; to: string });
+
+async function fetchEveryPage({
+  practitionerMembershipId,
+  status,
+  ...wanted
+}: ListQuery): Promise<Appointment[]> {
   const appointments: Appointment[] = [];
   for (let page = 1; ; page += 1) {
     const result = await getApiClient().GET('/api/v1/appointments', {
       params: {
         query: {
-          branchId: filters.branchId,
-          date: filters.date,
-          ...(filters.practitionerMembershipId && {
-            practitionerMembershipId: filters.practitionerMembershipId,
-          }),
-          ...(filters.status && { status: filters.status }),
+          ...wanted,
+          ...(practitionerMembershipId && { practitionerMembershipId }),
+          ...(status && { status }),
           page,
           pageSize: PAGE_SIZE,
         },
@@ -59,8 +64,75 @@ export function useDayAppointments(filters: DayFilters) {
     // interval while the window is hidden and reads again when it comes back.
     refetchInterval: REFRESH_MILLISECONDS,
     refetchOnWindowFocus: 'always',
-    queryFn: () => fetchWholeDay(filters),
+    queryFn: () => fetchEveryPage(filters),
   });
+}
+
+export interface WeekFilters {
+  branchId: string;
+  /** The first and last day, both included, in the branch's zone. */
+  from: string;
+  to: string;
+  practitionerMembershipId?: string | undefined;
+  status?: string | undefined;
+}
+
+/** A range of days of one branch, every page read before any of it is shown. */
+export function useWeekAppointments(filters: WeekFilters) {
+  const tenantId = useActiveTenantId();
+  return useQuery({
+    queryKey: [tenantId, 'appointments', 'week', filters],
+    enabled: tenantId !== null,
+    gcTime: 0,
+    queryFn: () => fetchEveryPage(filters),
+  });
+}
+
+/** A patient's appointments at every branch, newest start first, one page at a time. */
+export function usePatientAppointments({
+  patientId,
+  status,
+  page,
+  pageSize,
+}: {
+  patientId: string;
+  /** Left out for every status. */
+  status: string | undefined;
+  page: number;
+  pageSize: number;
+}) {
+  const tenantId = useActiveTenantId();
+  return useQuery({
+    queryKey: [tenantId, 'appointments', 'patient', patientId, { status, page, pageSize }],
+    enabled: tenantId !== null,
+    gcTime: 0,
+    queryFn: async () => {
+      const result = await getApiClient().GET('/api/v1/patients/{patientId}/appointments', {
+        params: {
+          path: { patientId },
+          query: { ...(status && { status }), page, pageSize },
+        },
+      });
+      if (!result.data) throw networkError(new Error('Empty answer.'));
+      return result.data;
+    },
+  });
+}
+
+/** One appointment, read in the given clinic (a form passes the clinic it was opened in). */
+export async function fetchAppointment({
+  appointmentId,
+  tenantId,
+}: {
+  appointmentId: string;
+  tenantId?: string | undefined;
+}): Promise<Appointment> {
+  const result = await getApiClient().GET('/api/v1/appointments/{appointmentId}', {
+    params: { path: { appointmentId } },
+    headers: requestHeaders({ tenantId }),
+  });
+  if (!result.data) throw networkError(new Error('Empty answer.'));
+  return result.data.data;
 }
 
 function useAppointmentQuery(appointmentId: string) {
@@ -69,13 +141,7 @@ function useAppointmentQuery(appointmentId: string) {
     queryKey: [tenantId, 'appointments', 'detail', appointmentId],
     enabled: tenantId !== null,
     gcTime: 0,
-    queryFn: async () => {
-      const result = await getApiClient().GET('/api/v1/appointments/{appointmentId}', {
-        params: { path: { appointmentId } },
-      });
-      if (!result.data) throw networkError(new Error('Empty answer.'));
-      return result.data.data;
-    },
+    queryFn: () => fetchAppointment({ appointmentId }),
   };
 }
 
@@ -118,5 +184,91 @@ export function useBookAppointment() {
         queryClient.invalidateQueries({ queryKey: [tenantId, 'appointments'] }),
         queryClient.invalidateQueries({ queryKey: [tenantId, 'practitioners', 'availability'] }),
       ]),
+  });
+}
+
+/** One change of an existing appointment: which, as read in which version, in which clinic. */
+export interface AppointmentChange {
+  appointmentId: string;
+  version: number;
+  tenantId: string;
+}
+
+/**
+ * A change of an existing appointment. The answer replaces the appointment at once; the lists and the free hours are read
+ * again whatever the answer was, since a refusal means they were out of date.
+ */
+function useAppointmentChange<Change extends AppointmentChange>(
+  send: (change: Change) => Promise<Appointment | undefined>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (change: Change) => {
+      const appointment = await send(change);
+      if (!appointment) throw networkError(new Error('Empty answer.'));
+      return appointment;
+    },
+    onSuccess: (appointment, { tenantId, appointmentId }) => {
+      queryClient.setQueryData([tenantId, 'appointments', 'detail', appointmentId], appointment);
+      queryClient.setQueriesData<Appointment[]>(
+        { queryKey: [tenantId, 'appointments', 'day'] },
+        (day) => day?.map((item) => (item.id === appointmentId ? appointment : item)),
+      );
+    },
+    onSettled: (_appointment, _error, { tenantId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: [tenantId, 'appointments'] }),
+        queryClient.invalidateQueries({ queryKey: [tenantId, 'practitioners', 'availability'] }),
+      ]),
+  });
+}
+
+const target = ({ appointmentId, tenantId }: AppointmentChange) => ({
+  params: { path: { appointmentId } },
+  headers: requestHeaders({ tenantId }),
+});
+
+export function useCheckIn() {
+  return useAppointmentChange(async (change: AppointmentChange) => {
+    const result = await getApiClient().POST('/api/v1/appointments/{appointmentId}/check-in', {
+      ...target(change),
+      body: { version: change.version },
+    });
+    return result.data?.data;
+  });
+}
+
+export function useMarkNoShow() {
+  return useAppointmentChange(async (change: AppointmentChange) => {
+    const result = await getApiClient().POST('/api/v1/appointments/{appointmentId}/no-show', {
+      ...target(change),
+      body: { version: change.version },
+    });
+    return result.data?.data;
+  });
+}
+
+export function useCancelAppointment() {
+  return useAppointmentChange(async (change: AppointmentChange & { reason: string }) => {
+    const result = await getApiClient().POST('/api/v1/appointments/{appointmentId}/cancel', {
+      ...target(change),
+      body: { version: change.version, reason: change.reason },
+    });
+    return result.data?.data;
+  });
+}
+
+/** What an edit may change; the version is passed beside it. */
+export type AppointmentEdit = Omit<components['schemas']['RescheduleAppointmentDto'], 'version'>;
+
+/** Moves or edits a booked appointment. A stale version is `409 VERSION_CONFLICT`. */
+export function useRescheduleAppointment() {
+  return useAppointmentChange(async (change: AppointmentChange & { changes: AppointmentEdit }) => {
+    const result = await getApiClient().PATCH('/api/v1/appointments/{appointmentId}', {
+      ...target(change),
+      body: { version: change.version, ...change.changes },
+    });
+    return result.data?.data;
   });
 }

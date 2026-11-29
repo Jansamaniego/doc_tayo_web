@@ -10,7 +10,7 @@
  * Routes require directory.read (the directory and reading practitioners), practitioners.manage
  * (changing them), services.read (the services list and pages) and services.manage (changing them)
  * since backend 5.2, and appointments.read (the day view and appointment pages) and
- * appointments.manage (booking) since backend 5.3.
+ * appointments.manage (booking, editing and the status buttons) since backend 5.3.
  */
 export function can(permissions: readonly string[], required: string | undefined): boolean {
   return required === undefined || permissions.includes(required);

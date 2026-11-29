@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
 
-import { fromClinicDateTime, todayInZone } from '@/lib/datetime/index.ts';
+import { fromClinicDateTime, toClinicDateTime, todayInZone } from '@/lib/datetime/index.ts';
 import { addDays } from '@/lib/datetime/plain-date.ts';
 
-import type { Booking } from '../api/appointments.ts';
+import type { Appointment, AppointmentEdit, Booking } from '../api/appointments.ts';
 
 /** What the booking form holds. */
 export interface BookingValues {
@@ -159,5 +159,85 @@ export function toBookRequest(timed: Timed): Booking {
     serviceId: values.serviceId || null,
     ...(startsAt && endsAt && { startsAt, endsAt }),
     reason: values.reason.trim() || null,
+  };
+}
+
+/** The edit form's values for an appointment as it is, in its branch's zone. */
+export function editValues({
+  appointment,
+  timeZone,
+}: {
+  appointment: Appointment;
+  timeZone: string;
+}): BookingValues {
+  const { date, time } = toClinicDateTime({ iso: appointment.startsAt, timeZone });
+  return {
+    // Only a booked time can be edited; its branch and patient cannot change.
+    kind: 'scheduled',
+    branchId: appointment.branchId,
+    patientId: appointment.patient.id,
+    practitionerId: appointment.practitioner.membershipId,
+    serviceId: appointment.service?.id ?? '',
+    date,
+    start: time,
+    end: undefined,
+    nextDay: false,
+    reason: appointment.reason ?? '',
+  };
+}
+
+/**
+ * The length an edited appointment has until its end is typed: the booked one, so that moving it keeps
+ * it, or the usual length of another service once one is chosen.
+ */
+export function editMinutes({
+  appointment: { service, startsAt, endsAt },
+  serviceId,
+  usual,
+}: {
+  appointment: Appointment;
+  serviceId: string;
+  /** The chosen service's usual length, when known. */
+  usual: number | undefined;
+}): number {
+  return serviceId === (service?.id ?? '')
+    ? minutesBetween(startsAt, endsAt)
+    : (usual ?? DEFAULT_MINUTES);
+}
+
+type Edited = Timed & { appointment: Appointment };
+
+/** The new times when either differs from the booked ones; null while incomplete. */
+function movedTo({ appointment, ...timed }: Edited) {
+  const { startsAt, endsAt } = instants(timed);
+  if (!startsAt || !endsAt) return null;
+  const same =
+    Date.parse(startsAt) === Date.parse(appointment.startsAt) &&
+    Date.parse(endsAt) === Date.parse(appointment.endsAt);
+  return same ? undefined : { startsAt, endsAt };
+}
+
+/**
+ * The same rules as booking, applied to what changes: times that stay as booked are not judged again,
+ * so the purpose of an appointment already started can still be corrected.
+ */
+export function editProblems(edited: Edited & { now: Date }): BookingProblem[] {
+  const times: BookingField[] = ['date', 'startsAt', 'endsAt'];
+  const moved = movedTo(edited) !== undefined;
+  return bookingProblems(edited).filter(({ field }) => moved || !times.includes(field));
+}
+
+/** Only what changed, as `PATCH` takes it; `null` removes the service or the purpose. */
+export function toChanges(edited: Edited): AppointmentEdit {
+  const { appointment, values } = edited;
+  const serviceId = values.serviceId || null;
+  const reason = values.reason.trim() || null;
+  return {
+    ...(values.practitionerId !== appointment.practitioner.membershipId && {
+      practitionerMembershipId: values.practitionerId,
+    }),
+    ...(serviceId !== (appointment.service?.id ?? null) && { serviceId }),
+    ...movedTo(edited),
+    ...(reason !== appointment.reason && { reason }),
   };
 }

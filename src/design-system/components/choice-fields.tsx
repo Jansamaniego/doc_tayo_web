@@ -127,9 +127,19 @@ export interface RadioGroupProps extends GroupChrome {
   options: Option[];
   value: string;
   onChange: (value: string) => void;
+  /** Put on the first choice, so that a link in a form's error summary can focus the group. */
+  name?: string | undefined;
 }
 
-export function RadioGroup({ legend, hint, error, options, value, onChange }: RadioGroupProps) {
+export function RadioGroup({
+  legend,
+  hint,
+  error,
+  options,
+  value,
+  onChange,
+  name,
+}: RadioGroupProps) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
@@ -144,10 +154,11 @@ export function RadioGroup({ legend, hint, error, options, value, onChange }: Ra
         aria-describedby={describedBy(`${id}-h`, `${id}-e`, { legend, hint, error })}
         className="flex flex-col"
       >
-        {options.map((option) => (
+        {options.map((option, index) => (
           <label key={option.value} htmlFor={`${id}-${option.value}`} className={ROW}>
             <RadixRadioGroup.Item
               id={`${id}-${option.value}`}
+              {...(index === 0 && name !== undefined && { name })}
               value={option.value}
               className={cn(BOX, 'rounded-full')}
             >

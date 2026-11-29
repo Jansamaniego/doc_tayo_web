@@ -1,17 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
 import { useRef, useState } from 'react';
 
-import { messageForError, messageForFieldError } from '@/api/error-messages.ts';
+import { messageForFieldError } from '@/api/error-messages.ts';
 import { asApiError, type ApiError } from '@/api/errors.ts';
 import { createIdempotentAction } from '@/api/idempotency.ts';
-import { sessionStore, useActiveTenantId } from '@/api/session/session-store.ts';
+import { sessionStore } from '@/api/session/session-store.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
-import { Checkbox, RadioGroup } from '@/design-system/components/choice-fields.tsx';
-import { DateField, TimeField } from '@/design-system/components/date-fields.tsx';
+import { RadioGroup } from '@/design-system/components/choice-fields.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
-import { ErrorState } from '@/design-system/components/state-views.tsx';
-import { TextField } from '@/design-system/components/text-fields.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import {
   FormErrorSummary,
@@ -20,21 +17,16 @@ import {
 import { branchTimeZone, type Branch } from '@/features/clinic/api/branches.ts';
 import { usePatientOfForm } from '@/features/patients/api/patients.ts';
 import { patientFullName } from '@/features/patients/patient-name.ts';
-import { useDirectory } from '@/features/practitioners/api/directory.ts';
-import { useServices } from '@/features/services/api/services.ts';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { formatTime, todayInZone } from '@/lib/datetime/index.ts';
 import { addDays } from '@/lib/datetime/plain-date.ts';
-import { formatDuration } from '@/lib/duration.ts';
 import { LeaveGuard } from '@/lib/leave-guard.tsx';
-import { SaveFailure, useKeptForClinic, type OpenedClinic } from '@/lib/opened-clinic.tsx';
+import { SaveFailure, type OpenedClinic } from '@/lib/opened-clinic.tsx';
 import { can } from '@/lib/permissions.ts';
 import { readPreference } from '@/lib/preferences.ts';
 
 import { useBookAppointment, type Appointment } from '../api/appointments.ts';
 import {
-  bookingEnd,
-  bookingLength,
   bookingProblems,
   DEFAULT_MINUTES,
   MAX_DAYS_AHEAD,
@@ -42,10 +34,10 @@ import {
   type BookingField,
   type BookingValues,
 } from './appointment-form-values.ts';
+import { AppointmentFields, useAppointmentLabels } from './AppointmentFields.tsx';
 import type { BookingPrefill } from './BookAppointmentPage.tsx';
-import { FreeHours } from './FreeHours.tsx';
 import { PatientPicker, usePatientLabel, type ChosenPatient } from './PatientPicker.tsx';
-import { isPractitioner, PractitionerPicker } from './PractitionerPicker.tsx';
+import { useAppointmentChoices } from './use-appointment-choices.ts';
 
 /** What the person has entered; what is undefined follows a default until they choose. */
 type Draft = Omit<BookingValues, 'branchId' | 'patientId' | 'date'> & {
@@ -121,20 +113,8 @@ export function BookingForm({
     picked ??
     (prefilled.data ? { id: prefilled.data.id, label: label(prefilled.data) } : undefined);
 
-  const everyone = useDirectory({ practitionersOnly: true });
-  const here = useDirectory({
-    practitionersOnly: true,
-    branchId: branch?.id,
-    enabled: branch !== undefined,
-  });
-  const serviceList = useServices({ pageSize: 100 });
-  const practitioners = useKeptForClinic({ data: everyone.data, tenantId }) ?? [];
-  const atBranch = useKeptForClinic({ data: here.data, tenantId, key: branch?.id ?? '' }) ?? [];
-  const services = useKeptForClinic({ data: serviceList.data?.data, tenantId }) ?? [];
-  const service = services.find((item) => item.id === draft.serviceId);
-  const profileId = practitioners
-    .filter(isPractitioner)
-    .find((entry) => entry.membershipId === draft.practitionerId)?.practitioner.profileId;
+  const choices = useAppointmentChoices({ tenantId, branchId: branch?.id });
+  const service = choices.services?.find((item) => item.id === draft.serviceId);
 
   const minutes = service?.defaultDurationMinutes ?? DEFAULT_MINUTES;
   const values: BookingValues = {
@@ -143,21 +123,8 @@ export function BookingForm({
     patientId: patient?.id ?? '',
     date,
   };
-  const ending = bookingEnd({ ...values, minutes });
-  const length = bookingLength({ values, minutes, timeZone });
-  const lengthText = length === undefined ? undefined : formatDuration(length);
   const scheduled = draft.kind === 'scheduled';
-
-  const labels: Record<BookingField, string> = {
-    branchId: t`Branch`,
-    patientId: t`Patient`,
-    practitionerMembershipId: t`Practitioner`,
-    serviceId: t`Service`,
-    date: t`Date`,
-    startsAt: t`Start`,
-    endsAt: t`End`,
-    reason: t`Purpose of visit`,
-  };
+  const labels = useAppointmentLabels();
 
   function show(problems: SummaryEntry[]): void {
     setErrors(Object.fromEntries(problems.map(({ name, message }) => [name, message])));
@@ -178,7 +145,7 @@ export function BookingForm({
         } else if (detail.field === 'serviceId') {
           message = t`This service is no longer offered.`;
           update({ serviceId: '' });
-          void serviceList.refetch();
+          choices.refetchServices();
         }
         return {
           name: detail.field,
@@ -198,15 +165,13 @@ export function BookingForm({
       const message = t`This practitioner can no longer be booked.`;
       update({ practitionerId: '' });
       show([{ name: 'practitionerMembershipId', label: labels.practitionerMembershipId, message }]);
-      void everyone.refetch();
-      void here.refetch();
+      choices.refetchPractitioners();
       return;
     }
     if (error.code === 'NOT_FOUND') {
       onBranchRefused();
-      void everyone.refetch();
-      void here.refetch();
-      void serviceList.refetch();
+      choices.refetchPractitioners();
+      choices.refetchServices();
     }
     setFailure(error);
   }
@@ -245,12 +210,6 @@ export function BookingForm({
     }
   }
 
-  // In another clinic, switched to in another tab, the form's choices mean nothing: nothing more is
-  // read for them, and what fails there is not the form's business.
-  const isOpen = useActiveTenantId() === tenantId;
-  const readFailure = isOpen
-    ? [everyone, here, serviceList].find((query) => query.isError)
-    : undefined;
   const back = `/appointments${branch ? `?branch=${branch.id}${scheduled && date ? `&date=${date}` : ''}` : ''}`;
 
   return (
@@ -295,103 +254,16 @@ export function BookingForm({
         error={errors.patientId}
         mayRegister={can(permissions, 'patients.manage')}
       />
-      {readFailure?.isError && (
-        <ErrorState
-          message={messageForError(asApiError(readFailure.error))}
-          requestId={asApiError(readFailure.error).requestId}
-          onRetry={() => {
-            void readFailure.refetch();
-          }}
-        />
-      )}
-      <PractitionerPicker
-        everyone={practitioners}
-        atBranch={new Set(atBranch.map((entry) => entry.membershipId))}
-        branchName={branch?.name}
-        value={draft.practitionerId}
-        onChange={(practitionerId) => {
-          update({ practitionerId });
-        }}
-        error={errors.practitionerMembershipId}
-      />
-      <SelectField
-        label={labels.serviceId}
-        name="serviceId"
-        error={errors.serviceId}
-        value={draft.serviceId}
-        options={[
-          { value: '', label: t`No service` },
-          ...services.map((item) => ({ value: item.id, label: item.name })),
-        ]}
-        onChange={(serviceId) => {
-          update({ serviceId });
-        }}
-      />
-      {scheduled && (
-        <>
-          <DateField
-            legend={labels.date}
-            name="date"
-            error={errors.date}
-            value={date}
-            min={today}
-            max={addDays({ date: today, days: MAX_DAYS_AHEAD })}
-            onChange={(next) => {
-              update({ date: next });
-            }}
-          />
-          {branch && timeZone !== clinicZone && <p>{t`Times are in ${timeZone}.`}</p>}
-          <TimeField
-            legend={labels.startsAt}
-            name="startsAt"
-            error={errors.startsAt}
-            value={draft.start}
-            onChange={(start) => {
-              update({ start });
-            }}
-          />
-          <TimeField
-            legend={labels.endsAt}
-            name="endsAt"
-            error={errors.endsAt}
-            value={ending.end}
-            onChange={(end) => {
-              update({ end, nextDay: ending.nextDay });
-            }}
-          />
-          {ending.end !== '' && draft.start !== '' && ending.end < draft.start && (
-            <Checkbox
-              label={t`Ends the next day`}
-              checked={ending.nextDay}
-              onCheckedChange={(checked) => {
-                update({ end: ending.end, nextDay: checked === true });
-              }}
-            />
-          )}
-          {lengthText !== undefined && <p>{t`Length: ${lengthText}`}</p>}
-          {isOpen && profileId && branch && date !== '' && (
-            <FreeHours
-              profileId={profileId}
-              branchId={branch.id}
-              date={date}
-              onPick={(start) => {
-                update({ start });
-              }}
-            />
-          )}
-        </>
-      )}
-      <TextField
-        label={labels.reason}
-        name="reason"
-        optional
-        hint={t`For example follow-up or medical certificate. Not symptoms: every staff member can read this.`}
-        error={errors.reason}
-        value={draft.reason}
-        autoComplete="off"
-        onChange={(event) => {
-          update({ reason: event.target.value });
-        }}
+      <AppointmentFields
+        choices={choices}
+        branch={branch}
+        timeZone={timeZone}
+        clinicZone={clinicZone}
+        values={values}
+        minutes={minutes}
+        errors={errors}
+        dateLimits={{ min: today, max: addDays({ date: today, days: MAX_DAYS_AHEAD }) }}
+        onChange={update}
       />
       {failure?.code === 'PATIENT_ARCHIVED' && patient ? (
         <Alert variant="danger">

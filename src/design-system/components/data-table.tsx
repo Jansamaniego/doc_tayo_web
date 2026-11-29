@@ -114,7 +114,8 @@ export function DataTable<Row>({
       aria-label={caption}
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling box must be keyboard reachable
       tabIndex={0}
-      className="overflow-x-auto rounded-lg border border-divider bg-surface"
+      // `relative`: hidden text in a cell must not escape the box and widen the page.
+      className="relative overflow-x-auto rounded-lg border border-divider bg-surface"
     >
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>

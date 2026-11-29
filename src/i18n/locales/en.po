@@ -16,7 +16,9 @@ msgid "(you)"
 msgstr "(you)"
 
 #. placeholder {0}: day.data.length
+#. placeholder {0}: week.data.length
 #: src/features/appointments/day/DayList.tsx
+#: src/features/appointments/week/WeekDays.tsx
 msgid "{0, plural, one {# appointment found} other {# appointments found}}"
 msgstr "{0, plural, one {# appointment found} other {# appointments found}}"
 
@@ -74,6 +76,10 @@ msgstr "{0} was deactivated."
 #: src/features/clinic/branches/BranchPage.tsx
 msgid "{0} will no longer be offered when staff choose a branch. Its records stay, and you can reactivate it."
 msgstr "{0} will no longer be offered when staff choose a branch. Its records stay, and you can reactivate it."
+
+#: src/features/appointments/form/AppointmentFields.tsx
+msgid "{bookedName} (not in the list)"
+msgstr "{bookedName} (not in the list)"
 
 #: src/features/patients/form/DuplicateCandidates.tsx
 msgid "{count, plural, one {# possible matching record} other {# possible matching records}}"
@@ -176,6 +182,10 @@ msgstr "{minutes, plural, one {# minute} other {# minutes}}"
 msgid "{name} · Has hours"
 msgstr "{name} · Has hours"
 
+#: src/features/appointments/form/AppointmentFields.tsx
+msgid "{name} (no longer offered)"
+msgstr "{name} (no longer offered)"
+
 #: src/features/services/form/NewServicePage.tsx
 msgid "{name} added."
 msgstr "{name} added."
@@ -190,6 +200,7 @@ msgstr "{name} is active again."
 msgid "{name} is archived."
 msgstr "{name} is archived."
 
+#: src/features/appointments/actions/use-status-actions.tsx
 #: src/features/appointments/form/BookingForm.tsx
 msgid "{name} is checked in."
 msgstr "{name} is checked in."
@@ -199,6 +210,10 @@ msgstr "{name} is checked in."
 #: src/features/services/record/ServiceActions.tsx
 msgid "{name} is deactivated."
 msgstr "{name} is deactivated."
+
+#: src/features/appointments/actions/use-status-actions.tsx
+msgid "{name} is marked as a no-show."
+msgstr "{name} is marked as a no-show."
 
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 msgid "{name} is now a practitioner at {clinicName}."
@@ -301,6 +316,10 @@ msgstr "{value, plural, one {# month} other {# months}}"
 msgid "{value, plural, one {# year} other {# years}}"
 msgstr "{value, plural, one {# year} other {# years}}"
 
+#: src/features/appointments/week/WeekDays.tsx
+msgid "{walkIns, plural, one {# walk-in} other {# walk-ins}}"
+msgstr "{walkIns, plural, one {# walk-in} other {# walk-ins}}"
+
 #. placeholder {0}: next.length - MAX_GROUPS
 #: src/design-system/tv/tv-display.tsx
 msgid "+{0} more"
@@ -337,6 +356,10 @@ msgstr "A name can have at most 120 characters."
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "A new link was sent. The old link no longer works."
 msgstr "A new link was sent. The old link no longer works."
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "A reason can have at most {MAX_REASON} characters."
+msgstr "A reason can have at most {MAX_REASON} characters."
 
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "A reason can have at most 200 characters."
@@ -378,7 +401,7 @@ msgstr "Actions"
 #: src/features/admin/overview/OverviewBlocks.tsx
 #: src/features/admin/users/UsersListPage.tsx
 #: src/features/admin/users/UserStatusPill.tsx
-#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/view/use-view-choice.ts
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinic/branches/BranchStatusPill.tsx
 #: src/features/patients/list/PatientsPage.tsx
@@ -421,8 +444,8 @@ msgstr "Add a service"
 msgid "Add an active branch before adding hours."
 msgstr "Add an active branch before adding hours."
 
-#: src/features/appointments/day/DayViewPage.tsx
 #: src/features/appointments/form/BookAppointmentPage.tsx
+#: src/features/appointments/view/BranchViewFrame.tsx
 msgid "Add an active branch before booking appointments."
 msgstr "Add an active branch before booking appointments."
 
@@ -460,7 +483,7 @@ msgstr "Address"
 
 #: src/features/admin/clinics/ClinicsListPage.tsx
 #: src/features/admin/users/UsersListPage.tsx
-#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/view/use-view-choice.ts
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/staff/members/StaffListPage.tsx
 msgid "All"
@@ -494,7 +517,7 @@ msgstr "All clinics on DocTayo"
 msgid "All patients"
 msgstr "All patients"
 
-#: src/features/appointments/day/DayFilters.tsx
+#: src/features/appointments/view/ViewFilters.tsx
 #: src/features/practitioners/record/PractitionerNotFound.tsx
 msgid "All practitioners"
 msgstr "All practitioners"
@@ -560,13 +583,30 @@ msgstr "Appointment"
 msgid "Appointment booked for {name} at {time}."
 msgstr "Appointment booked for {name} at {time}."
 
+#: src/features/appointments/form/EditForm.tsx
+msgid "Appointment changed."
+msgstr "Appointment changed."
+
+#: src/features/appointments/actions/AppointmentButtons.tsx
+msgid "appointment of {name}"
+msgstr "appointment of {name}"
+
 #: src/features/admin/overview/SampleActivity.tsx
 #: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/view/BranchViewFrame.tsx
 #: src/features/home/HomePage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Appointments"
 msgstr "Appointments"
+
+#: src/features/appointments/week/WeekViewPage.tsx
+msgid "Appointments by week"
+msgstr "Appointments by week"
+
+#: src/features/appointments/day/DayList.tsx
+msgid "Appointments of the day"
+msgstr "Appointments of the day"
 
 #: src/features/admin/overview/SampleActivity.tsx
 msgid "Appointments today"
@@ -652,6 +692,10 @@ msgstr "Book at most {MAX_DAYS_AHEAD} days ahead."
 msgid "Booked appointments are already taken out. Booking outside these hours is allowed."
 msgstr "Booked appointments are already taken out. Booking outside these hours is allowed."
 
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Booked by mistake"
+msgstr "Booked by mistake"
+
 #: src/features/appointments/form/BookingForm.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Booked time"
@@ -666,9 +710,10 @@ msgid "born {born}"
 msgstr "born {born}"
 
 #: src/design-system/patterns/clinic-switcher.tsx
-#: src/features/appointments/day/DayFilters.tsx
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/appointments/view/ViewFilters.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
@@ -698,6 +743,7 @@ msgstr "Busiest clinics today (sample)"
 
 #: src/design-system/components/confirm-dialog.tsx
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 #: src/features/clinic/branches/BranchForm.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 #: src/features/patients/form/EditPatientPage.tsx
@@ -714,11 +760,20 @@ msgstr "Busiest clinics today (sample)"
 msgid "Cancel"
 msgstr "Cancel"
 
+#: src/features/appointments/actions/AppointmentButtons.tsx
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Cancel appointment"
+msgstr "Cancel appointment"
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Cancel the appointment?"
+msgstr "Cancel the appointment?"
+
 #: src/features/appointments/StatusLabel.tsx
 msgid "Cancelled"
 msgstr "Cancelled"
 
-#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/view/use-view-choice.ts
 msgid "Cancelled and no-show"
 msgstr "Cancelled and no-show"
 
@@ -726,6 +781,11 @@ msgstr "Cancelled and no-show"
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Cancelled on {cancelledOn}: {0}"
 msgstr "Cancelled on {cancelledOn}: {0}"
+
+#: src/features/appointments/actions/AppointmentButtons.tsx
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Cancelling…"
+msgstr "Cancelling…"
 
 #: src/features/account/AccountPage.tsx
 msgid "Change email"
@@ -754,6 +814,10 @@ msgstr "Changes saved."
 msgid "Check again"
 msgstr "Check again"
 
+#: src/features/appointments/actions/AppointmentButtons.tsx
+msgid "Check in"
+msgstr "Check in"
+
 #: src/features/appointments/form/BookingForm.tsx
 msgid "Check in walk-in"
 msgstr "Check in walk-in"
@@ -776,11 +840,15 @@ msgstr "Check your clinic details"
 msgid "Check your email, including the spam folder."
 msgstr "Check your email, including the spam folder."
 
-#: src/features/appointments/day/DayViewPage.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/appointments/StatusLabel.tsx
+#: src/features/appointments/view/use-view-choice.ts
 msgid "Checked in"
 msgstr "Checked in"
+
+#: src/features/appointments/actions/AppointmentButtons.tsx
+msgid "Checking in…"
+msgstr "Checking in…"
 
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "Checking…"
@@ -827,6 +895,10 @@ msgstr "Choose a new password"
 #: src/features/appointments/form/PractitionerPicker.tsx
 msgid "Choose a practitioner"
 msgstr "Choose a practitioner"
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Choose a reason."
+msgstr "Choose a reason."
 
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Choose a role."
@@ -1070,7 +1142,8 @@ msgstr "Current"
 msgid "Current password"
 msgstr "Current password"
 
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
+#: src/features/appointments/form/their-changes.ts
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Date"
 msgstr "Date"
@@ -1089,6 +1162,10 @@ msgstr "Dates are shown in {timeZone}."
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "Day"
 msgstr "Day"
+
+#: src/features/appointments/week/WeekViewPage.tsx
+msgid "Day view"
+msgstr "Day view"
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 #: src/features/admin/users/UserDetailPage.tsx
@@ -1163,12 +1240,17 @@ msgstr "Done"
 msgid "Each place where you see patients is a branch."
 msgstr "Each place where you see patients is a branch."
 
+#: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/patients/record/PatientActions.tsx
 #: src/features/services/record/ServiceActions.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Edit"
 msgstr "Edit"
+
+#: src/features/appointments/form/EditAppointmentPage.tsx
+msgid "Edit appointment"
+msgstr "Edit appointment"
 
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 msgid "Edit details"
@@ -1213,7 +1295,8 @@ msgstr "Edit weekly schedule"
 msgid "Email"
 msgstr "Email"
 
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
+#: src/features/appointments/form/their-changes.ts
 msgid "End"
 msgstr "End"
 
@@ -1221,7 +1304,7 @@ msgstr "End"
 msgid "Ends"
 msgstr "Ends"
 
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
 msgid "Ends the next day"
 msgstr "Ends the next day"
 
@@ -1395,11 +1478,15 @@ msgstr "First name"
 msgid "Fixed price"
 msgstr "Fixed price"
 
+#: src/features/appointments/actions/AppointmentButtons.tsx
+msgid "for {name}"
+msgstr "for {name}"
+
 #: src/features/patients/form/PatientFields.tsx
 msgid "For example 0917 123 4567"
 msgstr "For example 0917 123 4567"
 
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
 msgid "For example follow-up or medical certificate. Not symptoms: every staff member can read this."
 msgstr "For example follow-up or medical certificate. Not symptoms: every staff member can read this."
 
@@ -1442,7 +1529,12 @@ msgstr "Front desk notes (not medical)"
 msgid "Getting started"
 msgstr "Getting started"
 
-#: src/features/appointments/day/DayFilters.tsx
+#: src/features/appointments/actions/CancelDialog.tsx
+#: src/features/appointments/actions/use-status-actions.tsx
+msgid "Go back"
+msgstr "Go back"
+
+#: src/features/appointments/day/DayPickerBar.tsx
 msgid "Go to a day"
 msgstr "Go to a day"
 
@@ -1485,6 +1577,10 @@ msgstr "Here is where your day at the clinic will start."
 #: src/design-system/components/text-fields.tsx
 msgid "Hide password"
 msgstr "Hide password"
+
+#: src/features/appointments/PatientVisits.tsx
+msgid "History"
+msgstr "History"
 
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Home"
@@ -1556,6 +1652,10 @@ msgstr "Invited by"
 msgid "Is this the same person?"
 msgstr "Is this the same person?"
 
+#: src/features/appointments/form/EditForm.tsx
+msgid "It can no longer be edited."
+msgstr "It can no longer be edited."
+
 #: src/features/staff/members/EditMemberForm.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 #: src/features/staff/members/StaffListPage.tsx
@@ -1605,7 +1705,7 @@ msgstr "Leave empty to use the clinic's time zone."
 msgid "Leave without saving?"
 msgstr "Leave without saving?"
 
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
 msgid "Length: {lengthText}"
 msgstr "Length: {lengthText}"
 
@@ -1614,7 +1714,8 @@ msgid "Live"
 msgstr "Live"
 
 #: src/features/appointments/day/DayList.tsx
-#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/view/BranchViewFrame.tsx
+#: src/features/appointments/week/WeekDays.tsx
 msgid "Loading appointments…"
 msgstr "Loading appointments…"
 
@@ -1656,6 +1757,7 @@ msgstr "Loading staff…"
 msgid "Loading the account…"
 msgstr "Loading the account…"
 
+#: src/features/appointments/form/EditAppointmentPage.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Loading the appointment…"
 msgstr "Loading the appointment…"
@@ -1666,6 +1768,7 @@ msgid "Loading the clinic…"
 msgstr "Loading the clinic…"
 
 #: src/features/appointments/form/BookAppointmentPage.tsx
+#: src/features/appointments/form/EditAppointmentPage.tsx
 msgid "Loading the form…"
 msgstr "Loading the form…"
 
@@ -1710,9 +1813,13 @@ msgstr "Loading this person…"
 msgid "Loading users…"
 msgstr "Loading users…"
 
+#: src/features/appointments/PatientVisits.tsx
+msgid "Loading visits…"
+msgstr "Loading visits…"
+
 #: src/app/App.tsx
 #: src/features/admin/overview/CountTile.tsx
-#: src/features/appointments/day/DayFilters.tsx
+#: src/features/appointments/view/ViewFilters.tsx
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -1733,6 +1840,14 @@ msgstr "Make sure the name and time zone are right."
 #: src/features/patients/record/PatientPage.tsx
 msgid "Male"
 msgstr "Male"
+
+#: src/features/appointments/actions/use-status-actions.tsx
+msgid "Mark {askedName} as a no-show?"
+msgstr "Mark {askedName} as a no-show?"
+
+#: src/features/appointments/actions/use-status-actions.tsx
+msgid "Mark as no-show"
+msgstr "Mark as no-show"
 
 #: src/design-system/patterns/app-shell.tsx
 msgid "Menu"
@@ -1767,7 +1882,7 @@ msgstr "More actions"
 msgid "My account"
 msgstr "My account"
 
-#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/view/ViewFilters.tsx
 msgid "My appointments"
 msgstr "My appointments"
 
@@ -1814,9 +1929,13 @@ msgstr "Next"
 msgid "Next call coming up"
 msgstr "Next call coming up"
 
-#: src/features/appointments/day/DayFilters.tsx
+#: src/features/appointments/day/DayPickerBar.tsx
 msgid "Next day"
 msgstr "Next day"
+
+#: src/features/appointments/week/WeekViewPage.tsx
+msgid "Next week"
+msgstr "Next week"
 
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "No accepted invitations"
@@ -1826,9 +1945,17 @@ msgstr "No accepted invitations"
 msgid "No active branches"
 msgstr "No active branches"
 
+#: src/features/appointments/week/WeekDays.tsx
+msgid "No appointments"
+msgstr "No appointments"
+
 #: src/features/appointments/day/DayList.tsx
 msgid "No appointments on this day"
 msgstr "No appointments on this day"
+
+#: src/features/appointments/week/WeekDays.tsx
+msgid "No appointments this week."
+msgstr "No appointments this week."
 
 #: src/features/clinic/branches/BranchesPage.tsx
 msgid "No branches yet"
@@ -1926,7 +2053,9 @@ msgid "No revoked invitations"
 msgstr "No revoked invitations"
 
 #: src/features/appointments/day/DayList.tsx
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
+#: src/features/appointments/form/their-changes.ts
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "No service"
 msgstr "No service"
@@ -1943,6 +2072,10 @@ msgstr "No staff match your search"
 msgid "No staff yet"
 msgstr "No staff yet"
 
+#: src/features/appointments/PatientVisits.tsx
+msgid "No upcoming visits"
+msgstr "No upcoming visits"
+
 #: src/features/admin/users/UsersListPage.tsx
 msgid "No users match your search"
 msgstr "No users match your search"
@@ -1950,6 +2083,10 @@ msgstr "No users match your search"
 #: src/features/admin/users/UsersListPage.tsx
 msgid "No users yet"
 msgstr "No users yet"
+
+#: src/features/appointments/PatientVisits.tsx
+msgid "No visits yet"
+msgstr "No visits yet"
 
 #: src/features/practitioners/record/WeeklySchedule.tsx
 msgid "No weekly hours yet"
@@ -1959,6 +2096,7 @@ msgstr "No weekly hours yet"
 msgid "No working hours: this practitioner is inactive."
 msgstr "No working hours: this practitioner is inactive."
 
+#: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/appointments/StatusLabel.tsx
 msgid "No-show"
 msgstr "No-show"
@@ -1970,6 +2108,10 @@ msgstr "Nobody is waiting."
 #: src/features/admin/users/UserDetailPage.tsx
 msgid "None"
 msgstr "None"
+
+#: src/features/appointments/form/EditForm.tsx
+msgid "None of the fields below changed, but the appointment did. Check it, then press Save again."
+msgstr "None of the fields below changed, but the appointment did. Check it, then press Save again."
 
 #: src/features/patients/form/VersionConflictNotice.tsx
 msgid "None of the fields below changed, but the record did (for example it was archived or restored). Check it, then press Save again."
@@ -1996,6 +2138,8 @@ msgid "Not checked in"
 msgstr "Not checked in"
 
 #: src/features/appointments/day/DayList.tsx
+#: src/features/appointments/form/their-changes.ts
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Not given"
 msgstr "Not given"
@@ -2016,12 +2160,17 @@ msgstr "Not recorded"
 msgid "Not set"
 msgstr "Not set"
 
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Not symptoms: every staff member can read this."
+msgstr "Not symptoms: every staff member can read this."
+
 #: src/design-system/components/stepper.tsx
 #: src/design-system/components/text-fields.tsx
 msgid "Not yet"
 msgstr "Not yet"
 
 #: src/features/account/profile-name-form.tsx
+#: src/features/appointments/form/EditForm.tsx
 #: src/features/clinic/branches/BranchForm.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 #: src/features/patients/form/EditPatientPage.tsx
@@ -2052,9 +2201,13 @@ msgstr "Off"
 msgid "On"
 msgstr "On"
 
-#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/view/use-view-choice.ts
 msgid "one practitioner"
 msgstr "one practitioner"
+
+#: src/features/appointments/form/EditAppointmentPage.tsx
+msgid "Only a booked appointment that is still scheduled can be changed."
+msgstr "Only a booked appointment that is still scheduled can be changed."
 
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Only an owner can change an owner's roles or status."
@@ -2096,7 +2249,13 @@ msgstr "Open record"
 msgid "Open record of {name}"
 msgstr "Open record of {name}"
 
+#: src/features/appointments/form/EditAppointmentPage.tsx
+#: src/features/appointments/form/EditForm.tsx
+msgid "Open the appointment"
+msgstr "Open the appointment"
+
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 msgid "Open the patient record"
 msgstr "Open the patient record"
 
@@ -2117,6 +2276,10 @@ msgstr "Optional"
 #: src/features/appointments/form/PractitionerPicker.tsx
 msgid "Other practitioners"
 msgstr "Other practitioners"
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Other reason"
+msgstr "Other reason"
 
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Overview"
@@ -2151,11 +2314,15 @@ msgid "Password"
 msgstr "Password"
 
 #: src/features/appointments/day/DayList.tsx
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/PatientPicker.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Patient"
 msgstr "Patient"
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Patient called to cancel"
+msgstr "Patient called to cancel"
 
 #: src/features/patients/list/PatientsPage.tsx
 msgid "Patient number"
@@ -2248,17 +2415,23 @@ msgstr "Please wait {duration} before trying again."
 msgid "PM"
 msgstr "PM"
 
-#: src/features/appointments/day/DayFilters.tsx
 #: src/features/appointments/day/DayList.tsx
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/PractitionerPicker.tsx
+#: src/features/appointments/form/their-changes.ts
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/appointments/view/ViewFilters.tsx
 msgid "Practitioner"
 msgstr "Practitioner"
 
-#: src/features/appointments/day/DayFilters.tsx
+#: src/features/appointments/view/ViewFilters.tsx
 msgid "Practitioner not in the list"
 msgstr "Practitioner not in the list"
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Practitioner unavailable"
+msgstr "Practitioner unavailable"
 
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
@@ -2278,9 +2451,13 @@ msgstr "Press the button to finish changing your email address. You will be sign
 msgid "Previous"
 msgstr "Previous"
 
-#: src/features/appointments/day/DayFilters.tsx
+#: src/features/appointments/day/DayPickerBar.tsx
 msgid "Previous day"
 msgstr "Previous day"
+
+#: src/features/appointments/week/WeekViewPage.tsx
+msgid "Previous week"
+msgstr "Previous week"
 
 #: src/features/services/form/ServiceForm.tsx
 #: src/features/services/list/ServicesPage.tsx
@@ -2312,8 +2489,9 @@ msgstr "Province"
 msgid "PTR number"
 msgstr "PTR number"
 
-#: src/features/appointments/day/DayList.tsx
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
+#: src/features/appointments/form/their-changes.ts
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Purpose of visit"
 msgstr "Purpose of visit"
@@ -2336,6 +2514,7 @@ msgstr "Reactivate {fullName}?"
 msgid "Reactivate {name}?"
 msgstr "Reactivate {name}?"
 
+#: src/features/appointments/actions/CancelDialog.tsx
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "Reason"
 msgstr "Reason"
@@ -2453,6 +2632,7 @@ msgstr "Save"
 msgid "Save an empty week?"
 msgstr "Save an empty week?"
 
+#: src/features/appointments/form/EditForm.tsx
 #: src/features/patients/form/EditPatientPage.tsx
 #: src/features/practitioners/form/EditPractitionerPage.tsx
 #: src/features/services/record/EditService.tsx
@@ -2477,7 +2657,9 @@ msgstr "Save schedule"
 
 #: src/features/account/change-password-form.tsx
 #: src/features/account/profile-name-form.tsx
+#: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 #: src/features/auth/accept-invitation-form.tsx
 #: src/features/auth/account-setup-form.tsx
 #: src/features/auth/reset-password-form.tsx
@@ -2492,6 +2674,10 @@ msgstr "Save schedule"
 #: src/features/staff/members/EditMemberForm.tsx
 msgid "Saving…"
 msgstr "Saving…"
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "Say why it is cancelled."
+msgstr "Say why it is cancelled."
 
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "Say why this patient is archived."
@@ -2560,12 +2746,17 @@ msgstr "Sending…"
 msgid "Sent"
 msgstr "Sent"
 
-#: src/features/appointments/day/DayList.tsx
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
+#: src/features/appointments/form/their-changes.ts
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/services/list/ServicesPage.tsx
 msgid "Service"
 msgstr "Service"
+
+#: src/features/appointments/day/DayList.tsx
+msgid "Service and purpose"
+msgstr "Service and purpose"
 
 #: src/features/services/form/ServiceForm.tsx
 msgid "Service name"
@@ -2680,6 +2871,10 @@ msgstr "Skip to main content"
 msgid "Some fields need attention."
 msgstr "Some fields need attention."
 
+#: src/features/appointments/form/EditForm.tsx
+msgid "Someone else changed this appointment while you were editing"
+msgstr "Someone else changed this appointment while you were editing"
+
 #: src/features/patients/record/PatientActions.tsx
 msgid "Someone else changed this patient. Check the record, then try again."
 msgstr "Someone else changed this patient. Check the record, then try again."
@@ -2697,6 +2892,7 @@ msgid "Someone else started using this address. Your email was not changed."
 msgstr "Someone else started using this address. Your email was not changed."
 
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 #: src/lib/api-form-errors.ts
 msgid "Something else"
 msgstr "Something else"
@@ -2710,6 +2906,7 @@ msgid "Something went wrong on our side. Please try again."
 msgstr "Something went wrong on our side. Please try again."
 
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 msgid "Something you chose is no longer available."
 msgstr "Something you chose is no longer available."
 
@@ -2743,7 +2940,8 @@ msgstr "Staff member"
 msgid "Staff sections"
 msgstr "Staff sections"
 
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
+#: src/features/appointments/form/their-changes.ts
 msgid "Start"
 msgstr "Start"
 
@@ -2757,6 +2955,7 @@ msgstr "Starts"
 #: src/features/admin/users/UserDetailPage.tsx
 #: src/features/admin/users/UsersListPage.tsx
 #: src/features/appointments/day/DayList.tsx
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinic/branches/BranchPage.tsx
@@ -2858,6 +3057,14 @@ msgstr "That role is no longer available. Choose another."
 #: src/app/NotFoundPage.tsx
 msgid "The address may be wrong, or the page may have moved."
 msgstr "The address may be wrong, or the page may have moved."
+
+#: src/features/appointments/actions/use-status-actions.tsx
+msgid "The appointment for {name} is cancelled."
+msgstr "The appointment for {name} is cancelled."
+
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "The appointment of {patientName}. This cannot be undone. The time becomes free again."
+msgstr "The appointment of {patientName}. This cannot be undone. The time becomes free again."
 
 #: src/features/staff/members/member-errors.ts
 msgid "The clinic must keep at least one active owner."
@@ -2973,6 +3180,19 @@ msgstr "This already exists."
 msgid "This app is misconfigured"
 msgstr "This app is misconfigured"
 
+#: src/features/appointments/form/EditAppointmentPage.tsx
+msgid "This appointment cannot be changed."
+msgstr "This appointment cannot be changed."
+
+#: src/features/appointments/actions/ActionProblem.tsx
+#: src/features/appointments/form/EditForm.tsx
+msgid "This appointment was changed by someone else. Here is what it shows now."
+msgstr "This appointment was changed by someone else. Here is what it shows now."
+
+#: src/features/appointments/form/EditForm.tsx
+msgid "This appointment’s own time counts as booked."
+msgstr "This appointment’s own time counts as booked."
+
 #: src/features/appointments/form/BookingForm.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "This branch is no longer active."
@@ -2998,6 +3218,10 @@ msgstr "This cannot be done while the record is in its current state."
 #: src/design-system/components/confirm-dialog.tsx
 msgid "This cannot be undone."
 msgstr "This cannot be undone."
+
+#: src/features/appointments/actions/use-status-actions.tsx
+msgid "This cannot be undone. The time becomes free again."
+msgstr "This cannot be undone. The time becomes free again."
 
 #: src/features/services/form/ServiceForm.tsx
 msgid "This clinic already has a service with this name."
@@ -3085,6 +3309,7 @@ msgid "This patient may already have been registered. Check the matching records
 msgstr "This patient may already have been registered. Check the matching records before registering again."
 
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 msgid "This patient record is archived."
 msgstr "This patient record is archived."
 
@@ -3121,6 +3346,7 @@ msgid "This person was changed by someone else. Check their details and try agai
 msgstr "This person was changed by someone else. Check their details and try again."
 
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 msgid "This practitioner can no longer be booked."
 msgstr "This practitioner can no longer be booked."
 
@@ -3141,6 +3367,7 @@ msgid "This service is inactive. It is not offered when booking."
 msgstr "This service is inactive. It is not offered when booking."
 
 #: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/EditForm.tsx
 msgid "This service is no longer offered."
 msgstr "This service is no longer offered."
 
@@ -3160,9 +3387,17 @@ msgstr "This value is not allowed."
 msgid "This web address name is already used. Choose another."
 msgstr "This web address name is already used. Choose another."
 
+#: src/features/appointments/week/WeekViewPage.tsx
+msgid "This week"
+msgstr "This week"
+
 #: src/features/appointments/day/DayList.tsx
 msgid "Time"
 msgstr "Time"
+
+#: src/features/appointments/PatientVisits.tsx
+msgid "Time not available"
+msgstr "Time not available"
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 #: src/features/admin/clinics/ClinicsListPage.tsx
@@ -3177,8 +3412,9 @@ msgid "Time zone"
 msgstr "Time zone"
 
 #: src/features/appointments/day/DayViewPage.tsx
-#: src/features/appointments/form/BookingForm.tsx
+#: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/appointments/week/WeekViewPage.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "Times are in {timeZone}."
 msgstr "Times are in {timeZone}."
@@ -3195,12 +3431,17 @@ msgstr "To"
 msgid "To bring them back, invite them again."
 msgstr "To bring them back, invite them again."
 
+#: src/features/appointments/form/EditForm.tsx
+msgid "To change the branch or the patient, cancel this appointment and book again."
+msgstr "To change the branch or the patient, cancel this appointment and book again."
+
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 msgid "To change these details, the clinic's owner signs in and edits them."
 msgstr "To change these details, the clinic's owner signs in and edits them."
 
-#: src/features/appointments/day/DayFilters.tsx
+#: src/features/appointments/day/DayPickerBar.tsx
 #: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/week/WeekDays.tsx
 msgid "Today"
 msgstr "Today"
 
@@ -3218,6 +3459,7 @@ msgstr "Too many attempts. Please wait a moment and try again."
 
 #: src/design-system/components/state-views.tsx
 #: src/features/appointments/day/DayList.tsx
+#: src/features/appointments/week/WeekDays.tsx
 msgid "Try again"
 msgstr "Try again"
 
@@ -3229,10 +3471,15 @@ msgstr "Type {typeToConfirm} exactly to continue."
 msgid "Type {typeToConfirm} to confirm"
 msgstr "Type {typeToConfirm} to confirm"
 
+#: src/features/appointments/PatientVisits.tsx
 #: src/features/practitioners/record/PractitionerPage.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Unknown branch"
 msgstr "Unknown branch"
+
+#: src/features/appointments/PatientVisits.tsx
+msgid "Upcoming"
+msgstr "Upcoming"
 
 #: src/design-system/tv/tv-display.tsx
 msgid "Updated {lastUpdated}"
@@ -3303,6 +3550,10 @@ msgstr "View all suspended clinics"
 msgid "View all waiting accounts"
 msgstr "View all waiting accounts"
 
+#: src/features/appointments/PatientVisits.tsx
+msgid "Visits"
+msgstr "Visits"
+
 #: src/features/home/HomePage.tsx
 msgid "Waiting now"
 msgstr "Waiting now"
@@ -3344,6 +3595,10 @@ msgstr "We could not find that page."
 msgid "We could not find this appointment"
 msgstr "We could not find this appointment"
 
+#: src/features/appointments/actions/ActionProblem.tsx
+msgid "We could not find this appointment."
+msgstr "We could not find this appointment."
+
 #: src/app/NotFoundPage.tsx
 msgid "We could not find this page"
 msgstr "We could not find this page"
@@ -3365,6 +3620,7 @@ msgid "We could not find what you were looking for."
 msgstr "We could not find what you were looking for."
 
 #: src/features/appointments/day/DayList.tsx
+#: src/features/appointments/week/WeekDays.tsx
 msgid "We could not refresh this list. It may be out of date."
 msgstr "We could not refresh this list. It may be out of date."
 
@@ -3391,6 +3647,14 @@ msgstr "We send a link to this address. Your email changes when you open it."
 msgid "Web address name"
 msgstr "Web address name"
 
+#: src/features/appointments/week/WeekViewPage.tsx
+msgid "Week of {range}"
+msgstr "Week of {range}"
+
+#: src/features/appointments/day/DayViewPage.tsx
+msgid "Week view"
+msgstr "Week view"
+
 #: src/features/practitioners/record/PractitionerPage.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Weekly schedule"
@@ -3408,13 +3672,25 @@ msgstr "Welcome, {firstName}"
 msgid "What each role can do"
 msgstr "What each role can do"
 
+#: src/features/appointments/actions/CancelDialog.tsx
+msgid "What happened?"
+msgstr "What happened?"
+
 #: src/lib/leave-guard.tsx
 msgid "What you typed will be lost."
 msgstr "What you typed will be lost."
 
-#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/PatientVisits.tsx
+msgid "When"
+msgstr "When"
+
+#: src/features/appointments/view/ViewFilters.tsx
 msgid "Which appointments"
 msgstr "Which appointments"
+
+#: src/features/appointments/PatientVisits.tsx
+msgid "Which visits"
+msgstr "Which visits"
 
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 msgid "With the country code, for example +639171234567. Spaces and dashes are fine."
@@ -3432,7 +3708,7 @@ msgstr "Works at {name}"
 msgid "Year"
 msgstr "Year"
 
-#: src/features/patients/form/VersionConflictNotice.tsx
+#: src/lib/changed-meanwhile.tsx
 msgid "You also changed this: your value is kept. Check it."
 msgstr "You also changed this: your value is kept. Check it."
 
@@ -3461,9 +3737,17 @@ msgstr "You cannot see patients, so you cannot book here."
 msgid "You cannot see practitioners, so you cannot book here."
 msgstr "You cannot see practitioners, so you cannot book here."
 
+#: src/features/appointments/form/EditAppointmentPage.tsx
+msgid "You cannot see practitioners, so you cannot edit appointments."
+msgstr "You cannot see practitioners, so you cannot edit appointments."
+
 #: src/features/appointments/form/BookAppointmentPage.tsx
 msgid "You cannot see services, so you cannot book here."
 msgstr "You cannot see services, so you cannot book here."
+
+#: src/features/appointments/form/EditAppointmentPage.tsx
+msgid "You cannot see services, so you cannot edit appointments."
+msgstr "You cannot see services, so you cannot edit appointments."
 
 #: src/api/error-messages.ts
 msgid "You do not have access to this clinic."
@@ -3513,7 +3797,7 @@ msgstr "Your access is paused"
 msgid "Your account is ready. Sign in to start."
 msgstr "Your account is ready. Sign in to start."
 
-#: src/features/patients/form/VersionConflictNotice.tsx
+#: src/lib/changed-meanwhile.tsx
 msgid "Your changes are still in the form. Check it, then press Save again."
 msgstr "Your changes are still in the form. Check it, then press Save again."
 
