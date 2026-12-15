@@ -54,6 +54,7 @@ beforeEach(() => {
     permissions: ['directory.read'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {

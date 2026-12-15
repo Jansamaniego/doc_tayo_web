@@ -53,6 +53,7 @@ function signIn(permissions = ['directory.read', 'branches.read'], tenantId = 'c
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 const manage = () => {

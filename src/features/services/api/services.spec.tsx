@@ -31,6 +31,7 @@ function signInTo(activeTenantId: string) {
     permissions: ['services.read'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 

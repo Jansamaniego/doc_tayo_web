@@ -15,6 +15,11 @@ msgstr "(sample)"
 msgid "(you)"
 msgstr "(you)"
 
+#. placeholder {0}: row.amendmentCount
+#: src/features/consultations/lists/use-consultation-history.tsx
+msgid "{0, plural, one {# amendment} other {# amendments}}"
+msgstr "{0, plural, one {# amendment} other {# amendments}}"
+
 #. placeholder {0}: day.data.length
 #. placeholder {0}: week.data.length
 #: src/features/appointments/day/DayList.tsx
@@ -81,9 +86,17 @@ msgstr "{0} will no longer be offered when staff choose a branch. Its records st
 msgid "{bookedName} (not in the list)"
 msgstr "{bookedName} (not in the list)"
 
+#: src/features/consultations/record/ChangedElsewhere.tsx
+msgid "{count, plural, one {# diagnosis} other {# diagnoses}}"
+msgstr "{count, plural, one {# diagnosis} other {# diagnoses}}"
+
 #: src/features/patients/form/DuplicateCandidates.tsx
 msgid "{count, plural, one {# possible matching record} other {# possible matching records}}"
 msgstr "{count, plural, one {# possible matching record} other {# possible matching records}}"
+
+#: src/features/consultations/record/ChangedElsewhere.tsx
+msgid "{count, plural, one {# set} other {# sets}}"
+msgstr "{count, plural, one {# set} other {# sets}}"
 
 #: src/design-system/patterns/form-error-summary.tsx
 msgid "{count, plural, one {# thing needs fixing} other {# things need fixing}}"
@@ -92,6 +105,10 @@ msgstr "{count, plural, one {# thing needs fixing} other {# things need fixing}}
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "{day} at {at}"
 msgstr "{day} at {at}"
+
+#: src/features/consultations/record/RecordSections.tsx
+msgid "{day} at {time}"
+msgstr "{day} at {time}"
 
 #: src/features/practitioners/schedule/DayHours.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
@@ -260,6 +277,10 @@ msgstr "{name}: start"
 msgid "{name}: until midnight"
 msgstr "{name}: until midnight"
 
+#: src/features/consultations/lists/use-consultation-history.tsx
+msgid "{named}, primary"
+msgstr "{named}, primary"
+
 #: src/design-system/components/date-fields.tsx
 msgid "{named}, selected"
 msgstr "{named}, selected"
@@ -308,6 +329,14 @@ msgstr "{start} to {end} at {branch}"
 msgid "{start} to {end} the next day"
 msgstr "{start} to {end} the next day"
 
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "{startDay} at {startTime}"
+msgstr "{startDay} at {startTime}"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "{systolic} over {diastolic} millimetres of mercury"
+msgstr "{systolic} over {diastolic} millimetres of mercury"
+
 #: src/features/patients/birth-date.ts
 msgid "{value, plural, one {# month} other {# months}}"
 msgstr "{value, plural, one {# month} other {# months}}"
@@ -316,9 +345,37 @@ msgstr "{value, plural, one {# month} other {# months}}"
 msgid "{value, plural, one {# year} other {# years}}"
 msgstr "{value, plural, one {# year} other {# years}}"
 
+#: src/features/consultations/vital-signs-display.ts
+msgid "{value} beats per minute"
+msgstr "{value} beats per minute"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "{value} breaths per minute"
+msgstr "{value} breaths per minute"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "{value} centimetres"
+msgstr "{value} centimetres"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "{value} degrees Celsius"
+msgstr "{value} degrees Celsius"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "{value} kilograms"
+msgstr "{value} kilograms"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "{value} percent"
+msgstr "{value} percent"
+
 #: src/features/appointments/week/WeekDays.tsx
 msgid "{walkIns, plural, one {# walk-in} other {# walk-ins}}"
 msgstr "{walkIns, plural, one {# walk-in} other {# walk-ins}}"
+
+#: src/features/consultations/record/RecordSections.tsx
+msgid "{when}, recorded by {who}"
+msgstr "{when}, recorded by {who}"
 
 #. placeholder {0}: next.length - MAX_GROUPS
 #: src/design-system/tv/tv-display.tsx
@@ -345,6 +402,20 @@ msgstr "A branch in this schedule no longer exists. Check the branches and save 
 msgid "A clinic must always have at least one owner."
 msgstr "A clinic must always have at least one owner."
 
+#: src/features/consultations/note/DiagnosesEditor.tsx
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "A consultation can have at most 20 diagnoses."
+msgstr "A consultation can have at most 20 diagnoses."
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+msgid "A consultation can have at most 20 sets of vital signs."
+msgstr "A consultation can have at most 20 sets of vital signs."
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "A description can have at most 500 characters."
+msgstr "A description can have at most 500 characters."
+
 #: src/features/staff/members/EditMemberForm.tsx
 msgid "A job title can have at most 100 characters."
 msgstr "A job title can have at most 100 characters."
@@ -364,6 +435,11 @@ msgstr "A reason can have at most {MAX_REASON} characters."
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "A reason can have at most 200 characters."
 msgstr "A reason can have at most 200 characters."
+
+#: src/features/consultations/signing/AmendDialog.tsx
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "A reason can have at most 500 characters."
+msgstr "A reason can have at most 500 characters."
 
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "A week can have at most {most} blocks of hours. This one has {count}."
@@ -440,6 +516,10 @@ msgstr "Add a practitioner"
 msgid "Add a service"
 msgstr "Add a service"
 
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "Add amendment"
+msgstr "Add amendment"
+
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Add an active branch before adding hours."
 msgstr "Add an active branch before adding hours."
@@ -449,10 +529,29 @@ msgstr "Add an active branch before adding hours."
 msgid "Add an active branch before booking appointments."
 msgstr "Add an active branch before booking appointments."
 
+#: src/features/consultations/record/ConsultationPage.tsx
+#: src/features/consultations/record/NotSavedBox.tsx
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "Add an amendment"
+msgstr "Add an amendment"
+
+#: src/api/error-messages.ts
+msgid "Add an assessment or a diagnosis before signing."
+msgstr "Add an assessment or a diagnosis before signing."
+
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Add an assessment or a diagnosis to sign."
+msgstr "Add an assessment or a diagnosis to sign."
+
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinic/branches/NewBranchPage.tsx
 msgid "Add branch"
 msgstr "Add branch"
+
+#: src/features/consultations/note/DiagnosesEditor.tsx
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Add diagnosis"
+msgstr "Add diagnosis"
 
 #: src/features/practitioners/schedule/DayHours.tsx
 msgid "Add hours on {day}"
@@ -518,6 +617,7 @@ msgid "All patients"
 msgstr "All patients"
 
 #: src/features/appointments/view/ViewFilters.tsx
+#: src/features/consultations/lists/ConsultationsPage.tsx
 #: src/features/practitioners/record/PractitionerNotFound.tsx
 msgid "All practitioners"
 msgstr "All practitioners"
@@ -534,6 +634,7 @@ msgstr "All staff"
 msgid "All users"
 msgstr "All users"
 
+#: src/features/consultations/record/RecordSections.tsx
 #: src/features/patients/form/use-patient-form.ts
 #: src/features/patients/record/PatientPage.tsx
 msgid "Allergies"
@@ -547,13 +648,46 @@ msgstr "AM"
 msgid "AM or PM"
 msgstr "AM or PM"
 
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "Amendment added."
+msgstr "Amendment added."
+
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Amendments"
+msgstr "Amendments"
+
 #: src/features/services/form/ServiceForm.tsx
 msgid "Amount"
 msgstr "Amount"
 
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "An amendment is permanent. It is shown beside the signed record, with your name and the time."
+msgstr "An amendment is permanent. It is shown beside the signed record, with your name and the time."
+
 #: src/features/appointments/form/appointment-form-values.ts
 msgid "An appointment can be at most 8 hours long."
 msgstr "An appointment can be at most 8 hours long."
+
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+#: src/features/consultations/note/DiagnosesEditor.tsx
+#: src/features/consultations/record/AutosavedField.tsx
+#: src/features/consultations/signing/SignButton.tsx
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "An earlier change to this consultation was not saved."
+msgstr "An earlier change to this consultation was not saved."
+
+#: src/features/consultations/note/HandOver.tsx
+msgid "An earlier change to this consultation was not saved. Press Hand over again."
+msgstr "An earlier change to this consultation was not saved. Press Hand over again."
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "An earlier change to this consultation was not saved. Press Save diagnosis again."
+msgstr "An earlier change to this consultation was not saved. Press Save diagnosis again."
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "An earlier change to this consultation was not saved. Press Save vital signs again."
+msgstr "An earlier change to this consultation was not saved. Press Save vital signs again."
 
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "An email address can have at most 254 characters."
@@ -595,6 +729,8 @@ msgstr "appointment of {name}"
 #: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/day/DayViewPage.tsx
 #: src/features/appointments/view/BranchViewFrame.tsx
+#: src/features/consultations/record/ConsultationNotFound.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
 #: src/features/home/HomePage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Appointments"
@@ -661,15 +797,31 @@ msgstr "Ask your clinic admin to send you a new invitation."
 msgid "Ask your clinic admin, or sign out and try another account."
 msgstr "Ask your clinic admin, or sign out and try another account."
 
+#: src/features/consultations/note/SoapNotes.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Assessment"
+msgstr "Assessment"
+
 #: src/features/auth/forgot-password-form.tsx
 msgid "Back to sign in"
 msgstr "Back to sign in"
 
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/use-patient-form.ts
 #: src/features/patients/list/PatientsPage.tsx
 #: src/features/patients/record/PatientPage.tsx
 msgid "Birth date"
 msgstr "Birth date"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+#: src/features/consultations/vital-signs-display.ts
+msgid "Blood pressure"
+msgstr "Blood pressure"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "BMI"
+msgstr "BMI"
 
 #: src/features/patients/record/PatientPage.tsx
 msgid "Book a visit"
@@ -715,6 +867,8 @@ msgstr "born {born}"
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/appointments/view/ViewFilters.tsx
 #: src/features/clinic/branches/BranchPage.tsx
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "Branch"
@@ -737,6 +891,14 @@ msgstr "Branches"
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
+#: src/features/consultations/vital-signs-display.ts
+msgid "Breathing rate"
+msgstr "Breathing rate"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Breathing rate (breaths per minute)"
+msgstr "Breathing rate (breaths per minute)"
+
 #: src/features/admin/overview/SampleActivity.tsx
 msgid "Busiest clinics today (sample)"
 msgstr "Busiest clinics today (sample)"
@@ -746,6 +908,12 @@ msgstr "Busiest clinics today (sample)"
 #: src/features/appointments/form/EditForm.tsx
 #: src/features/clinic/branches/BranchForm.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+#: src/features/consultations/note/DiagnosisDialog.tsx
+#: src/features/consultations/note/HandOver.tsx
+#: src/features/consultations/signing/AmendDialog.tsx
+#: src/features/consultations/signing/VoidDialog.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
 #: src/features/patients/form/EditPatientPage.tsx
 #: src/features/patients/form/RegisterPatientPage.tsx
 #: src/features/patients/record/ArchiveDialog.tsx
@@ -795,6 +963,10 @@ msgstr "Change email"
 #: src/features/account/change-password-form.tsx
 msgid "Change password"
 msgstr "Change password"
+
+#: src/features/consultations/note/HandOver.tsx
+msgid "Change practitioner"
+msgstr "Change practitioner"
 
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 msgid "Change the time zone?"
@@ -854,6 +1026,13 @@ msgstr "Checking in…"
 msgid "Checking…"
 msgstr "Checking…"
 
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Chief complaint"
+msgstr "Chief complaint"
+
 #: src/features/staff/members/EditMemberForm.tsx
 msgid "Choose 1 to 5 roles."
 msgstr "Choose 1 to 5 roles."
@@ -908,6 +1087,10 @@ msgstr "Choose a role."
 msgid "Choose an option"
 msgstr "Choose an option"
 
+#: src/features/consultations/note/HandOver.tsx
+msgid "Choose another practitioner."
+msgstr "Choose another practitioner."
+
 #: src/features/practitioners/schedule/CopyHoursDialog.tsx
 msgid "Choose at least one day."
 msgstr "Choose at least one day."
@@ -946,6 +1129,7 @@ msgid "Choose the person."
 msgstr "Choose the person."
 
 #: src/features/appointments/form/appointment-form-values.ts
+#: src/features/consultations/start/StartConsultationPage.tsx
 msgid "Choose the practitioner."
 msgstr "Choose the practitioner."
 
@@ -953,9 +1137,17 @@ msgstr "Choose the practitioner."
 msgid "Choose the start time."
 msgstr "Choose the start time."
 
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Choose the time it was measured."
+msgstr "Choose the time it was measured."
+
 #: src/features/auth/login-form.tsx
 msgid "Choose this on a computer other people also use. You will be signed out after 10 minutes without use."
 msgstr "Choose this on a computer other people also use. You will be signed out after 10 minutes without use."
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Chosen practitioner"
+msgstr "Chosen practitioner"
 
 #: src/features/clinic/branches/BranchForm.tsx
 #: src/features/clinic/branches/BranchPage.tsx
@@ -1066,6 +1258,29 @@ msgstr "Confirming…"
 msgid "Connect this display"
 msgstr "Connect this display"
 
+#: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "Consultation"
+msgstr "Consultation"
+
+#: src/features/consultations/lists/PastRecord.tsx
+msgid "Consultation of {date}"
+msgstr "Consultation of {date}"
+
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Consultation signed."
+msgstr "Consultation signed."
+
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "Consultation voided."
+msgstr "Consultation voided."
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/lists/PatientConsultations.tsx
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Consultations"
+msgstr "Consultations"
+
 #: src/features/patients/record/PatientPage.tsx
 msgid "Contact"
 msgstr "Contact"
@@ -1081,6 +1296,7 @@ msgid "Contact phone"
 msgstr "Contact phone"
 
 #: src/design-system/components/state-views.tsx
+#: src/features/consultations/record/NotSavedBox.tsx
 #: src/features/patients/record/PatientPage.tsx
 msgid "Copied"
 msgstr "Copied"
@@ -1105,9 +1321,21 @@ msgstr "Copy hours"
 msgid "Copy number"
 msgstr "Copy number"
 
+#: src/features/consultations/record/NotSavedBox.tsx
+msgid "Copy text"
+msgstr "Copy text"
+
 #: src/features/practitioners/schedule/CopyHoursDialog.tsx
 msgid "Copy to"
 msgstr "Copy to"
+
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "Correction"
+msgstr "Correction"
+
+#: src/features/consultations/lists/AppointmentConsultation.tsx
+msgid "Could not be loaded. Reload the page to try again."
+msgstr "Could not be loaded. Reload the page to try again."
 
 #: src/features/auth/accept-invitation-form.tsx
 msgid "Create account and accept"
@@ -1198,6 +1426,11 @@ msgstr "Deactivate {name}?"
 msgid "Deactivated"
 msgstr "Deactivated"
 
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Describe the diagnosis."
+msgstr "Describe the diagnosis."
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
 #: src/features/services/form/ServiceForm.tsx
 #: src/features/services/record/ServicePage.tsx
 msgid "Description"
@@ -1218,6 +1451,20 @@ msgstr "Details for support"
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Details saved."
 msgstr "Details saved."
+
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Diagnoses"
+msgstr "Diagnoses"
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Diagnosis"
+msgstr "Diagnosis"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Diastolic (mmHg)"
+msgstr "Diastolic (mmHg)"
 
 #: src/features/practitioners/form/use-practitioner-form.ts
 msgid "Display name"
@@ -1240,8 +1487,13 @@ msgstr "Done"
 msgid "Each place where you see patients is a branch."
 msgstr "Each place where you see patients is a branch."
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Earlier today"
+msgstr "Earlier today"
+
 #: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/clinic/branches/BranchPage.tsx
+#: src/features/consultations/note/DiagnosesEditor.tsx
 #: src/features/patients/record/PatientActions.tsx
 #: src/features/services/record/ServiceActions.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
@@ -1255,6 +1507,10 @@ msgstr "Edit appointment"
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 msgid "Edit details"
 msgstr "Edit details"
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Edit diagnosis"
+msgstr "Edit diagnosis"
 
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Edit job title"
@@ -1295,6 +1551,10 @@ msgstr "Edit weekly schedule"
 msgid "Email"
 msgstr "Email"
 
+#: src/features/consultations/record/ChangedElsewhere.tsx
+msgid "empty"
+msgstr "empty"
+
 #: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/their-changes.ts
 msgid "End"
@@ -1308,9 +1568,45 @@ msgstr "Ends"
 msgid "Ends the next day"
 msgstr "Ends the next day"
 
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 0.3 to 400 kg."
+msgstr "Enter 0.3 to 400 kg."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 20 to 200 mmHg."
+msgstr "Enter 20 to 200 mmHg."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 20 to 250 beats per minute."
+msgstr "Enter 20 to 250 beats per minute."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 20 to 260 cm."
+msgstr "Enter 20 to 260 cm."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 30.0 to 45.0 °C."
+msgstr "Enter 30.0 to 45.0 °C."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 4 to 80 breaths per minute."
+msgstr "Enter 4 to 80 breaths per minute."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 40 to 300 mmHg."
+msgstr "Enter 40 to 300 mmHg."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter 50 to 100%."
+msgstr "Enter 50 to 100%."
+
 #: src/features/patients/form/use-patient-form.ts
 msgid "Enter a birth date between Jan 1, 1900 and today."
 msgstr "Enter a birth date between Jan 1, 1900 and today."
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Enter a code such as J06.9 or A90."
+msgstr "Enter a code such as J06.9 or A90."
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "Enter a mobile number, or start a landline or foreign number with + and the country code."
@@ -1322,6 +1618,10 @@ msgstr "Enter a mobile number, or start a landline or foreign number with + and 
 #: src/features/auth/reset-password-form.tsx
 msgid "Enter a new password."
 msgstr "Enter a new password."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter a number, for example 37.2."
+msgstr "Enter a number, for example 37.2."
 
 #: src/features/account/change-email-form.tsx
 #: src/features/admin/clinics/NewClinicForm.tsx
@@ -1338,14 +1638,26 @@ msgstr "Enter a web address name (for example bayview-clinic)."
 msgid "Enter a whole number of minutes from 5 to 480."
 msgstr "Enter a whole number of minutes from 5 to 480."
 
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter a whole number."
+msgstr "Enter a whole number."
+
 #: src/design-system/components/text-fields.tsx
 #: src/features/services/form/service-form-values.ts
 msgid "Enter an amount, for example 1,250.50."
 msgstr "Enter an amount, for example 1,250.50."
 
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter at least one measurement."
+msgstr "Enter at least one measurement."
+
 #: src/features/services/form/service-form-values.ts
 msgid "Enter at most ₱9,999,999,999.99."
 msgstr "Enter at most ₱9,999,999,999.99."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Enter both blood pressure numbers, or neither."
+msgstr "Enter both blood pressure numbers, or neither."
 
 #: src/features/practitioners/form/use-practitioner-form.ts
 msgid "Enter how the name is printed."
@@ -1408,6 +1720,10 @@ msgstr "Enter the start time."
 msgid "Enter this code in DocTayo → Settings → Displays:"
 msgstr "Enter this code in DocTayo → Settings → Displays:"
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Enter what was measured; leave the rest empty."
+msgstr "Enter what was measured; leave the rest empty."
+
 #: src/features/account/change-password-form.tsx
 msgid "Enter your current password."
 msgstr "Enter your current password."
@@ -1464,6 +1780,7 @@ msgstr "Expired"
 msgid "Expires"
 msgstr "Expires"
 
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/PatientFields.tsx
 #: src/features/patients/form/VersionConflictNotice.tsx
 #: src/features/patients/record/PatientPage.tsx
@@ -1479,6 +1796,7 @@ msgid "Fixed price"
 msgstr "Fixed price"
 
 #: src/features/appointments/actions/AppointmentButtons.tsx
+#: src/features/consultations/note/DiagnosesEditor.tsx
 msgid "for {name}"
 msgstr "for {name}"
 
@@ -1493,6 +1811,14 @@ msgstr "For example follow-up or medical certificate. Not symptoms: every staff 
 #: src/features/services/form/ServiceForm.tsx
 msgid "For example Follow-up or Wound dressing"
 msgstr "For example Follow-up or Wound dressing"
+
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "For example: Patient corrected the history"
+msgstr "For example: Patient corrected the history"
+
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "For example: Started for the wrong patient"
+msgstr "For example: Started for the wrong patient"
 
 #: src/design-system/components/inactivity-warning.tsx
 msgid "For privacy, you will be signed out in {seconds}."
@@ -1570,6 +1896,30 @@ msgstr "Guardian name"
 msgid "Guardian phone"
 msgstr "Guardian phone"
 
+#: src/features/consultations/note/HandOver.tsx
+msgid "Hand over"
+msgstr "Hand over"
+
+#: src/features/consultations/note/HandOver.tsx
+msgid "Handing over…"
+msgstr "Handing over…"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "Heart rate"
+msgstr "Heart rate"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Heart rate (beats per minute)"
+msgstr "Heart rate (beats per minute)"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "Height"
+msgstr "Height"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Height (cm)"
+msgstr "Height (cm)"
+
 #: src/features/home/HomePage.tsx
 msgid "Here is where your day at the clinic will start."
 msgstr "Here is where your day at the clinic will start."
@@ -1577,6 +1927,14 @@ msgstr "Here is where your day at the clinic will start."
 #: src/design-system/components/text-fields.tsx
 msgid "Hide password"
 msgstr "Hide password"
+
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "Hide past consultations"
+msgstr "Hide past consultations"
+
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "Hide record"
+msgstr "Hide record"
 
 #: src/features/appointments/PatientVisits.tsx
 msgid "History"
@@ -1598,6 +1956,10 @@ msgstr "Hour"
 msgid "How it is printed, for example Dra. Ana Cruz, MD"
 msgstr "How it is printed, for example Dra. Ana Cruz, MD"
 
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "ICD-10 code"
+msgstr "ICD-10 code"
+
 #: src/features/account/change-email-form.tsx
 msgid "If {sentTo} can be used, we sent a link to it. Open it within 30 minutes. Your email does not change until you do."
 msgstr "If {sentTo} can be used, we sent a link to it. Open it within 30 minutes. Your email does not change until you do."
@@ -1605,6 +1967,14 @@ msgstr "If {sentTo} can be used, we sent a link to it. Open it within 30 minutes
 #: src/features/auth/forgot-password-form.tsx
 msgid "If there is an account for {sentTo}, we have sent a link to reset the password. The link works for 30 minutes."
 msgstr "If there is an account for {sentTo}, we have sent a link to reset the password. The link works for 30 minutes."
+
+#: src/features/consultations/StatusLabel.tsx
+msgid "In progress"
+msgstr "In progress"
+
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "In the patient’s own words. Saved as you type."
+msgstr "In the patient’s own words. Saved as you type."
 
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinic/branches/BranchStatusPill.tsx
@@ -1655,6 +2025,14 @@ msgstr "Is this the same person?"
 #: src/features/appointments/form/EditForm.tsx
 msgid "It can no longer be edited."
 msgstr "It can no longer be edited."
+
+#: src/features/consultations/record/NotSavedBox.tsx
+msgid "It can no longer change. Copy what you typed to keep it, for example for an amendment."
+msgstr "It can no longer change. Copy what you typed to keep it, for example for an amendment."
+
+#: src/features/consultations/note/DiagnosesEditor.tsx
+msgid "It is removed from this consultation."
+msgstr "It is removed from this consultation."
 
 #: src/features/staff/members/EditMemberForm.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
@@ -1728,6 +2106,12 @@ msgstr "Loading branches…"
 msgid "Loading clinics…"
 msgstr "Loading clinics…"
 
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/lists/PastConsultations.tsx
+#: src/features/consultations/lists/PatientConsultations.tsx
+msgid "Loading consultations…"
+msgstr "Loading consultations…"
+
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "Loading invitations…"
 msgstr "Loading invitations…"
@@ -1766,6 +2150,11 @@ msgstr "Loading the appointment…"
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 msgid "Loading the clinic…"
 msgstr "Loading the clinic…"
+
+#: src/features/consultations/lists/PastRecord.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "Loading the consultation…"
+msgstr "Loading the consultation…"
 
 #: src/features/appointments/form/BookAppointmentPage.tsx
 #: src/features/appointments/form/EditAppointmentPage.tsx
@@ -1820,6 +2209,9 @@ msgstr "Loading visits…"
 #: src/app/App.tsx
 #: src/features/admin/overview/CountTile.tsx
 #: src/features/appointments/view/ViewFilters.tsx
+#: src/features/consultations/lists/AppointmentConsultation.tsx
+#: src/features/consultations/record/RecordSections.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -1831,10 +2223,15 @@ msgstr "Lower-case letters and numbers, with single hyphens between words. For e
 msgid "Main"
 msgstr "Main"
 
+#: src/features/consultations/note/DiagnosesEditor.tsx
+msgid "Make primary"
+msgstr "Make primary"
+
 #: src/features/home/HomePage.tsx
 msgid "Make sure the name and time zone are right."
 msgstr "Make sure the name and time zone are right."
 
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/PatientFields.tsx
 #: src/features/patients/form/VersionConflictNotice.tsx
 #: src/features/patients/record/PatientPage.tsx
@@ -1848,6 +2245,10 @@ msgstr "Mark {askedName} as a no-show?"
 #: src/features/appointments/actions/use-status-actions.tsx
 msgid "Mark as no-show"
 msgstr "Mark as no-show"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Measurements"
+msgstr "Measurements"
 
 #: src/design-system/patterns/app-shell.tsx
 msgid "Menu"
@@ -1977,9 +2378,22 @@ msgstr "No clinics yet"
 msgid "No clinics yet."
 msgstr "No clinics yet."
 
+#: src/features/consultations/record/RecordSections.tsx
+msgid "No code"
+msgstr "No code"
+
+#: src/features/consultations/lists/PatientConsultations.tsx
+msgid "No consultations yet"
+msgstr "No consultations yet"
+
 #: src/features/services/record/ServicePage.tsx
 msgid "No description"
 msgstr "No description"
+
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "No diagnoses yet"
+msgstr "No diagnoses yet"
 
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "No expired invitations"
@@ -2015,6 +2429,10 @@ msgstr "No longer active"
 #: src/design-system/tv/tv-display.tsx
 msgid "No one waiting"
 msgstr "No one waiting"
+
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "No past consultations"
+msgstr "No past consultations"
 
 #: src/features/appointments/form/PatientPicker.tsx
 msgid "No patient found"
@@ -2064,6 +2482,10 @@ msgstr "No service"
 msgid "No services yet"
 msgstr "No services yet"
 
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "No signed consultations"
+msgstr "No signed consultations"
+
 #: src/features/staff/members/StaffListPage.tsx
 msgid "No staff match your search"
 msgstr "No staff match your search"
@@ -2071,6 +2493,10 @@ msgstr "No staff match your search"
 #: src/features/staff/members/StaffListPage.tsx
 msgid "No staff yet"
 msgstr "No staff yet"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "No unsigned consultations"
+msgstr "No unsigned consultations"
 
 #: src/features/appointments/PatientVisits.tsx
 msgid "No upcoming visits"
@@ -2087,6 +2513,14 @@ msgstr "No users yet"
 #: src/features/appointments/PatientVisits.tsx
 msgid "No visits yet"
 msgstr "No visits yet"
+
+#: src/features/consultations/record/RecordSections.tsx
+msgid "No vital signs recorded"
+msgstr "No vital signs recorded"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "No voided consultations"
+msgstr "No voided consultations"
 
 #: src/features/practitioners/record/WeeklySchedule.tsx
 msgid "No weekly hours yet"
@@ -2105,7 +2539,12 @@ msgstr "No-show"
 msgid "Nobody is waiting."
 msgstr "Nobody is waiting."
 
+#: src/features/consultations/record/ChangedElsewhere.tsx
+msgid "none"
+msgstr "none"
+
 #: src/features/admin/users/UserDetailPage.tsx
+#: src/features/consultations/lists/use-consultation-history.tsx
 msgid "None"
 msgstr "None"
 
@@ -2117,6 +2556,7 @@ msgstr "None of the fields below changed, but the appointment did. Check it, the
 msgid "None of the fields below changed, but the record did (for example it was archived or restored). Check it, then press Save again."
 msgstr "None of the fields below changed, but the record did (for example it was archived or restored). Check it, then press Save again."
 
+#: src/features/consultations/record/RecordSections.tsx
 #: src/features/patients/record/PatientPage.tsx
 msgid "None recorded"
 msgstr "None recorded"
@@ -2144,6 +2584,9 @@ msgstr "Not checked in"
 msgid "Not given"
 msgstr "Not given"
 
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
+#: src/features/consultations/record/RecordSections.tsx
 #: src/features/patients/form/PatientFields.tsx
 #: src/features/patients/form/VersionConflictNotice.tsx
 #: src/features/patients/list/PatientsPage.tsx
@@ -2153,6 +2596,14 @@ msgstr "Not given"
 msgid "Not recorded"
 msgstr "Not recorded"
 
+#: src/features/consultations/record/AutosavedField.tsx
+msgid "Not saved"
+msgstr "Not saved"
+
+#: src/features/consultations/record/NotSavedBox.tsx
+msgid "Not saved: this consultation was signed or voided"
+msgstr "Not saved: this consultation was signed or voided"
+
 #: src/design-system/patterns/permission.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfilePage.tsx
@@ -2160,14 +2611,26 @@ msgstr "Not recorded"
 msgid "Not set"
 msgstr "Not set"
 
+#: src/features/consultations/lists/AppointmentConsultation.tsx
+msgid "Not started"
+msgstr "Not started"
+
 #: src/features/appointments/actions/CancelDialog.tsx
 msgid "Not symptoms: every staff member can read this."
 msgstr "Not symptoms: every staff member can read this."
+
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Not written yet"
+msgstr "Not written yet"
 
 #: src/design-system/components/stepper.tsx
 #: src/design-system/components/text-fields.tsx
 msgid "Not yet"
 msgstr "Not yet"
+
+#: src/features/consultations/record/ChangedElsewhere.tsx
+msgid "Nothing shown here changed. Your text is still in its field: press Save again to save it."
+msgstr "Nothing shown here changed. Your text is still in its field: press Save again to save it."
 
 #: src/features/account/profile-name-form.tsx
 #: src/features/appointments/form/EditForm.tsx
@@ -2189,9 +2652,23 @@ msgstr "Nothing to show yet"
 msgid "Notifications"
 msgstr "Notifications"
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Now"
+msgstr "Now"
+
 #: src/design-system/tv/tv-display.tsx
 msgid "Now serving"
 msgstr "Now serving"
+
+#: src/features/consultations/note/SoapNotes.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Objective"
+msgstr "Objective"
+
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "of {when}"
+msgstr "of {when}"
 
 #: src/design-system/components/choice-fields.tsx
 msgid "Off"
@@ -2205,9 +2682,21 @@ msgstr "On"
 msgid "one practitioner"
 msgstr "one practitioner"
 
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "Only {signer} can sign this consultation."
+msgstr "Only {signer} can sign this consultation."
+
 #: src/features/appointments/form/EditAppointmentPage.tsx
 msgid "Only a booked appointment that is still scheduled can be changed."
 msgstr "Only a booked appointment that is still scheduled can be changed."
+
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "Only a checked-in appointment can start a consultation."
+msgstr "Only a checked-in appointment can start a consultation."
+
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "Only a signed consultation can be amended."
+msgstr "Only a signed consultation can be amended."
 
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Only an owner can change an owner's roles or status."
@@ -2241,6 +2730,18 @@ msgstr "Only people who can invite staff can send, resend or revoke invitations.
 msgid "Only people who manage staff can change this."
 msgstr "Only people who manage staff can change this."
 
+#: src/api/error-messages.ts
+msgid "Only the practitioner of this consultation can sign it."
+msgstr "Only the practitioner of this consultation can sign it."
+
+#: src/features/consultations/lists/AppointmentConsultation.tsx
+msgid "Open consultation"
+msgstr "Open consultation"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Open one to read it, or to finish and sign an unsigned one."
+msgstr "Open one to read it, or to finish and sign an unsigned one."
+
 #: src/features/patients/form/DuplicateCandidates.tsx
 msgid "Open record"
 msgstr "Open record"
@@ -2251,11 +2752,13 @@ msgstr "Open record of {name}"
 
 #: src/features/appointments/form/EditAppointmentPage.tsx
 #: src/features/appointments/form/EditForm.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
 msgid "Open the appointment"
 msgstr "Open the appointment"
 
 #: src/features/appointments/form/BookingForm.tsx
 #: src/features/appointments/form/EditForm.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
 msgid "Open the patient record"
 msgstr "Open the patient record"
 
@@ -2268,10 +2771,19 @@ msgstr "Open their practitioner page"
 msgid "Opening {0}…"
 msgstr "Opening {0}…"
 
+#: src/features/consultations/lists/PastConsultations.tsx
+#: src/features/consultations/lists/PatientConsultations.tsx
+msgid "Opening this patient’s consultations is recorded in the clinic’s audit log."
+msgstr "Opening this patient’s consultations is recorded in the clinic’s audit log."
+
 #: src/design-system/components/date-fields.tsx
 #: src/design-system/components/field.tsx
 msgid "Optional"
 msgstr "Optional"
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Optional. Code search comes later."
+msgstr "Optional. Code search comes later."
 
 #: src/features/appointments/form/PractitionerPicker.tsx
 msgid "Other practitioners"
@@ -2297,6 +2809,14 @@ msgstr "Owner's full name"
 msgid "Owners"
 msgstr "Owners"
 
+#: src/features/consultations/vital-signs-display.ts
+msgid "Oxygen saturation"
+msgstr "Oxygen saturation"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Oxygen saturation (%)"
+msgstr "Oxygen saturation (%)"
+
 #: src/design-system/components/pagination.tsx
 msgid "Page {page} of {totalPages}"
 msgstr "Page {page} of {totalPages}"
@@ -2313,17 +2833,28 @@ msgstr "Pagination"
 msgid "Password"
 msgstr "Password"
 
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "Past consultations"
+msgstr "Past consultations"
+
 #: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/PatientPicker.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/consultations/lists/ConsultationsPage.tsx
 msgid "Patient"
 msgstr "Patient"
+
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "Patient and visit"
+msgstr "Patient and visit"
 
 #: src/features/appointments/actions/CancelDialog.tsx
 msgid "Patient called to cancel"
 msgstr "Patient called to cancel"
 
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/list/PatientsPage.tsx
 msgid "Patient number"
 msgstr "Patient number"
@@ -2369,6 +2900,12 @@ msgstr "Person"
 #: src/features/patients/record/PatientPage.tsx
 msgid "Phone"
 msgstr "Phone"
+
+#: src/features/consultations/note/SoapNotes.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Plan"
+msgstr "Plan"
 
 #: src/features/admin/users/UserDetailPage.tsx
 #: src/features/admin/users/UsersListPage.tsx
@@ -2422,6 +2959,10 @@ msgstr "PM"
 #: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/appointments/view/ViewFilters.tsx
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
 msgid "Practitioner"
 msgstr "Practitioner"
 
@@ -2473,6 +3014,14 @@ msgstr "Price at the desk"
 msgid "Prices the front desk quotes. Patients pay at the desk."
 msgstr "Prices the front desk quotes. Patients pay at the desk."
 
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Primary"
+msgstr "Primary"
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Primary diagnosis"
+msgstr "Primary diagnosis"
+
 #: src/features/clinic/ClinicTabs.tsx
 msgid "Profile"
 msgstr "Profile"
@@ -2515,13 +3064,24 @@ msgid "Reactivate {name}?"
 msgstr "Reactivate {name}?"
 
 #: src/features/appointments/actions/CancelDialog.tsx
+#: src/features/consultations/signing/AmendDialog.tsx
+#: src/features/consultations/signing/VoidDialog.tsx
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "Reason"
 msgstr "Reason"
 
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Reason: {reason}"
+msgstr "Reason: {reason}"
+
 #: src/design-system/tv/tv-display.tsx
 msgid "Reconnecting… last updated {lastUpdated}"
 msgstr "Reconnecting… last updated {lastUpdated}"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+msgid "Record vital signs"
+msgstr "Record vital signs"
 
 #: src/design-system/components/state-views.tsx
 msgid "Reference: {requestId}"
@@ -2545,6 +3105,8 @@ msgstr "Register as a new patient"
 msgid "Register patient"
 msgstr "Register patient"
 
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+#: src/features/consultations/note/DiagnosesEditor.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -2556,6 +3118,14 @@ msgstr "Remove {fullName} from {clinicName}?"
 #: src/features/practitioners/schedule/DayHours.tsx
 msgid "Remove {name}"
 msgstr "Remove {name}"
+
+#: src/features/consultations/note/DiagnosesEditor.tsx
+msgid "Remove {removingName}?"
+msgstr "Remove {removingName}?"
+
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+msgid "Remove these vital signs?"
+msgstr "Remove these vital signs?"
 
 #: src/features/staff/members/MemberStatusPill.tsx
 #: src/features/staff/members/StaffListPage.tsx
@@ -2628,6 +3198,10 @@ msgstr "Sample data"
 msgid "Save"
 msgstr "Save"
 
+#: src/features/consultations/record/AutosavedField.tsx
+msgid "Save again"
+msgstr "Save again"
+
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Save an empty week?"
 msgstr "Save an empty week?"
@@ -2638,6 +3212,10 @@ msgstr "Save an empty week?"
 #: src/features/services/record/EditService.tsx
 msgid "Save changes"
 msgstr "Save changes"
+
+#: src/features/consultations/note/DiagnosisDialog.tsx
+msgid "Save diagnosis"
+msgstr "Save diagnosis"
 
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Save empty week"
@@ -2655,6 +3233,14 @@ msgstr "Save new password"
 msgid "Save schedule"
 msgstr "Save schedule"
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Save vital signs"
+msgstr "Save vital signs"
+
+#: src/features/consultations/record/AutosavedField.tsx
+msgid "Saved at {time}"
+msgstr "Saved at {time}"
+
 #: src/features/account/change-password-form.tsx
 #: src/features/account/profile-name-form.tsx
 #: src/features/appointments/actions/AppointmentButtons.tsx
@@ -2665,6 +3251,10 @@ msgstr "Save schedule"
 #: src/features/auth/reset-password-form.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+#: src/features/consultations/note/DiagnosisDialog.tsx
+#: src/features/consultations/record/AutosavedField.tsx
+#: src/features/consultations/signing/AmendDialog.tsx
 #: src/features/patients/form/EditPatientPage.tsx
 #: src/features/patients/form/RegisterPatientPage.tsx
 #: src/features/practitioners/form/EditPractitionerPage.tsx
@@ -2678,6 +3268,14 @@ msgstr "Saving…"
 #: src/features/appointments/actions/CancelDialog.tsx
 msgid "Say why it is cancelled."
 msgstr "Say why it is cancelled."
+
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "Say why it is corrected."
+msgstr "Say why it is corrected."
+
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "Say why this consultation is voided."
+msgstr "Say why this consultation is voided."
 
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "Say why this patient is archived."
@@ -2783,6 +3381,7 @@ msgstr "Set up your account"
 msgid "Set when the clinic was created; it cannot be changed."
 msgstr "Set when the clinic was created; it cannot be changed."
 
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/use-patient-form.ts
 #: src/features/patients/record/PatientPage.tsx
 msgid "Sex"
@@ -2804,6 +3403,10 @@ msgstr "Show all branches"
 msgid "Show archived"
 msgstr "Show archived"
 
+#: src/features/consultations/lists/PatientConsultations.tsx
+msgid "Show consultations"
+msgstr "Show consultations"
+
 #: src/features/services/list/ServicesPage.tsx
 msgid "Show inactive services"
 msgstr "Show inactive services"
@@ -2815,6 +3418,14 @@ msgstr "Show open invitations"
 #: src/design-system/components/text-fields.tsx
 msgid "Show password"
 msgstr "Show password"
+
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "Show past consultations"
+msgstr "Show past consultations"
+
+#: src/features/consultations/lists/PatientConsultations.tsx
+msgid "Show voided"
+msgstr "Show voided"
 
 #. placeholder {0}: rows.length
 #: src/features/admin/overview/OverviewBlocks.tsx
@@ -2828,6 +3439,14 @@ msgstr "Showing {from} to {to} of {totalItems}"
 #: src/features/appointments/day/DayList.tsx
 msgid "Showing: {filterList}."
 msgstr "Showing: {filterList}."
+
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Sign"
+msgstr "Sign"
+
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Sign consultation"
+msgstr "Sign consultation"
 
 #: src/features/auth/auth-pages.tsx
 #: src/features/auth/login-form.tsx
@@ -2851,13 +3470,39 @@ msgstr "Sign out on all devices"
 msgid "Sign out on all devices?"
 msgstr "Sign out on all devices?"
 
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Sign the consultation of {name}?"
+msgstr "Sign the consultation of {name}?"
+
 #: src/features/admin/overview/SampleActivity.tsx
 msgid "Sign-ins today"
 msgstr "Sign-ins today"
 
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/StatusLabel.tsx
+msgid "Signed"
+msgstr "Signed"
+
+#: src/features/consultations/lists/PastRecord.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "Signed by {signedBy} on {signedOn}"
+msgstr "Signed by {signedBy} on {signedOn}"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Signed consultations"
+msgstr "Signed consultations"
+
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Signing cannot be undone. The record can then only be corrected with an amendment."
+msgstr "Signing cannot be undone. The record can then only be corrected with an amendment."
+
 #: src/features/auth/login-form.tsx
 msgid "Signing in…"
 msgstr "Signing in…"
+
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Signing…"
+msgstr "Signing…"
 
 #: src/features/patients/form/DuplicateCandidates.tsx
 msgid "Similar name and the same birth date"
@@ -2871,9 +3516,21 @@ msgstr "Skip to main content"
 msgid "Some fields need attention."
 msgstr "Some fields need attention."
 
+#: src/features/consultations/signing/SignButton.tsx
+msgid "Some of what you typed is not saved. Save it again before signing."
+msgstr "Some of what you typed is not saved. Save it again before signing."
+
 #: src/features/appointments/form/EditForm.tsx
 msgid "Someone else changed this appointment while you were editing"
 msgstr "Someone else changed this appointment while you were editing"
+
+#: src/features/consultations/record/ChangedElsewhere.tsx
+msgid "Someone else changed this consultation while you were working"
+msgstr "Someone else changed this consultation while you were working"
+
+#: src/features/consultations/record/AutosavedField.tsx
+msgid "Someone else changed this consultation. Check what changed, then save again."
+msgstr "Someone else changed this consultation. Check what changed, then save again."
 
 #: src/features/patients/record/PatientActions.tsx
 msgid "Someone else changed this patient. Check the record, then try again."
@@ -2945,6 +3602,29 @@ msgstr "Staff sections"
 msgid "Start"
 msgstr "Start"
 
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "Start a consultation"
+msgstr "Start a consultation"
+
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "Start a consultation from a checked-in appointment."
+msgstr "Start a consultation from a checked-in appointment."
+
+#: src/features/appointments/actions/AppointmentButtons.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "Start consultation"
+msgstr "Start consultation"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "Started"
+msgstr "Started"
+
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "Starting…"
+msgstr "Starting…"
+
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Starts"
 msgstr "Starts"
@@ -2960,6 +3640,8 @@ msgstr "Starts"
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfilePage.tsx
+#: src/features/consultations/lists/use-consultation-history.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/list/PatientsPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/services/list/ServicesPage.tsx
@@ -2985,6 +3667,12 @@ msgstr "Step {position} of {total}: {name}"
 #: src/api/error-messages.ts
 msgid "Still saving. Please wait a moment."
 msgstr "Still saving. Please wait a moment."
+
+#: src/features/consultations/note/SoapNotes.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Subjective"
+msgstr "Subjective"
 
 #: src/design-system/components/alert.tsx
 #: src/design-system/components/toast.tsx
@@ -3030,9 +3718,21 @@ msgstr "Switch clinic"
 msgid "System status"
 msgstr "System status"
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Systolic (mmHg)"
+msgstr "Systolic (mmHg)"
+
 #: src/design-system/tv/tv-pairing.tsx
 msgid "Tap to enable sound"
 msgstr "Tap to enable sound"
+
+#: src/features/consultations/vital-signs-display.ts
+msgid "Temperature"
+msgstr "Temperature"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Temperature (°C)"
+msgstr "Temperature (°C)"
 
 #: src/design-system/components/date-fields.tsx
 msgid "That date does not exist."
@@ -3058,6 +3758,10 @@ msgstr "That role is no longer available. Choose another."
 msgid "The address may be wrong, or the page may have moved."
 msgstr "The address may be wrong, or the page may have moved."
 
+#: src/features/consultations/record/RecordSections.tsx
+msgid "The allergies could not be loaded. Check the patient record."
+msgstr "The allergies could not be loaded. Check the patient record."
+
 #: src/features/appointments/actions/use-status-actions.tsx
 msgid "The appointment for {name} is cancelled."
 msgstr "The appointment for {name} is cancelled."
@@ -3069,6 +3773,14 @@ msgstr "The appointment of {patientName}. This cannot be undone. The time become
 #: src/features/staff/members/member-errors.ts
 msgid "The clinic must keep at least one active owner."
 msgstr "The clinic must keep at least one active owner."
+
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "the consultation of {when}"
+msgstr "the consultation of {when}"
+
+#: src/features/consultations/note/DiagnosesEditor.tsx
+msgid "The diagnoses were not changed. {reason}"
+msgstr "The diagnoses were not changed. {reason}"
 
 #: src/api/error-messages.ts
 msgid "The email or password is incorrect."
@@ -3116,6 +3828,14 @@ msgstr "The password must not contain your email address."
 msgid "The practitioner already has an appointment at that time. Choose another time or practitioner."
 msgstr "The practitioner already has an appointment at that time. Choose another time or practitioner."
 
+#: src/features/consultations/note/HandOver.tsx
+msgid "The practitioner you choose will be the only one who can sign this consultation."
+msgstr "The practitioner you choose will be the only one who can sign this consultation."
+
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "The record is kept and marked voided. Its appointment stays checked in, so a new consultation can be started."
+msgstr "The record is kept and marked voided. Its appointment stays checked in, so a new consultation can be started."
+
 #: src/api/error-messages.ts
 msgid "The service is not available right now. Please try again shortly."
 msgstr "The service is not available right now. Please try again shortly."
@@ -3132,9 +3852,25 @@ msgstr "The service is ready"
 msgid "The service is starting up. Please try again in a moment."
 msgstr "The service is starting up. Please try again in a moment."
 
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+msgid "The set measured at {removingWhen} is removed from this consultation."
+msgstr "The set measured at {removingWhen} is removed from this consultation."
+
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+msgid "the set measured at {when}"
+msgstr "the set measured at {when}"
+
+#: src/features/consultations/intake/VitalSignsIntake.tsx
+msgid "The set was not removed. {reason}"
+msgstr "The set was not removed. {reason}"
+
 #: src/app/MisconfiguredPage.tsx
 msgid "The settings below are missing or not valid. Ask the person who installed the app to fix them."
 msgstr "The settings below are missing or not valid. Ask the person who installed the app to fix them."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "The systolic number must be higher than the diastolic."
+msgstr "The systolic number must be higher than the diastolic."
 
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "There is no branch to show hours for."
@@ -3184,6 +3920,10 @@ msgstr "This app is misconfigured"
 msgid "This appointment cannot be changed."
 msgstr "This appointment cannot be changed."
 
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "This appointment is no longer checked in."
+msgstr "This appointment is no longer checked in."
+
 #: src/features/appointments/actions/ActionProblem.tsx
 #: src/features/appointments/form/EditForm.tsx
 msgid "This appointment was changed by someone else. Here is what it shows now."
@@ -3192,6 +3932,10 @@ msgstr "This appointment was changed by someone else. Here is what it shows now.
 #: src/features/appointments/form/EditForm.tsx
 msgid "This appointment’s own time counts as booked."
 msgstr "This appointment’s own time counts as booked."
+
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "This branch is closed."
+msgstr "This branch is closed."
 
 #: src/features/appointments/form/BookingForm.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
@@ -3242,6 +3986,14 @@ msgstr "This clinic was changed by someone else. Check its status and try again.
 #: src/api/error-messages.ts
 msgid "This clinic's access is suspended for now."
 msgstr "This clinic's access is suspended for now."
+
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "This consultation"
+msgstr "This consultation"
+
+#: src/api/error-messages.ts
+msgid "This consultation is signed or voided and can no longer change. Add an amendment instead."
+msgstr "This consultation is signed or voided and can no longer change. Add an amendment instead."
 
 #: src/api/error-messages.ts
 msgid "This field is not accepted."
@@ -3310,6 +4062,7 @@ msgstr "This patient may already have been registered. Check the matching record
 
 #: src/features/appointments/form/BookingForm.tsx
 #: src/features/appointments/form/EditForm.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
 msgid "This patient record is archived."
 msgstr "This patient record is archived."
 
@@ -3350,6 +4103,11 @@ msgstr "This person was changed by someone else. Check their details and try aga
 msgid "This practitioner can no longer be booked."
 msgstr "This practitioner can no longer be booked."
 
+#: src/features/consultations/note/HandOver.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "This practitioner can no longer be chosen."
+msgstr "This practitioner can no longer be chosen."
+
 #: src/features/practitioners/record/PractitionerPage.tsx
 msgid "This practitioner is inactive."
 msgstr "This practitioner is inactive."
@@ -3379,6 +4137,10 @@ msgstr "This staff member cannot be booked for appointments."
 msgid "This time has already passed."
 msgstr "This time has already passed."
 
+#: src/features/consultations/vital-sign-rules.ts
+msgid "This time has not come yet. Choose an earlier time."
+msgstr "This time has not come yet. Choose an earlier time."
+
 #: src/api/error-messages.ts
 msgid "This value is not allowed."
 msgstr "This value is not allowed."
@@ -3395,7 +4157,13 @@ msgstr "This week"
 msgid "Time"
 msgstr "Time"
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Time measured"
+msgstr "Time measured"
+
 #: src/features/appointments/PatientVisits.tsx
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/lists/use-consultation-history.tsx
 msgid "Time not available"
 msgstr "Time not available"
 
@@ -3415,6 +4183,8 @@ msgstr "Time zone"
 #: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/appointments/week/WeekViewPage.tsx
+#: src/features/consultations/lists/PastRecord.tsx
+#: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "Times are in {timeZone}."
 msgstr "Times are in {timeZone}."
@@ -3453,9 +4223,17 @@ msgstr "Today at a glance"
 msgid "Today, {day}"
 msgstr "Today, {day}"
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Today, in the branch’s time."
+msgstr "Today, in the branch’s time."
+
 #: src/api/error-messages.ts
 msgid "Too many attempts. Please wait a moment and try again."
 msgstr "Too many attempts. Please wait a moment and try again."
+
+#: src/features/consultations/note/SoapNotes.tsx
+msgid "Treatment, advice and follow-up."
+msgstr "Treatment, advice and follow-up."
 
 #: src/design-system/components/state-views.tsx
 #: src/features/appointments/day/DayList.tsx
@@ -3476,6 +4254,14 @@ msgstr "Type {typeToConfirm} to confirm"
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Unknown branch"
 msgstr "Unknown branch"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Unsigned"
+msgstr "Unsigned"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Unsigned consultations"
+msgstr "Unsigned consultations"
 
 #: src/features/appointments/PatientVisits.tsx
 msgid "Upcoming"
@@ -3512,6 +4298,18 @@ msgstr "Use at most 500 characters."
 msgid "Use at most 60 characters."
 msgstr "Use at most 60 characters."
 
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Use at most one decimal, for example 170.5."
+msgstr "Use at most one decimal, for example 170.5."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Use at most one decimal, for example 37.2."
+msgstr "Use at most one decimal, for example 37.2."
+
+#: src/features/consultations/vital-sign-rules.ts
+msgid "Use at most two decimals, for example 68.45."
+msgstr "Use at most two decimals, for example 68.45."
+
 #: src/features/admin/clinics/NewClinicForm.tsx
 msgid "Use lower-case letters and numbers, with single hyphens between words."
 msgstr "Use lower-case letters and numbers, with single hyphens between words."
@@ -3534,6 +4332,10 @@ msgstr "Usual length"
 msgid "Usual length, in minutes"
 msgstr "Usual length, in minutes"
 
+#: src/features/consultations/lists/PastConsultations.tsx
+msgid "View"
+msgstr "View"
+
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "View all"
 msgstr "View all"
@@ -3553,6 +4355,38 @@ msgstr "View all waiting accounts"
 #: src/features/appointments/PatientVisits.tsx
 msgid "Visits"
 msgstr "Visits"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+#: src/features/consultations/record/ChangedElsewhere.tsx
+#: src/features/consultations/record/RecordSections.tsx
+msgid "Vital signs"
+msgstr "Vital signs"
+
+#: src/features/consultations/record/ConsultationPage.tsx
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "Void consultation"
+msgstr "Void consultation"
+
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "Void this consultation?"
+msgstr "Void this consultation?"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/consultations/StatusLabel.tsx
+msgid "Voided"
+msgstr "Voided"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Voided consultations"
+msgstr "Voided consultations"
+
+#: src/features/consultations/record/ConsultationPage.tsx
+msgid "Voided on {voidedOn}: {voidReason}"
+msgstr "Voided on {voidedOn}: {voidReason}"
+
+#: src/features/consultations/signing/VoidDialog.tsx
+msgid "Voiding…"
+msgstr "Voiding…"
 
 #: src/features/home/HomePage.tsx
 msgid "Waiting now"
@@ -3592,12 +4426,17 @@ msgid "We could not find that page."
 msgstr "We could not find that page."
 
 #: src/features/appointments/record/AppointmentNotFound.tsx
+#: src/features/consultations/start/StartConsultationPage.tsx
 msgid "We could not find this appointment"
 msgstr "We could not find this appointment"
 
 #: src/features/appointments/actions/ActionProblem.tsx
 msgid "We could not find this appointment."
 msgstr "We could not find this appointment."
+
+#: src/features/consultations/record/ConsultationNotFound.tsx
+msgid "We could not find this consultation"
+msgstr "We could not find this consultation"
 
 #: src/app/NotFoundPage.tsx
 msgid "We could not find this page"
@@ -3664,6 +4503,14 @@ msgstr "Weekly schedule"
 msgid "Weekly schedule saved."
 msgstr "Weekly schedule saved."
 
+#: src/features/consultations/vital-signs-display.ts
+msgid "Weight"
+msgstr "Weight"
+
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "Weight (kg)"
+msgstr "Weight (kg)"
+
 #: src/features/home/HomePage.tsx
 msgid "Welcome, {firstName}"
 msgstr "Welcome, {firstName}"
@@ -3676,6 +4523,14 @@ msgstr "What each role can do"
 msgid "What happened?"
 msgstr "What happened?"
 
+#: src/features/consultations/note/SoapNotes.tsx
+msgid "What the patient reports."
+msgstr "What the patient reports."
+
+#: src/features/consultations/note/SoapNotes.tsx
+msgid "What you find on examination."
+msgstr "What you find on examination."
+
 #: src/lib/leave-guard.tsx
 msgid "What you typed will be lost."
 msgstr "What you typed will be lost."
@@ -3684,9 +4539,17 @@ msgstr "What you typed will be lost."
 msgid "When"
 msgstr "When"
 
+#: src/features/consultations/intake/VitalSignsDialog.tsx
+msgid "When was this measured?"
+msgstr "When was this measured?"
+
 #: src/features/appointments/view/ViewFilters.tsx
 msgid "Which appointments"
 msgstr "Which appointments"
+
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Which consultations"
+msgstr "Which consultations"
 
 #: src/features/appointments/PatientVisits.tsx
 msgid "Which visits"
@@ -3704,6 +4567,10 @@ msgstr "Working hours on a day"
 msgid "Works at {name}"
 msgstr "Works at {name}"
 
+#: src/features/consultations/signing/AmendDialog.tsx
+msgid "Write the correction."
+msgstr "Write the correction."
+
 #: src/design-system/components/date-fields.tsx
 msgid "Year"
 msgstr "Year"
@@ -3715,6 +4582,10 @@ msgstr "You also changed this: your value is kept. Check it."
 #: src/features/admin/users/UserDetailPage.tsx
 msgid "You cannot change the status of your own account."
 msgstr "You cannot change the status of your own account."
+
+#: src/features/consultations/record/AutosavedField.tsx
+msgid "You cannot change this part of the consultation."
+msgstr "You cannot change this part of the consultation."
 
 #: src/features/staff/members/member-errors.ts
 msgid "You cannot change your own roles or status. Another admin must do it."
@@ -3729,6 +4600,10 @@ msgstr "You cannot do this to your own account."
 msgid "You cannot give {0}."
 msgstr "You cannot give {0}."
 
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "You cannot see appointments, so you cannot start a consultation here."
+msgstr "You cannot see appointments, so you cannot start a consultation here."
+
 #: src/features/appointments/form/BookAppointmentPage.tsx
 msgid "You cannot see patients, so you cannot book here."
 msgstr "You cannot see patients, so you cannot book here."
@@ -3740,6 +4615,10 @@ msgstr "You cannot see practitioners, so you cannot book here."
 #: src/features/appointments/form/EditAppointmentPage.tsx
 msgid "You cannot see practitioners, so you cannot edit appointments."
 msgstr "You cannot see practitioners, so you cannot edit appointments."
+
+#: src/features/consultations/start/StartConsultationPage.tsx
+msgid "You cannot see practitioners, so you cannot start a consultation here."
+msgstr "You cannot see practitioners, so you cannot start a consultation here."
 
 #: src/features/appointments/form/BookAppointmentPage.tsx
 msgid "You cannot see services, so you cannot book here."
@@ -3816,6 +4695,10 @@ msgstr "Your clinics"
 #: src/features/account/AccountPage.tsx
 msgid "Your details"
 msgstr "Your details"
+
+#: src/features/consultations/note/SoapNotes.tsx
+msgid "Your diagnosis or impression."
+msgstr "Your diagnosis or impression."
 
 #: src/features/auth/login-form.tsx
 msgid "Your email was changed. Sign in with your new address."

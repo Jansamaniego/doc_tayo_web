@@ -26,6 +26,7 @@ beforeEach(() => {
     permissions: [],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {
@@ -49,6 +50,7 @@ function setup(reply?: () => Response) {
               passwordChangedAt: null,
               platformRole: 'none',
               practitionerProfileId: null,
+              membershipId: null,
               activeTenantId: null,
               permissions: [],
             },

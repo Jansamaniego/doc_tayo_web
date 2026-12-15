@@ -560,6 +560,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/encounters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find consultations: an appointment's, or a practitioner's (e.g. unsigned drafts)
+         * @description Send at least one of `appointmentId`, `practitionerMembershipId`, `status`. The rows hold no clinical text and this read is not logged. Newest first.
+         */
+        get: operations["EncountersController_list_v1"];
+        put?: never;
+        /**
+         * Start a consultation
+         * @description For a checked-in appointment (or walk-in) of this patient at this branch, or without an appointment. One consultation per appointment unless the first was voided. Send an `Idempotency-Key` so a double tap does not start two.
+         */
+        post: operations["EncountersController_start_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The whole consultation record
+         * @description Notes, vital signs, diagnoses and amendments, in any status. Every read is logged with who read it; if it cannot be logged the read fails.
+         */
+        get: operations["EncountersController_get_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Save the draft (autosave)
+         * @description Only the fields sent change; send `version` every time and keep the one in the answer. The chief complaint needs `encounters.intake`; the four SOAP notes and handing over to another practitioner also need `encounters.document` (403 FORBIDDEN otherwise). A save that changes nothing keeps the version.
+         */
+        patch: operations["EncountersController_save_v1"];
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign the consultation
+         * @description Only its own practitioner, with an assessment or a diagnosis. Completes a checked-in appointment. Irreversible: afterwards only amendments can be added.
+         */
+        post: operations["EncountersController_sign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}/amendments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an amendment to a signed consultation
+         * @description A correction or addition shown beside the record, which itself never changes. Permanent: send an `Idempotency-Key`.
+         */
+        post: operations["EncountersController_amend_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Void a draft started by mistake
+         * @description With a reason; never deleted. The appointment stays checked in, so a new consultation can be started for it.
+         */
+        post: operations["EncountersController_void_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}/vital-signs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a set of vital signs
+         * @description At least one measurement; systolic and diastolic together. Only while a draft. Answers with the whole consultation; its `version` has moved on. Send an `Idempotency-Key`.
+         */
+        post: operations["EncounterVitalSignsController_record_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}/vital-signs/{vitalSignsId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a mistyped set of vital signs
+         * @description Only while a draft. Answers with the whole consultation; its `version` has moved on.
+         */
+        delete: operations["EncounterVitalSignsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}/diagnoses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a diagnosis
+         * @description ICD-10 coded where known. Only while a draft. Answers with the whole consultation; its `version` has moved on.
+         */
+        post: operations["EncounterDiagnosesController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/encounters/{encounterId}/diagnoses/{diagnosisId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove a diagnosis
+         * @description Only while a draft. Answers with the whole consultation; its `version` has moved on.
+         */
+        delete: operations["EncounterDiagnosesController_remove_v1"];
+        options?: never;
+        head?: never;
+        /**
+         * Change a diagnosis
+         * @description Only while a draft. Answers with the whole consultation; its `version` has moved on.
+         */
+        patch: operations["EncounterDiagnosesController_change_v1"];
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}/encounters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A patient's consultation history
+         * @description Newest first, with the chief complaint and every diagnosis. Voided consultations only with `includeVoided=true`. Also for an archived patient. Every read is logged; if it cannot be logged the read fails.
+         */
+        get: operations["PatientEncountersController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1527,6 +1739,258 @@ export interface components {
              */
             reason: string;
         };
+        EncounterSummaryPatientResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example P-000123 */
+            patientNumber: string;
+            firstName: string;
+            lastName: string;
+        };
+        EncounterPractitionerResponse: {
+            /** Format: uuid */
+            membershipId: string;
+            /** Format: uuid */
+            profileId: string;
+            /** @example Dra. Ana Cruz, MD */
+            displayName: string;
+        };
+        EncounterSummaryResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "finalized" | "voided";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: uuid */
+            appointmentId: string | null;
+            patient: components["schemas"]["EncounterSummaryPatientResponse"];
+            practitioner: components["schemas"]["EncounterPractitionerResponse"];
+        };
+        EncounterSummaryListEnvelope: {
+            data: components["schemas"]["EncounterSummaryResponse"][];
+            meta: components["schemas"]["PageMetaResponse"];
+        };
+        StartEncounterDto: {
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            branchId: string;
+            /**
+             * Format: uuid
+             * @description The doctor who will sign: a member with an active practitioner profile. May differ from the appointment’s.
+             */
+            practitionerMembershipId: string;
+            /**
+             * Format: uuid
+             * @description The checked-in appointment (or walk-in) this consultation is for. Optional: a patient may be seen without one.
+             */
+            appointmentId?: string;
+        };
+        EncounterMemberResponse: {
+            /** Format: uuid */
+            membershipId: string;
+            fullName: string;
+        };
+        EncounterPatientResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example P-000123 */
+            patientNumber: string;
+            firstName: string;
+            lastName: string;
+            /** @enum {string} */
+            sex: "female" | "male" | "unknown";
+            /**
+             * @description A date, never a time.
+             * @example 1990-05-17
+             */
+            birthDate: string | null;
+        };
+        VitalSignsResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            measuredAt: string;
+            systolicMmhg: number | null;
+            diastolicMmhg: number | null;
+            heartRateBpm: number | null;
+            /** @description Breaths per minute. */
+            respiratoryRate: number | null;
+            temperatureC: number | null;
+            oxygenSaturationPct: number | null;
+            weightKg: number | null;
+            heightCm: number | null;
+            /** @description kg/m², one decimal; computed when the set has weight and height. */
+            bmi: number | null;
+            recordedBy: components["schemas"]["EncounterMemberResponse"];
+        };
+        DiagnosisResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @example J06.9 */
+            icd10Code: string | null;
+            description: string;
+            isPrimary: boolean;
+        };
+        AmendmentResponse: {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            reason: string;
+            author: components["schemas"]["EncounterMemberResponse"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        EncounterResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "finalized" | "voided";
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            appointmentId: string | null;
+            patient: components["schemas"]["EncounterPatientResponse"];
+            practitioner: components["schemas"]["EncounterPractitionerResponse"];
+            chiefComplaint: string | null;
+            subjective: string | null;
+            objective: string | null;
+            assessment: string | null;
+            plan: string | null;
+            /** @description Oldest measurement first. */
+            vitalSigns: components["schemas"]["VitalSignsResponse"][];
+            /** @description The primary first, then in the order added. */
+            diagnoses: components["schemas"]["DiagnosisResponse"][];
+            /** @description Oldest first. */
+            amendments: components["schemas"]["AmendmentResponse"][];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finalizedAt: string | null;
+            finalizedBy: components["schemas"]["EncounterMemberResponse"] | null;
+            /** Format: date-time */
+            voidedAt: string | null;
+            voidReason: string | null;
+            /** @description Send it back with every save, sign and void. Adding or removing vital signs or diagnoses moves it on too. */
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        EncounterEnvelope: {
+            data: components["schemas"]["EncounterResponse"];
+        };
+        SaveEncounterDraftDto: {
+            /** @description The version you read. A stale one is 409 VERSION_CONFLICT. */
+            version: number;
+            /** @description Why the patient came, in their words. Saved as typed; blank becomes `null`. */
+            chiefComplaint?: string | null;
+            /** @description Saved as typed; blank text becomes `null`. Needs `encounters.document`. */
+            subjective?: string | null;
+            /** @description Saved as typed; blank text becomes `null`. Needs `encounters.document`. */
+            objective?: string | null;
+            /** @description Saved as typed; blank text becomes `null`. Needs `encounters.document`. */
+            assessment?: string | null;
+            /** @description Saved as typed; blank text becomes `null`. Needs `encounters.document`. */
+            plan?: string | null;
+            /**
+             * Format: uuid
+             * @description Hand the consultation to another practitioner (they will sign it). Needs `encounters.document`.
+             */
+            practitionerMembershipId?: string;
+        };
+        EncounterVersionDto: {
+            /** @description The version you read. A stale one is 409 VERSION_CONFLICT. */
+            version: number;
+        };
+        AmendEncounterDto: {
+            /** @description The correction or addition, shown beside the signed record. */
+            text: string;
+            /** @example Patient corrected the history */
+            reason: string;
+        };
+        VoidEncounterDto: {
+            /** @description The version you read. A stale one is 409 VERSION_CONFLICT. */
+            version: number;
+            /** @example Started for the wrong patient */
+            reason: string;
+        };
+        RecordVitalSignsDto: {
+            /**
+             * Format: date-time
+             * @description When it was measured; default now. With a zone; not in the future, at most 24 hours before the consultation started.
+             */
+            measuredAt?: string;
+            systolicMmhg?: number;
+            diastolicMmhg?: number;
+            heartRateBpm?: number;
+            /** @description Breaths per minute. */
+            respiratoryRate?: number;
+            /** @description Degrees Celsius, at most one decimal. */
+            temperatureC?: number;
+            oxygenSaturationPct?: number;
+            /** @description Kilograms, at most two decimals. */
+            weightKg?: number;
+            /** @description Centimetres, at most one decimal. */
+            heightCm?: number;
+        };
+        AddDiagnosisDto: {
+            /** @example Acute upper respiratory infection */
+            description: string;
+            /**
+             * @description Optional until the ICD-10 lookup arrives (5.5); checked for format only. Sent in any case, stored in capitals.
+             * @example J06.9
+             */
+            icd10Code?: string | null;
+            /**
+             * @description At most one primary: marking this one moves the flag from the current primary.
+             * @default false
+             */
+            isPrimary: boolean;
+        };
+        ChangeDiagnosisDto: {
+            description?: string;
+            /**
+             * @description Optional until the ICD-10 lookup arrives (5.5); checked for format only. Sent in any case, stored in capitals.
+             * @example J06.9
+             */
+            icd10Code?: string | null;
+            /** @description Marking it primary moves the flag from the current primary. */
+            isPrimary?: boolean;
+        };
+        EncounterHistoryBranchResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        EncounterHistoryDiagnosisResponse: {
+            /** @example J06.9 */
+            icd10Code: string | null;
+            description: string;
+            isPrimary: boolean;
+        };
+        EncounterHistoryResponse: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "draft" | "finalized" | "voided";
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finalizedAt: string | null;
+            branch: components["schemas"]["EncounterHistoryBranchResponse"];
+            practitioner: components["schemas"]["EncounterPractitionerResponse"];
+            chiefComplaint: string | null;
+            /** @description Every diagnosis, the primary first. */
+            diagnoses: components["schemas"]["EncounterHistoryDiagnosisResponse"][];
+            amendmentCount: number;
+        };
+        EncounterHistoryListEnvelope: {
+            data: components["schemas"]["EncounterHistoryResponse"][];
+            meta: components["schemas"]["PageMetaResponse"];
+        };
         MeProfileData: {
             /** Format: uuid */
             id: string;
@@ -1551,6 +2015,11 @@ export interface components {
              *     ]
              */
             permissions: string[];
+            /**
+             * Format: uuid
+             * @description Your own membership in the active clinic (pass it as `practitionerMembershipId` for "my appointments"); null without an active clinic or when the membership is not active.
+             */
+            membershipId: string | null;
             /**
              * Format: uuid
              * @description Your own practitioner profile in the active clinic ("my schedule"); null without an active clinic or an active profile.
@@ -1823,7 +2292,7 @@ export interface components {
             status: "active" | "deactivated";
         };
         /** @enum {string} */
-        ErrorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "MALFORMED_JSON" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "ROUTE_NOT_FOUND" | "NOT_FOUND" | "CONFLICT_UNIQUE" | "CONFLICT_REFERENCE" | "NOT_READY" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "TENANT_NOT_SELECTED" | "TENANT_SUSPENDED" | "TENANT_DEACTIVATED" | "TENANT_ACCESS_DENIED" | "INVALID_CREDENTIALS" | "ACCESS_TOKEN_EXPIRED" | "TOKEN_INVALID" | "ROLE_NOT_ASSIGNABLE" | "LAST_OWNER" | "OWNER_REQUIRED" | "SELF_ACTION_FORBIDDEN" | "VERSION_CONFLICT" | "TENANT_MISMATCH" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_USE" | "IDEMPOTENCY_KEY_INVALID" | "APPOINTMENT_OVERLAP" | "PATIENT_ARCHIVED" | "NOT_A_PRACTITIONER" | "CONFLICT" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED";
+        ErrorCode: "VALIDATION_FAILED" | "BAD_REQUEST" | "MALFORMED_JSON" | "PAYLOAD_TOO_LARGE" | "UNSUPPORTED_MEDIA_TYPE" | "ROUTE_NOT_FOUND" | "NOT_FOUND" | "CONFLICT_UNIQUE" | "CONFLICT_REFERENCE" | "NOT_READY" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "TENANT_NOT_SELECTED" | "TENANT_SUSPENDED" | "TENANT_DEACTIVATED" | "TENANT_ACCESS_DENIED" | "INVALID_CREDENTIALS" | "ACCESS_TOKEN_EXPIRED" | "TOKEN_INVALID" | "ROLE_NOT_ASSIGNABLE" | "LAST_OWNER" | "OWNER_REQUIRED" | "SELF_ACTION_FORBIDDEN" | "VERSION_CONFLICT" | "TENANT_MISMATCH" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_USE" | "IDEMPOTENCY_KEY_INVALID" | "APPOINTMENT_OVERLAP" | "PATIENT_ARCHIVED" | "NOT_A_PRACTITIONER" | "RECORD_FINALIZED" | "NOT_ENCOUNTER_PRACTITIONER" | "ENCOUNTER_INCOMPLETE" | "CONFLICT" | "METHOD_NOT_ALLOWED" | "RATE_LIMITED";
         /** @enum {string} */
         FieldErrorCode: "REQUIRED" | "INVALID_FORMAT" | "INVALID_TYPE" | "INVALID_VALUE" | "OUT_OF_RANGE" | "TOO_SHORT" | "TOO_LONG" | "UNKNOWN_FIELD" | "PASSWORD_TOO_COMMON" | "PASSWORD_CONTAINS_EMAIL" | "PASSWORD_INCORRECT";
         FieldErrorBody: {
@@ -3881,6 +4350,843 @@ export interface operations {
             };
             /** @description NOT_FOUND (also for another clinic's patient). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncountersController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description The consultation of this appointment. */
+                appointmentId?: string;
+                /** @description A practitioner's consultations (with `status=draft`: unsigned ones). */
+                practitionerMembershipId?: string;
+                status?: "draft" | "finalized" | "voided";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterSummaryListEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncountersController_start_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional unique value (a UUID is ideal, 1 to 255 printable ASCII characters). Send the same key when retrying this request after a timeout or a double tap: it is carried out once and the first answer is repeated for 24 hours. The same key with a different body is refused (422 IDEMPOTENCY_KEY_REUSED); while the first request is still running a retry is refused (409 IDEMPOTENCY_KEY_IN_USE, see Retry-After). Only successful requests are remembered. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartEncounterDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND: unknown or another clinic's patient, branch, practitioner or appointment. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description PATIENT_ARCHIVED; CONFLICT (the appointment is not checked in, is another visit, or already has a consultation); IDEMPOTENCY_KEY_IN_USE.
+             *
+             *     IDEMPOTENCY_KEY_IN_USE: the first request with this key is still running.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description NOT_A_PRACTITIONER or IDEMPOTENCY_KEY_REUSED.
+             *
+             *     IDEMPOTENCY_KEY_REUSED: this key was already used with a different request.
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncountersController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL_ERROR, also when the read could not be logged. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncountersController_save_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveEncounterDraftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RECORD_FINALIZED: signed or voided, stop saving. VERSION_CONFLICT: saved elsewhere first; reload and merge. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_A_PRACTITIONER. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncountersController_sign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EncounterVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description VERSION_CONFLICT: changed since you read it (reload and check what you sign). CONFLICT: not a draft. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description ENCOUNTER_INCOMPLETE. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncountersController_amend_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional unique value (a UUID is ideal, 1 to 255 printable ASCII characters). Send the same key when retrying this request after a timeout or a double tap: it is carried out once and the first answer is repeated for 24 hours. The same key with a different body is refused (422 IDEMPOTENCY_KEY_REUSED); while the first request is still running a retry is refused (409 IDEMPOTENCY_KEY_IN_USE, see Retry-After). Only successful requests are remembered. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                encounterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AmendEncounterDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description CONFLICT: not signed. IDEMPOTENCY_KEY_IN_USE.
+             *
+             *     IDEMPOTENCY_KEY_IN_USE: the first request with this key is still running.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED: this key was already used with a different request. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncountersController_void_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidEncounterDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description VERSION_CONFLICT; CONFLICT: not a draft. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncounterVitalSignsController_record_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional unique value (a UUID is ideal, 1 to 255 printable ASCII characters). Send the same key when retrying this request after a timeout or a double tap: it is carried out once and the first answer is repeated for 24 hours. The same key with a different body is refused (422 IDEMPOTENCY_KEY_REUSED); while the first request is still running a retry is refused (409 IDEMPOTENCY_KEY_IN_USE, see Retry-After). Only successful requests are remembered. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                encounterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordVitalSignsDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /**
+             * @description RECORD_FINALIZED: the consultation is signed or voided; stop saving and reload. CONFLICT: a list is full (20).
+             *
+             *     IDEMPOTENCY_KEY_IN_USE: the first request with this key is still running.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED: this key was already used with a different request. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncounterVitalSignsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                vitalSignsId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RECORD_FINALIZED: the consultation is signed or voided; stop saving and reload. CONFLICT: a list is full (20). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncounterDiagnosesController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddDiagnosisDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RECORD_FINALIZED: the consultation is signed or voided; stop saving and reload. CONFLICT: a list is full (20). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncounterDiagnosesController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                diagnosisId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RECORD_FINALIZED: the consultation is signed or voided; stop saving and reload. CONFLICT: a list is full (20). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    EncounterDiagnosesController_change_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounterId: string;
+                diagnosisId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeDiagnosisDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's consultation). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RECORD_FINALIZED: the consultation is signed or voided; stop saving and reload. CONFLICT: a list is full (20). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    PatientEncountersController_list_v1: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Also list consultations voided as started by mistake. */
+                includeVoided?: boolean;
+            };
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EncounterHistoryListEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (medical records are for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND (also for another clinic's patient). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTERNAL_ERROR, also when the read could not be logged. */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

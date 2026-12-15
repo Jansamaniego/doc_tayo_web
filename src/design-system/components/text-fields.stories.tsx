@@ -35,6 +35,17 @@ export const Disabled: Story = {
 export const TextAreaWithCounter: Story = {
   render: () => <TextArea label="Notes" maxLength={500} hint="Visible to staff only." />,
 };
+export const TextAreaCountingNearTheLimit: Story = {
+  render: () => (
+    <TextArea
+      label="Plan"
+      maxLength={100}
+      countFrom={90}
+      defaultValue={'Rest, fluids and paracetamol as needed; come back in three days if no better.'}
+      hint="The count appears from 90 characters."
+    />
+  ),
+};
 export const Password: Story = {
   render: () => (
     <PasswordField

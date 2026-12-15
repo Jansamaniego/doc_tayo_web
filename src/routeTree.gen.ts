@@ -24,6 +24,7 @@ import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as AppClinicIndexRouteImport } from './routes/_app/_clinic/index'
 import { Route as AppClinicAppointmentsRouteImport } from './routes/_app/_clinic/appointments'
 import { Route as AppClinicClinicRouteImport } from './routes/_app/_clinic/clinic'
+import { Route as AppClinicConsultationsRouteImport } from './routes/_app/_clinic/consultations'
 import { Route as AppClinicPatientsRouteImport } from './routes/_app/_clinic/patients'
 import { Route as AppClinicPractitionersRouteImport } from './routes/_app/_clinic/practitioners'
 import { Route as AppClinicStaffRouteImport } from './routes/_app/_clinic/staff'
@@ -33,6 +34,9 @@ import { Route as AppClinicAppointmentsAppointmentIdRouteImport } from './routes
 import { Route as AppClinicAppointmentsNewRouteImport } from './routes/_app/_clinic/appointments/new'
 import { Route as AppClinicAppointmentsWeekRouteImport } from './routes/_app/_clinic/appointments/week'
 import { Route as AppClinicClinicIndexRouteImport } from './routes/_app/_clinic/clinic/index'
+import { Route as AppClinicConsultationsIndexRouteImport } from './routes/_app/_clinic/consultations/index'
+import { Route as AppClinicConsultationsEncounterIdRouteImport } from './routes/_app/_clinic/consultations/$encounterId'
+import { Route as AppClinicConsultationsNewRouteImport } from './routes/_app/_clinic/consultations/new'
 import { Route as AppClinicPatientsIndexRouteImport } from './routes/_app/_clinic/patients/index'
 import { Route as AppClinicPatientsPatientIdRouteImport } from './routes/_app/_clinic/patients/$patientId'
 import { Route as AppClinicPatientsNewRouteImport } from './routes/_app/_clinic/patients/new'
@@ -131,6 +135,11 @@ const AppClinicClinicRoute = AppClinicClinicRouteImport.update({
   path: '/clinic',
   getParentRoute: () => AppClinicRoute,
 } as any)
+const AppClinicConsultationsRoute = AppClinicConsultationsRouteImport.update({
+  id: '/consultations',
+  path: '/consultations',
+  getParentRoute: () => AppClinicRoute,
+} as any)
 const AppClinicPatientsRoute = AppClinicPatientsRouteImport.update({
   id: '/patients',
   path: '/patients',
@@ -180,6 +189,24 @@ const AppClinicClinicIndexRoute = AppClinicClinicIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppClinicClinicRoute,
 } as any)
+const AppClinicConsultationsIndexRoute =
+  AppClinicConsultationsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppClinicConsultationsRoute,
+  } as any)
+const AppClinicConsultationsEncounterIdRoute =
+  AppClinicConsultationsEncounterIdRouteImport.update({
+    id: '/$encounterId',
+    path: '/$encounterId',
+    getParentRoute: () => AppClinicConsultationsRoute,
+  } as any)
+const AppClinicConsultationsNewRoute =
+  AppClinicConsultationsNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AppClinicConsultationsRoute,
+  } as any)
 const AppClinicPatientsIndexRoute = AppClinicPatientsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -331,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AppAdminRouteWithChildren
   '/appointments': typeof AppClinicAppointmentsRouteWithChildren
   '/clinic': typeof AppClinicClinicRouteWithChildren
+  '/consultations': typeof AppClinicConsultationsRouteWithChildren
   '/patients': typeof AppClinicPatientsRouteWithChildren
   '/practitioners': typeof AppClinicPractitionersRouteWithChildren
   '/staff': typeof AppClinicStaffRouteWithChildren
@@ -338,6 +366,8 @@ export interface FileRoutesByFullPath {
   '/appointments/$appointmentId': typeof AppClinicAppointmentsAppointmentIdRoute
   '/appointments/new': typeof AppClinicAppointmentsNewRoute
   '/appointments/week': typeof AppClinicAppointmentsWeekRoute
+  '/consultations/$encounterId': typeof AppClinicConsultationsEncounterIdRoute
+  '/consultations/new': typeof AppClinicConsultationsNewRoute
   '/patients/$patientId': typeof AppClinicPatientsPatientIdRoute
   '/patients/new': typeof AppClinicPatientsNewRoute
   '/practitioners/$profileId': typeof AppClinicPractitionersProfileIdRoute
@@ -349,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/admin/users/$userId': typeof AppAdminUsersUserIdRoute
   '/appointments/': typeof AppClinicAppointmentsIndexRoute
   '/clinic/': typeof AppClinicClinicIndexRoute
+  '/consultations/': typeof AppClinicConsultationsIndexRoute
   '/patients/': typeof AppClinicPatientsIndexRoute
   '/practitioners/': typeof AppClinicPractitionersIndexRoute
   '/staff/': typeof AppClinicStaffIndexRoute
@@ -380,6 +411,8 @@ export interface FileRoutesByTo {
   '/appointments/$appointmentId': typeof AppClinicAppointmentsAppointmentIdRoute
   '/appointments/new': typeof AppClinicAppointmentsNewRoute
   '/appointments/week': typeof AppClinicAppointmentsWeekRoute
+  '/consultations/$encounterId': typeof AppClinicConsultationsEncounterIdRoute
+  '/consultations/new': typeof AppClinicConsultationsNewRoute
   '/patients/$patientId': typeof AppClinicPatientsPatientIdRoute
   '/patients/new': typeof AppClinicPatientsNewRoute
   '/practitioners/$profileId': typeof AppClinicPractitionersProfileIdRoute
@@ -391,6 +424,7 @@ export interface FileRoutesByTo {
   '/admin/users/$userId': typeof AppAdminUsersUserIdRoute
   '/appointments': typeof AppClinicAppointmentsIndexRoute
   '/clinic': typeof AppClinicClinicIndexRoute
+  '/consultations': typeof AppClinicConsultationsIndexRoute
   '/patients': typeof AppClinicPatientsIndexRoute
   '/practitioners': typeof AppClinicPractitionersIndexRoute
   '/staff': typeof AppClinicStaffIndexRoute
@@ -423,6 +457,7 @@ export interface FileRoutesById {
   '/_app/admin': typeof AppAdminRouteWithChildren
   '/_app/_clinic/appointments': typeof AppClinicAppointmentsRouteWithChildren
   '/_app/_clinic/clinic': typeof AppClinicClinicRouteWithChildren
+  '/_app/_clinic/consultations': typeof AppClinicConsultationsRouteWithChildren
   '/_app/_clinic/patients': typeof AppClinicPatientsRouteWithChildren
   '/_app/_clinic/practitioners': typeof AppClinicPractitionersRouteWithChildren
   '/_app/_clinic/staff': typeof AppClinicStaffRouteWithChildren
@@ -431,6 +466,8 @@ export interface FileRoutesById {
   '/_app/_clinic/appointments/$appointmentId': typeof AppClinicAppointmentsAppointmentIdRoute
   '/_app/_clinic/appointments/new': typeof AppClinicAppointmentsNewRoute
   '/_app/_clinic/appointments/week': typeof AppClinicAppointmentsWeekRoute
+  '/_app/_clinic/consultations/$encounterId': typeof AppClinicConsultationsEncounterIdRoute
+  '/_app/_clinic/consultations/new': typeof AppClinicConsultationsNewRoute
   '/_app/_clinic/patients/$patientId': typeof AppClinicPatientsPatientIdRoute
   '/_app/_clinic/patients/new': typeof AppClinicPatientsNewRoute
   '/_app/_clinic/practitioners/$profileId': typeof AppClinicPractitionersProfileIdRoute
@@ -442,6 +479,7 @@ export interface FileRoutesById {
   '/_app/admin/users/$userId': typeof AppAdminUsersUserIdRoute
   '/_app/_clinic/appointments/': typeof AppClinicAppointmentsIndexRoute
   '/_app/_clinic/clinic/': typeof AppClinicClinicIndexRoute
+  '/_app/_clinic/consultations/': typeof AppClinicConsultationsIndexRoute
   '/_app/_clinic/patients/': typeof AppClinicPatientsIndexRoute
   '/_app/_clinic/practitioners/': typeof AppClinicPractitionersIndexRoute
   '/_app/_clinic/staff/': typeof AppClinicStaffIndexRoute
@@ -474,6 +512,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/appointments'
     | '/clinic'
+    | '/consultations'
     | '/patients'
     | '/practitioners'
     | '/staff'
@@ -481,6 +520,8 @@ export interface FileRouteTypes {
     | '/appointments/$appointmentId'
     | '/appointments/new'
     | '/appointments/week'
+    | '/consultations/$encounterId'
+    | '/consultations/new'
     | '/patients/$patientId'
     | '/patients/new'
     | '/practitioners/$profileId'
@@ -492,6 +533,7 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/appointments/'
     | '/clinic/'
+    | '/consultations/'
     | '/patients/'
     | '/practitioners/'
     | '/staff/'
@@ -523,6 +565,8 @@ export interface FileRouteTypes {
     | '/appointments/$appointmentId'
     | '/appointments/new'
     | '/appointments/week'
+    | '/consultations/$encounterId'
+    | '/consultations/new'
     | '/patients/$patientId'
     | '/patients/new'
     | '/practitioners/$profileId'
@@ -534,6 +578,7 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/appointments'
     | '/clinic'
+    | '/consultations'
     | '/patients'
     | '/practitioners'
     | '/staff'
@@ -565,6 +610,7 @@ export interface FileRouteTypes {
     | '/_app/admin'
     | '/_app/_clinic/appointments'
     | '/_app/_clinic/clinic'
+    | '/_app/_clinic/consultations'
     | '/_app/_clinic/patients'
     | '/_app/_clinic/practitioners'
     | '/_app/_clinic/staff'
@@ -573,6 +619,8 @@ export interface FileRouteTypes {
     | '/_app/_clinic/appointments/$appointmentId'
     | '/_app/_clinic/appointments/new'
     | '/_app/_clinic/appointments/week'
+    | '/_app/_clinic/consultations/$encounterId'
+    | '/_app/_clinic/consultations/new'
     | '/_app/_clinic/patients/$patientId'
     | '/_app/_clinic/patients/new'
     | '/_app/_clinic/practitioners/$profileId'
@@ -584,6 +632,7 @@ export interface FileRouteTypes {
     | '/_app/admin/users/$userId'
     | '/_app/_clinic/appointments/'
     | '/_app/_clinic/clinic/'
+    | '/_app/_clinic/consultations/'
     | '/_app/_clinic/patients/'
     | '/_app/_clinic/practitioners/'
     | '/_app/_clinic/staff/'
@@ -720,6 +769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClinicClinicRouteImport
       parentRoute: typeof AppClinicRoute
     }
+    '/_app/_clinic/consultations': {
+      id: '/_app/_clinic/consultations'
+      path: '/consultations'
+      fullPath: '/consultations'
+      preLoaderRoute: typeof AppClinicConsultationsRouteImport
+      parentRoute: typeof AppClinicRoute
+    }
     '/_app/_clinic/patients': {
       id: '/_app/_clinic/patients'
       path: '/patients'
@@ -782,6 +838,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/clinic/'
       preLoaderRoute: typeof AppClinicClinicIndexRouteImport
       parentRoute: typeof AppClinicClinicRoute
+    }
+    '/_app/_clinic/consultations/': {
+      id: '/_app/_clinic/consultations/'
+      path: '/'
+      fullPath: '/consultations/'
+      preLoaderRoute: typeof AppClinicConsultationsIndexRouteImport
+      parentRoute: typeof AppClinicConsultationsRoute
+    }
+    '/_app/_clinic/consultations/$encounterId': {
+      id: '/_app/_clinic/consultations/$encounterId'
+      path: '/$encounterId'
+      fullPath: '/consultations/$encounterId'
+      preLoaderRoute: typeof AppClinicConsultationsEncounterIdRouteImport
+      parentRoute: typeof AppClinicConsultationsRoute
+    }
+    '/_app/_clinic/consultations/new': {
+      id: '/_app/_clinic/consultations/new'
+      path: '/new'
+      fullPath: '/consultations/new'
+      preLoaderRoute: typeof AppClinicConsultationsNewRouteImport
+      parentRoute: typeof AppClinicConsultationsRoute
     }
     '/_app/_clinic/patients/': {
       id: '/_app/_clinic/patients/'
@@ -1001,6 +1078,25 @@ const AppClinicClinicRouteWithChildren = AppClinicClinicRoute._addFileChildren(
   AppClinicClinicRouteChildren,
 )
 
+interface AppClinicConsultationsRouteChildren {
+  AppClinicConsultationsEncounterIdRoute: typeof AppClinicConsultationsEncounterIdRoute
+  AppClinicConsultationsNewRoute: typeof AppClinicConsultationsNewRoute
+  AppClinicConsultationsIndexRoute: typeof AppClinicConsultationsIndexRoute
+}
+
+const AppClinicConsultationsRouteChildren: AppClinicConsultationsRouteChildren =
+  {
+    AppClinicConsultationsEncounterIdRoute:
+      AppClinicConsultationsEncounterIdRoute,
+    AppClinicConsultationsNewRoute: AppClinicConsultationsNewRoute,
+    AppClinicConsultationsIndexRoute: AppClinicConsultationsIndexRoute,
+  }
+
+const AppClinicConsultationsRouteWithChildren =
+  AppClinicConsultationsRoute._addFileChildren(
+    AppClinicConsultationsRouteChildren,
+  )
+
 interface AppClinicPatientsRouteChildren {
   AppClinicPatientsPatientIdRoute: typeof AppClinicPatientsPatientIdRoute
   AppClinicPatientsNewRoute: typeof AppClinicPatientsNewRoute
@@ -1061,6 +1157,7 @@ const AppClinicStaffRouteWithChildren = AppClinicStaffRoute._addFileChildren(
 interface AppClinicRouteChildren {
   AppClinicAppointmentsRoute: typeof AppClinicAppointmentsRouteWithChildren
   AppClinicClinicRoute: typeof AppClinicClinicRouteWithChildren
+  AppClinicConsultationsRoute: typeof AppClinicConsultationsRouteWithChildren
   AppClinicPatientsRoute: typeof AppClinicPatientsRouteWithChildren
   AppClinicPractitionersRoute: typeof AppClinicPractitionersRouteWithChildren
   AppClinicStaffRoute: typeof AppClinicStaffRouteWithChildren
@@ -1070,6 +1167,7 @@ interface AppClinicRouteChildren {
 const AppClinicRouteChildren: AppClinicRouteChildren = {
   AppClinicAppointmentsRoute: AppClinicAppointmentsRouteWithChildren,
   AppClinicClinicRoute: AppClinicClinicRouteWithChildren,
+  AppClinicConsultationsRoute: AppClinicConsultationsRouteWithChildren,
   AppClinicPatientsRoute: AppClinicPatientsRouteWithChildren,
   AppClinicPractitionersRoute: AppClinicPractitionersRouteWithChildren,
   AppClinicStaffRoute: AppClinicStaffRouteWithChildren,

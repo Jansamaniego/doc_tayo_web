@@ -230,6 +230,7 @@ describe('getApiClient (the app’s client)', () => {
       permissions: [],
       platformRole: 'none',
       practitionerProfileId: null,
+      membershipId: null,
     });
     await getApiClient().GET('/api/v1/tenant');
     sessionStore.set({ status: 'signed-out' });

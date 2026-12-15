@@ -41,6 +41,7 @@ beforeEach(() => {
     permissions: ['members.read', 'members.invite'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
   server.use(http.get(`${API}/roles`, () => HttpResponse.json({ data: ROLES })));
 });

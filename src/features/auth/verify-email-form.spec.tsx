@@ -74,6 +74,7 @@ describe('VerifyEmailForm', () => {
       permissions: [],
       platformRole: 'none',
       practitionerProfileId: null,
+      membershipId: null,
     });
     setup({ reply: () => errorBody(400, 'TOKEN_INVALID') });
     await confirm();

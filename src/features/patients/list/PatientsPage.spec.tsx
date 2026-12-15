@@ -66,6 +66,7 @@ function signIn(
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 const serveTenant = () => {

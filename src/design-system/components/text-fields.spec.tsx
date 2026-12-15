@@ -58,6 +58,14 @@ describe('TextArea', () => {
     expect(screen.getByText('5 of 500 characters')).toBeInTheDocument();
   });
 
+  it('can count only near the limit', async () => {
+    renderWithProviders(<TextArea label="Notes" maxLength={10} countFrom={8} />);
+    await userEvent.type(screen.getByLabelText('Notes'), 'abcdefg');
+    expect(screen.queryByText(/characters/)).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Notes'), 'h');
+    expect(screen.getByText('8 of 10 characters')).toBeInTheDocument();
+  });
+
   it('shows no counter without a limit', () => {
     renderWithProviders(<TextArea label="Notes" />);
     expect(screen.queryByText(/characters/)).not.toBeInTheDocument();

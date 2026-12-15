@@ -50,6 +50,7 @@ const signIn = (permissions: string[]): void => {
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 };
 afterEach(() => {

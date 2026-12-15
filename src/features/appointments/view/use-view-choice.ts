@@ -40,9 +40,11 @@ export function useViewChoice({
   const session = useSession();
   const permissions = session.status === 'signed-in' ? session.permissions : [];
   const mayReadDirectory = can(permissions, 'directory.read');
-  const myProfileId =
-    session.status === 'signed-in' && mayReadDirectory ? session.practitionerProfileId : null;
-  const mine = usePractitioner(myProfileId ?? '').data;
+  const signedIn = session.status === 'signed-in' && mayReadDirectory ? session : undefined;
+  // "My appointments" needs only my membership (GET /me); my profile orders the branches.
+  const myMembershipId =
+    signedIn?.practitionerProfileId && signedIn.membershipId ? signedIn.membershipId : undefined;
+  const mine = usePractitioner(signedIn?.practitionerProfileId ?? '').data;
   const directory = useDirectory({ practitionersOnly: true, enabled: mayReadDirectory });
   const choices = (directory.data ?? []).flatMap((entry) =>
     entry.practitioner
@@ -90,7 +92,7 @@ export function useViewChoice({
     filterNames:
       tab === 'all' && !chosenName ? [] : [tabLabels[tab], ...(chosenName ? [chosenName] : [])],
     mayReadDirectory,
-    mine,
+    myMembershipId,
     practitioners: { choices, isLoaded: directory.isSuccess },
   };
 }

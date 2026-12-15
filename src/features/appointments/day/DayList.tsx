@@ -11,7 +11,9 @@ import { DataTable } from '@/design-system/components/data-table.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { useMediaQuery } from '@/design-system/components/use-media-query.ts';
 import { patientFullName } from '@/features/patients/patient-name.ts';
+import { useSession } from '@/api/session/session-store.ts';
 import { AppLink } from '@/lib/app-link.tsx';
+import { can } from '@/lib/permissions.ts';
 
 import { AppointmentButtons } from '../actions/AppointmentButtons.tsx';
 import { useStatusActions } from '../actions/use-status-actions.tsx';
@@ -37,6 +39,9 @@ export function DayList({
   const day = useDayAppointments(filters);
   const list = useRef<HTMLDivElement>(null);
   const actions = useStatusActions({ focusTarget: list });
+  const session = useSession();
+  const mayStartConsultations =
+    session.status === 'signed-in' && can(session.permissions, 'encounters.intake');
   // The columns and their buttons need about 1280 px; narrower screens get one card per appointment.
   const wide = useMediaQuery('(min-width: 80em)');
 
@@ -149,7 +154,7 @@ export function DayList({
         rows={day.data ?? []}
         rowKey={(row) => row.id}
         rowActions={
-          actions.may
+          actions.may || mayStartConsultations
             ? (row) => (
                 <AppointmentButtons appointment={row} timeZone={timeZone} actions={actions} />
               )

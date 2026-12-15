@@ -1,6 +1,6 @@
 # Appointments: frontend integration guide (backend sub-phase 5.3)
 
-For the people (or AI agent) building the DocTayo web app's appointment screens (frontend Phase 7, after the practitioner screens of 7.0–7.4). Read [frontend-integration.md](frontend-integration.md) first for sign-in, tokens, clinic selection, errors and conventions, and the "Rules that apply to every clinical request" in [clinical-integration.md](clinical-integration.md). **The exact request and response shapes are in [openapi.json](openapi.json)** (tag `appointments`; 69 operations in total). This guide covers what that file cannot say: which call each screen makes, the rules behind each answer, and what to show for each error.
+For the people (or AI agent) building the DocTayo web app's appointment screens (frontend Phase 9, after the practitioner screens of Phase 7). Read [frontend-integration.md](frontend-integration.md) first for sign-in, tokens, clinic selection, errors and conventions, and the "Rules that apply to every clinical request" in [clinical-integration.md](clinical-integration.md). **The exact request and response shapes are in [openapi.json](openapi.json)** (tag `appointments`; 69 operations in total). This guide covers what that file cannot say: which call each screen makes, the rules behind each answer, and what to show for each error.
 
 Paths below leave out the `/api/v1` prefix.
 
@@ -106,7 +106,7 @@ Hide **Check in** when the appointment is not today (in the branch's zone) and *
 - A day view should ask for `pageSize=100` and fetch the next page while `page < totalPages`: a busy branch can have more than one page.
 - Suggested filters: practitioner (from the directory, see B), and status tabs **Active** (`scheduled,checked_in`), **All** (no `status`), **Cancelled** (`cancelled,no_show`).
 - **"Waiting room"**: `status=checked_in`, in arrival order. There is no separate queue API (frontend Phase 10 waits for one).
-- **A doctor's own day**: the API does not return the signed-in member's membership id directly. Take `GET /me` → `practitionerProfileId`; when it is not `null`, `GET /practitioners/:profileId` gives `membershipId`; pass that as `practitionerMembershipId`. A doctor may work at several branches: ask each branch they have hours at (the profile's `schedule[].branchId`).
+- **A doctor's own day** ("My appointments"): pass `GET /me` → `membershipId` as `practitionerMembershipId`. Show the entry only when `GET /me` → `practitionerProfileId` is not `null` (the signed-in member is an active practitioner); both are `null` without an active clinic, and `membershipId` is `null` when the membership is not active. A doctor may work at several branches: ask each branch they have hours at (`GET /practitioners/:profileId` → `schedule[].branchId`).
 - Errors: `400` on `branchId` (missing), `date` (not a real date), `status` (unknown value), `pageSize` (over 100); `404` for the branch.
 
 **Done when:** the receptionist sees today's appointments at a branch in the branch's time, can switch days and branches, filter by practitioner and status, and sees walk-ins in arrival order.
@@ -257,11 +257,11 @@ The API messages say "doctor"; if the screens say "practitioner" (frontend decis
 
 | Time | Patient | Kind | Status | Service, reason |
 |---|---|---|---|---|
-| 08:45 | Lourdes Navarro | walk-in | `checked_in` | — |
+| 08:45 | Lourdes Navarro | walk-in | `checked_in` (with a draft consultation) | — |
 | 09:00 | Juan Dela Cruz | scheduled | `scheduled` | reason "Annual check-up" |
 | 09:30 | Maria Santos | scheduled | `scheduled` | — |
 | 10:30 | José Peña | scheduled (15 min) | `scheduled` | Follow-up, "Follow-up on lab results" |
-| 11:00 | Angela Reyes | scheduled | `checked_in` | — |
+| 11:00 | Angela Reyes | scheduled | `completed` (checked in, then its seeded consultation was signed; [consultations-integration.md](consultations-integration.md)) | — |
 | 11:30 | Pedro Bautista | scheduled | `cancelled` | cancel reason "The patient called to cancel" |
 | 14:00 **tomorrow** | Maria Theresa Santos | scheduled | `scheduled` | — |
 

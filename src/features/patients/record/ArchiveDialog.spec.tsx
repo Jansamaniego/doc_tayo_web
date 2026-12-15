@@ -27,6 +27,7 @@ function signIn(activeTenantId = 'clinic-a') {
     permissions: ['patients.read', 'patients.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 const patient = {

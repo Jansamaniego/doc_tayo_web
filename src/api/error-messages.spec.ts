@@ -54,6 +54,17 @@ describe('error messages', () => {
     expect(messageForError(apiError(code))).toMatch(expected);
   });
 
+  it.each([
+    ['RECORD_FINALIZED', /signed or voided/i],
+    ['NOT_ENCOUNTER_PRACTITIONER', /only the practitioner of this consultation/i],
+    ['ENCOUNTER_INCOMPLETE', /assessment or a diagnosis/i],
+  ])('explains the consultation code %s, never saying "doctor"', (code, expected) => {
+    expect(errorCodes).toContain(code);
+    const text = messageForError(apiError(code));
+    expect(text).toMatch(expected);
+    expect(text).not.toMatch(/doctor/i);
+  });
+
   it('has a message for the client-only NETWORK_ERROR', () => {
     expect(messageForError(apiError('NETWORK_ERROR')).toLowerCase()).toContain('connect');
   });

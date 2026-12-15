@@ -21,6 +21,7 @@ beforeEach(() => {
     permissions: ['members.read'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {

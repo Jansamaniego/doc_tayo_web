@@ -94,6 +94,7 @@ beforeEach(() => {
     permissions: ['tenant.read', 'members.read', 'members.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {

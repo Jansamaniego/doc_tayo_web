@@ -3,10 +3,19 @@ import { useBlocker, useRouter } from '@tanstack/react-router';
 
 import { ConfirmDialog } from '@/design-system/components/confirm-dialog.tsx';
 
-function Guard({ shouldBlock }: { shouldBlock: () => boolean }) {
+interface LeaveGuardProps {
+  shouldBlock: () => boolean;
+  /** Finishes what is being saved before `shouldBlock` is asked (an autosaving page). */
+  beforeLeaving?: (() => Promise<void>) | undefined;
+}
+
+function Guard({ shouldBlock, beforeLeaving }: LeaveGuardProps) {
   const { t } = useLingui();
   const blocker = useBlocker({
-    shouldBlockFn: () => shouldBlock(),
+    shouldBlockFn: async () => {
+      await beforeLeaving?.();
+      return shouldBlock();
+    },
     // The browser asks before closing or reloading the tab.
     enableBeforeUnload: () => shouldBlock(),
     withResolver: true,
@@ -32,9 +41,10 @@ function Guard({ shouldBlock }: { shouldBlock: () => boolean }) {
 /**
  * Asks "Leave without saving?" before moving to another page, or closing the tab, while
  * `shouldBlock()` says there is typed input to lose. It is called at the moment of leaving, so a form
- * can answer from a ref (just saved, signed out). Outside a router it does nothing.
+ * can answer from a ref (just saved, signed out). Closing the tab cannot wait: there it asks whenever
+ * `shouldBlock()` says so. Outside a router it does nothing.
  */
-export function LeaveGuard({ shouldBlock }: { shouldBlock: () => boolean }) {
+export function LeaveGuard({ shouldBlock, beforeLeaving }: LeaveGuardProps) {
   const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
-  return router ? <Guard shouldBlock={shouldBlock} /> : null;
+  return router ? <Guard shouldBlock={shouldBlock} beforeLeaving={beforeLeaving} /> : null;
 }

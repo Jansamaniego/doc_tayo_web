@@ -41,7 +41,7 @@ export function BranchPicker({
 
 /** "All practitioners" or one, and "My appointments" for a practitioner. */
 export function PractitionerFilter({
-  view: { mayReadDirectory, mine, practitioners },
+  view: { mayReadDirectory, myMembershipId, practitioners },
   value,
   onChange,
 }: {
@@ -54,7 +54,7 @@ export function PractitionerFilter({
   if (!mayReadDirectory) return null;
   const { choices, isLoaded } = practitioners;
   const unlisted = value !== '' && !choices.some((choice) => choice.value === value);
-  const isMineShown = value === mine?.membershipId;
+  const isMineShown = myMembershipId !== undefined && value === myMembershipId;
   return (
     <div className="flex flex-wrap items-end gap-4">
       <div className="md:w-80">
@@ -72,13 +72,13 @@ export function PractitionerFilter({
           onChange={onChange}
         />
       </div>
-      {mine && (
+      {myMembershipId && (
         <Button
           variant="secondary"
           aria-pressed={isMineShown}
           icon={isMineShown ? <Check className="size-5" /> : undefined}
           onClick={() => {
-            onChange(isMineShown ? '' : mine.membershipId);
+            onChange(isMineShown ? '' : myMembershipId);
           }}
         >
           {t`My appointments`}

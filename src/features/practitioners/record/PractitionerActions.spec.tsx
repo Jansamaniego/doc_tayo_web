@@ -50,6 +50,7 @@ beforeEach(() => {
     permissions: ['practitioners.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {

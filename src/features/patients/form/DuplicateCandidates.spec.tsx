@@ -55,6 +55,7 @@ beforeEach(() => {
     permissions: ['patients.read', 'patients.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {

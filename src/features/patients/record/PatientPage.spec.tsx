@@ -49,6 +49,7 @@ function signIn(tenantId = 'clinic-a') {
     permissions: ['tenant.read', 'patients.read', 'patients.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 
@@ -498,6 +499,7 @@ describe('PatientPage: booking a visit', () => {
       permissions: ['tenant.read', ...permissions],
       platformRole: 'none',
       practitionerProfileId: null,
+      membershipId: null,
     });
     const empty = { data: [], meta: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } };
     server.use(
@@ -563,5 +565,33 @@ describe('PatientPage: booking a visit', () => {
     render();
     await heading();
     expect(screen.queryByRole('link', { name: 'Book a visit' })).not.toBeInTheDocument();
+  });
+});
+
+describe('PatientPage: consultations', () => {
+  it('has a Consultations section for clinical staff, which reads nothing until asked', async () => {
+    // An unexpected request (the logged history) fails the test.
+    sessionStore.set({
+      status: 'signed-in',
+      user: { id: 'me', email: 'me@example.com', fullName: 'Me Myself' },
+      memberships: [],
+      activeTenantId: 'clinic-a',
+      permissions: ['tenant.read', 'patients.read', 'encounters.read'],
+      platformRole: 'none',
+      practitionerProfileId: null,
+      membershipId: null,
+    });
+    serve();
+    render();
+    await heading();
+    expect(section('Consultations')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show consultations' })).toBeInTheDocument();
+  });
+
+  it('has none for the front desk', async () => {
+    serve();
+    render();
+    await heading();
+    expect(screen.queryByRole('region', { name: 'Consultations' })).toBeNull();
   });
 });

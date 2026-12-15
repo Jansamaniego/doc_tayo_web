@@ -38,6 +38,7 @@ const signedIn = (
     permissions: ['tenant.read', 'branches.read'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
     ...overrides,
   });
 };
@@ -256,6 +257,7 @@ describe('platform admin tabs', () => {
     signedIn({
       platformRole: 'platform_admin',
       practitionerProfileId: null,
+      membershipId: null,
       memberships: [],
       activeTenantId: null,
       permissions: [],
@@ -1749,5 +1751,148 @@ describe('the week view (Phase 9.5)', () => {
     expect(asked?.get('from')).not.toBe('2026-13-40');
     expect(asked?.has('practitionerMembershipId')).toBe(false);
     expect(asked?.get('status')).toBe('scheduled,checked_in');
+  });
+});
+
+describe('consultations (Phase 10.1)', () => {
+  const API = 'http://localhost:3000/api/v1';
+  let requests: string[] = [];
+  beforeEach(() => {
+    requests = [];
+    server.use(
+      http.get(`${API}/encounters/:id`, ({ request }) => {
+        requests.push(request.url);
+        return HttpResponse.json(
+          { error: { status: 404, code: 'NOT_FOUND', message: 'No', requestId: 'r' } },
+          { status: 404 },
+        );
+      }),
+      http.get(`${API}/appointments/:id`, ({ request }) => {
+        requests.push(request.url);
+        return HttpResponse.json(
+          { error: { status: 404, code: 'NOT_FOUND', message: 'No', requestId: 'r' } },
+          { status: 404 },
+        );
+      }),
+    );
+  });
+  const EN = 'en000000-0000-4000-8000-000000000001';
+  const AP = 'ap000000-0000-4000-8000-000000000001';
+
+  it.each([
+    [
+      'a receptionist',
+      ['tenant.read', 'appointments.read', 'appointments.manage', 'patients.read'],
+    ],
+    ['an owner', ['tenant.read', 'members.read', 'appointments.read', 'patients.read']],
+  ])('shows %s "no access" for a consultation, asking for nothing', async (_who, permissions) => {
+    signedIn({ permissions });
+    renderAt(`/consultations/${EN}`);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "You don't have access to this page" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Consultations' })).not.toBeInTheDocument();
+    expect(requests).toEqual([]);
+  });
+
+  it('shows "no access" for starting one without encounters.intake, asking for nothing', async () => {
+    signedIn({ permissions: ['tenant.read', 'encounters.read', 'appointments.read'] });
+    renderAt(`/consultations/new?appointment=${AP}`);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: "You don't have access to this page" }),
+    ).toBeInTheDocument();
+    expect(requests).toEqual([]);
+  });
+
+  it('opens a consultation for someone who may read it, with Consultations the current item', async () => {
+    signedIn({ permissions: ['tenant.read', 'appointments.read', 'encounters.read'] });
+    renderAt(`/consultations/${EN}`);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'We could not find this consultation' }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', {
+        name: 'Consultations',
+      }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  /** The list at /consultations, keeping what it was asked for. */
+  function serveList() {
+    const asked: URL[] = [];
+    server.use(
+      http.get(`${API}/encounters`, ({ request }) => {
+        asked.push(new URL(request.url));
+        return HttpResponse.json({
+          data: [],
+          meta: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
+        });
+      }),
+      http.get(`${API}/tenant`, () => HttpResponse.json({ data: { timezone: 'Asia/Manila' } })),
+    );
+    return asked;
+  }
+
+  it('takes the status, practitioner and page of the list from the address', async () => {
+    signedIn({ permissions: ['tenant.read', 'encounters.read', 'directory.read'] });
+    const asked = serveList();
+    server.use(
+      http.get(`${API}/directory`, () =>
+        HttpResponse.json({
+          data: [],
+          meta: { page: 1, pageSize: 100, totalItems: 0, totalPages: 0 },
+        }),
+      ),
+    );
+    renderAt('/consultations?status=voided&practitioner=all&page=3');
+    expect(await screen.findByText('No voided consultations')).toBeInTheDocument();
+    expect(Object.fromEntries(asked[0]?.searchParams ?? [])).toEqual({
+      status: 'voided',
+      page: '3',
+      pageSize: '20',
+    });
+  });
+
+  it('drops list values in the address it cannot use, and never sends them', async () => {
+    signedIn({ permissions: ['tenant.read', 'encounters.read'] });
+    const asked = serveList();
+    renderAt('/consultations?status=draftx&practitioner=juan&page=-2');
+    expect(await screen.findByText('No unsigned consultations')).toBeInTheDocument();
+    expect(Object.fromEntries(asked[0]?.searchParams ?? [])).toEqual({
+      status: 'draft',
+      page: '1',
+      pageSize: '20',
+    });
+  });
+
+  it('lists consultations at /consultations, under the Consultations item after Appointments', async () => {
+    signedIn({ permissions: ['tenant.read', 'appointments.read', 'encounters.read'] });
+    serveList();
+    renderAt('/consultations');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Consultations' }),
+    ).toBeInTheDocument();
+    const links = within(screen.getByRole('navigation', { name: 'Main' }))
+      .getAllByRole('link')
+      .map((link) => link.textContent);
+    expect(links.indexOf('Consultations')).toBe(links.indexOf('Appointments') + 1);
+    expect(requests).toEqual([]);
+  });
+
+  it('drops an appointment in the address that is not an id', async () => {
+    signedIn({
+      permissions: [
+        'tenant.read',
+        'appointments.read',
+        'encounters.read',
+        'encounters.intake',
+        'directory.read',
+      ],
+    });
+    renderAt('/consultations/new?appointment=juan');
+    expect(
+      await screen.findByText('Start a consultation from a checked-in appointment.'),
+    ).toBeInTheDocument();
+    expect(requests).toEqual([]);
   });
 });

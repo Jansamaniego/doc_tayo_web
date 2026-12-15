@@ -44,6 +44,7 @@ const signIn = (activeTenantId = 'clinic-a', permissions: string[] = []): void =
     permissions: ['tenant.read', 'services.read', ...permissions],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 };
 beforeEach(() => {

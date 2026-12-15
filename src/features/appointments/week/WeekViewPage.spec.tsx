@@ -32,6 +32,7 @@ function signIn({
     permissions,
     platformRole: 'none',
     practitionerProfileId,
+    membershipId: null,
   });
 }
 

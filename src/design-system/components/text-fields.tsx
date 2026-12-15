@@ -41,6 +41,8 @@ export function TextField({ label, hint, error, optional, className, ...input }:
 export interface TextAreaProps
   extends FieldChrome, Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'placeholder' | 'id'> {
   ref?: Ref<HTMLTextAreaElement>;
+  /** With `maxLength`: the count appears only from this many characters (a long limit). */
+  countFrom?: number | undefined;
 }
 
 export function TextArea({
@@ -50,6 +52,7 @@ export function TextArea({
   optional,
   className,
   maxLength,
+  countFrom = 0,
   onChange,
   ...area
 }: TextAreaProps) {
@@ -74,7 +77,7 @@ export function TextArea({
               className,
             )}
           />
-          {maxLength !== undefined && (
+          {maxLength !== undefined && length >= countFrom && (
             <p className="text-small text-ink-muted">{t`${length} of ${maxLength} characters`}</p>
           )}
         </>

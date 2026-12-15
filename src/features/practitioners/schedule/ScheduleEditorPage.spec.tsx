@@ -30,6 +30,7 @@ function signIn(activeTenantId = 'clinic-a') {
     permissions: ['tenant.read', 'branches.read', 'directory.read', 'practitioners.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 const branch = (id: string, name: string, over: object = {}) => ({

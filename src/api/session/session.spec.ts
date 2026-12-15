@@ -49,6 +49,7 @@ function happyApi(
     permissions?: string[];
     platformRole?: 'none' | 'platform_admin';
     practitionerProfileId?: string | null;
+    membershipId?: string | null;
   } = {},
 ) {
   const calls: string[] = [];
@@ -66,6 +67,7 @@ function happyApi(
           passwordChangedAt: null,
           platformRole: overrides.platformRole ?? 'none',
           practitionerProfileId: overrides.practitionerProfileId ?? null,
+          membershipId: overrides.membershipId === undefined ? 'member-a' : overrides.membershipId,
           activeTenantId: overrides.activeTenantId === undefined ? 'a' : overrides.activeTenantId,
           permissions: overrides.permissions ?? OWNER_PERMISSIONS,
         },
@@ -158,6 +160,7 @@ describe('boot (the first thing the app does)', () => {
       permissions: OWNER_PERMISSIONS,
       platformRole: 'none',
       practitionerProfileId: null,
+      membershipId: 'member-a',
     });
   });
 
@@ -165,6 +168,7 @@ describe('boot (the first thing the app does)', () => {
     happyApi({
       platformRole: 'platform_admin',
       practitionerProfileId: null,
+      membershipId: null,
       activeTenantId: null,
       memberships: [],
       permissions: [],
@@ -175,6 +179,7 @@ describe('boot (the first thing the app does)', () => {
       status: 'signed-in',
       platformRole: 'platform_admin',
       practitionerProfileId: null,
+      membershipId: null,
       activeTenantId: null,
       memberships: [],
     });
@@ -420,6 +425,7 @@ describe('switchClinic', () => {
     happyApi({
       platformRole: 'platform_admin',
       practitionerProfileId: null,
+      membershipId: null,
       activeTenantId: null,
       memberships: [SUNRISE, HARBOR],
       permissions: [],
@@ -518,6 +524,7 @@ describe('a tab that is not signed in (a second window left on the sign-in page)
                 passwordChangedAt: null,
                 platformRole: 'none',
                 practitionerProfileId: null,
+                membershipId: null,
                 activeTenantId: 'b',
                 permissions: ['tenant.read'],
               },
@@ -594,6 +601,7 @@ describe('practitionerProfileId ("my schedule")', () => {
                     activeTenantId: 'b',
                     permissions: ['directory.read'],
                     practitionerProfileId: profile,
+                    membershipId: 'member-b',
                   },
                 });
           }),
@@ -668,6 +676,7 @@ describe('practitionerProfileId ("my schedule")', () => {
       activeTenantId: 'b',
       permissions: ['directory.read'],
       practitionerProfileId: null,
+      membershipId: null,
     });
   });
 
@@ -688,6 +697,92 @@ describe('practitionerProfileId ("my schedule")', () => {
     expect(events).toContainEqual(
       expect.objectContaining({ type: 'clinic-changed', fromOtherTab: false }),
     );
+  });
+});
+
+describe('membershipId (the id appointments and consultations use for a practitioner)', () => {
+  const switchTo = ({
+    membership,
+    fail = false,
+  }: {
+    membership: string | null;
+    fail?: boolean;
+  }) => {
+    server.use(
+      http.post(`${API}/auth/switch-tenant`, () => {
+        server.use(
+          http.get(`${API}/me`, () =>
+            fail
+              ? error(500, 'INTERNAL_ERROR')
+              : HttpResponse.json({
+                  data: {
+                    ...OWNER,
+                    emailVerifiedAt: null,
+                    passwordChangedAt: null,
+                    platformRole: 'none',
+                    activeTenantId: 'b',
+                    permissions: ['directory.read'],
+                    practitionerProfileId: null,
+                    membershipId: membership,
+                  },
+                }),
+          ),
+        );
+        return HttpResponse.json({
+          data: {
+            activeTenantId: 'b',
+            tenant: { id: 'b', name: 'Harbor Clinic', status: 'active' },
+            permissions: ['directory.read'],
+          },
+        });
+      }),
+    );
+  };
+
+  it('is read when the app starts, and again when the session is reloaded', async () => {
+    happyApi({ membershipId: 'member-a' });
+    const { controller, store } = makeTab();
+    await controller.boot();
+    expect(store.get()).toMatchObject({ membershipId: 'member-a' });
+    happyApi({ membershipId: null });
+    await controller.refreshPermissions();
+    expect(store.get()).toMatchObject({ membershipId: null });
+  });
+
+  it('is read at sign-in', async () => {
+    happyApi({ membershipId: 'member-a' });
+    server.use(
+      http.post(`${API}/auth/login`, () =>
+        HttpResponse.json({ data: { accessToken: 'tok', expiresIn: 900 } }),
+      ),
+    );
+    const { controller, store } = makeTab();
+    await controller.signIn({ email: 'a@b.test', password: 'x', sharedComputer: false });
+    expect(store.get()).toMatchObject({ status: 'signed-in', membershipId: 'member-a' });
+  });
+
+  it('is cleared at once on a clinic switch, then read for the new clinic', async () => {
+    happyApi({ membershipId: 'member-a', memberships: [SUNRISE, HARBOR] });
+    const { controller, store } = makeTab();
+    await controller.boot();
+    switchTo({ membership: 'member-b' });
+    const seen: unknown[] = [];
+    store.subscribe(() => {
+      const state = store.get();
+      if (state.status === 'signed-in') seen.push([state.activeTenantId, state.membershipId]);
+    });
+    await controller.switchClinic('b');
+    expect(seen[0]).toEqual(['b', null]);
+    expect(store.get()).toMatchObject({ activeTenantId: 'b', membershipId: 'member-b' });
+  });
+
+  it('stays null, never the previous clinic’s, when reading it again fails', async () => {
+    happyApi({ membershipId: 'member-a', memberships: [SUNRISE, HARBOR] });
+    const { controller, store } = makeTab();
+    await controller.boot();
+    switchTo({ membership: 'member-b', fail: true });
+    await controller.switchClinic('b');
+    expect(store.get()).toMatchObject({ activeTenantId: 'b', membershipId: null });
   });
 });
 
@@ -746,6 +841,7 @@ describe('losing the active clinic (suspended or removed by an admin, plan 05 §
             passwordChangedAt: null,
             platformRole: 'none',
             practitionerProfileId: null,
+            membershipId: null,
             activeTenantId: null,
             permissions: [],
           },

@@ -1,0 +1,35 @@
+/** A consultation as the API answers it: a draft at Main, started 9:05 AM on 7 December 2026 in Manila. */
+export function encounterAnswer(over: Record<string, unknown> = {}) {
+  return {
+    id: 'en000000-0000-4000-8000-000000000001',
+    status: 'draft',
+    branchId: 'a0000000-0000-4000-8000-000000000001',
+    appointmentId: 'ap000000-0000-4000-8000-000000000001',
+    patient: {
+      id: 'p1',
+      patientNumber: 'P-000001',
+      firstName: 'Juan',
+      lastName: 'Dela Cruz',
+      sex: 'male',
+      birthDate: '1985-03-02',
+    },
+    practitioner: { membershipId: 'm1', profileId: 'pr1', displayName: 'Dr. Dan Doctor, MD' },
+    chiefComplaint: null,
+    subjective: null,
+    objective: null,
+    assessment: null,
+    plan: null,
+    vitalSigns: [],
+    diagnoses: [],
+    amendments: [],
+    startedAt: '2026-12-07T01:05:00.000Z',
+    finalizedAt: null,
+    finalizedBy: null,
+    voidedAt: null,
+    voidReason: null,
+    version: 1,
+    createdAt: '2026-12-07T01:05:00.000Z',
+    updatedAt: '2026-12-07T01:05:00.000Z',
+    ...over,
+  };
+}

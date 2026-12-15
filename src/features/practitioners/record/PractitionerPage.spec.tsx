@@ -52,6 +52,7 @@ function signIn(tenantId = 'clinic-a') {
     permissions: ['tenant.read', 'branches.read', 'directory.read'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 

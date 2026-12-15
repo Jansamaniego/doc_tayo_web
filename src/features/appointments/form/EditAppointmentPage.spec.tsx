@@ -31,6 +31,7 @@ function signIn({ permissions = ALL, activeTenantId = 'clinic-a' } = {}) {
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 const member = (n: number, name: string) => ({

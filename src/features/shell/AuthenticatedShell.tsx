@@ -3,6 +3,7 @@ import { Outlet, useRouter, useRouterState } from '@tanstack/react-router';
 import {
   CalendarClock,
   CalendarDays,
+  ClipboardList,
   Stethoscope,
   ContactRound,
   Building2,
@@ -79,6 +80,13 @@ export function AuthenticatedShell() {
             requires: 'appointments.read',
           },
           {
+            id: 'consultations',
+            label: t`Consultations`,
+            icon: <ClipboardList aria-hidden="true" className="size-6" />,
+            href: '/consultations',
+            requires: 'encounters.read',
+          },
+          {
             id: 'patients',
             label: t`Patients`,
             icon: <ContactRound aria-hidden="true" className="size-6" />,
@@ -150,22 +158,24 @@ export function AuthenticatedShell() {
       ? 'admin-clinics'
       : pathname.startsWith('/admin')
         ? 'admin-overview'
-        : pathname.startsWith('/appointments')
-          ? 'appointments'
-          : pathname.startsWith('/patients')
-            ? 'patients'
-            : session.practitionerProfileId &&
-                pathname === `/practitioners/${session.practitionerProfileId}`
-              ? 'my-schedule'
-              : pathname.startsWith('/practitioners')
-                ? 'practitioners'
-                : pathname.startsWith('/staff')
-                  ? 'staff'
-                  : pathname.startsWith('/clinic')
-                    ? 'clinic'
-                    : pathname === '/'
-                      ? 'home'
-                      : '';
+        : pathname.startsWith('/consultations')
+          ? 'consultations'
+          : pathname.startsWith('/appointments')
+            ? 'appointments'
+            : pathname.startsWith('/patients')
+              ? 'patients'
+              : session.practitionerProfileId &&
+                  pathname === `/practitioners/${session.practitionerProfileId}`
+                ? 'my-schedule'
+                : pathname.startsWith('/practitioners')
+                  ? 'practitioners'
+                  : pathname.startsWith('/staff')
+                    ? 'staff'
+                    : pathname.startsWith('/clinic')
+                      ? 'clinic'
+                      : pathname === '/'
+                        ? 'home'
+                        : '';
 
   return (
     <AppShell

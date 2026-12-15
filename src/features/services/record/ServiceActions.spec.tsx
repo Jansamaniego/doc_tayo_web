@@ -34,6 +34,7 @@ beforeEach(() => {
     permissions: ['services.read', 'services.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {

@@ -54,6 +54,7 @@ const signIn = (permissions: string[], activeTenantId = 'clinic-a'): void => {
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 };
 mockWideScreen();

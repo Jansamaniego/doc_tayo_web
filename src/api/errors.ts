@@ -54,6 +54,9 @@ const ERROR_CODES: Record<ErrorCode, true> = {
   APPOINTMENT_OVERLAP: true,
   PATIENT_ARCHIVED: true,
   NOT_A_PRACTITIONER: true,
+  RECORD_FINALIZED: true,
+  NOT_ENCOUNTER_PRACTITIONER: true,
+  ENCOUNTER_INCOMPLETE: true,
 };
 
 const FIELD_ERROR_CODES: Record<FieldErrorCode, true> = {

@@ -23,6 +23,7 @@ function signIn(permissions = ['appointments.read', 'patients.read', 'directory.
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 
@@ -254,5 +255,100 @@ describe('AppointmentPage: the status buttons', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'We could not find this appointment' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('AppointmentPage: consultations', () => {
+  it('offers Start consultation for a checked-in appointment to someone who does intake', async () => {
+    signIn(['appointments.read', 'encounters.intake']);
+    serve({ appointment: appointmentAnswer({ status: 'checked_in' }) });
+    render();
+    await ready();
+    expect(
+      screen.getByRole('link', { name: 'Start consultation for Juan Dela Cruz' }),
+    ).toHaveAttribute('href', `/consultations/new?appointment=${appointmentAnswer().id}`);
+  });
+
+  /** The appointment's consultations (not logged: no clinical text). */
+  function serveConsultations(rows: { id: string; status: string }[]) {
+    const requests: URL[] = [];
+    server.use(
+      http.get(`${API}/encounters`, ({ request }) => {
+        requests.push(new URL(request.url));
+        return HttpResponse.json({
+          data: rows.map(({ id, status }) => ({
+            id,
+            status,
+            startedAt: '2026-12-07T01:05:00.000Z',
+            appointmentId: appointmentAnswer().id,
+            patient: {
+              id: 'p1',
+              patientNumber: 'P-000001',
+              firstName: 'Juan',
+              lastName: 'Dela Cruz',
+            },
+            practitioner: {
+              membershipId: 'm1',
+              profileId: 'pr1',
+              displayName: 'Dr. Dan Doctor, MD',
+            },
+          })),
+          meta: { page: 1, pageSize: 20, totalItems: rows.length, totalPages: 1 },
+        });
+      }),
+    );
+    return requests;
+  }
+  const CLINICAL = ['appointments.read', 'encounters.read', 'encounters.intake'];
+
+  it('opens the consultation it has instead of offering to start another', async () => {
+    signIn(CLINICAL);
+    serve({ appointment: appointmentAnswer({ status: 'checked_in' }) });
+    const requests = serveConsultations([{ id: 'en1', status: 'draft' }]);
+    const { container } = render();
+    await ready();
+    expect(await screen.findByRole('link', { name: 'Open consultation' })).toHaveAttribute(
+      'href',
+      '/consultations/en1',
+    );
+    expect(detail('Consultation')).toContain('In progress');
+    expect(screen.queryByRole('link', { name: /Start consultation/ })).toBeNull();
+    expect(Object.fromEntries(requests[0]?.searchParams ?? [])).toEqual({
+      appointmentId: appointmentAnswer().id,
+    });
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('says none was started, and offers to start one, when it has none or only a voided one', async () => {
+    signIn(CLINICAL);
+    serve({ appointment: appointmentAnswer({ status: 'checked_in' }) });
+    serveConsultations([{ id: 'en0', status: 'voided' }]);
+    render();
+    await ready();
+    await screen.findByText('Not started');
+    expect(screen.queryByRole('link', { name: 'Open consultation' })).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Start consultation for Juan Dela Cruz' }),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a completed appointment with its signed consultation', async () => {
+    signIn(CLINICAL);
+    serve({ appointment: appointmentAnswer({ status: 'completed' }) });
+    serveConsultations([{ id: 'en1', status: 'finalized' }]);
+    render();
+    await ready();
+    expect(await screen.findByRole('link', { name: 'Open consultation' })).toBeInTheDocument();
+    expect(detail('Consultation')).toContain('Signed');
+    expect(detail('Status')).toBe('Completed');
+  });
+
+  it('asks nothing about consultations, and shows no line, without encounters.read', async () => {
+    // An unexpected request fails the test.
+    signIn(['appointments.read', 'patients.read']);
+    serve({ appointment: appointmentAnswer({ status: 'completed' }) });
+    render();
+    await ready();
+    expect(screen.queryByText('Consultation', { selector: 'dt' })).toBeNull();
   });
 });

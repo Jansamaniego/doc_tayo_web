@@ -34,6 +34,7 @@ beforeEach(() => {
     permissions: ['tenant.read', 'branches.read', 'branches.manage'],
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 });
 afterEach(() => {

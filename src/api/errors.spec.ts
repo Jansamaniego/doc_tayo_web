@@ -46,7 +46,10 @@ describe('parseErrorResponse', () => {
     ['APPOINTMENT_OVERLAP', 409],
     ['PATIENT_ARCHIVED', 409],
     ['NOT_A_PRACTITIONER', 422],
-  ])('knows the appointment code %s', async (code, status) => {
+    ['RECORD_FINALIZED', 409],
+    ['NOT_ENCOUNTER_PRACTITIONER', 403],
+    ['ENCOUNTER_INCOMPLETE', 422],
+  ])('knows the appointment and consultation code %s', async (code, status) => {
     const error = await parseErrorResponse(
       json(status, { error: { status, code, message: 'x', requestId: 'r' } }),
     );

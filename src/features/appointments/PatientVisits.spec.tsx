@@ -24,6 +24,7 @@ function signIn(permissions = ['appointments.read', 'directory.read']) {
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 

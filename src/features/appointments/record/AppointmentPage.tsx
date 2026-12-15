@@ -10,6 +10,10 @@ import { useBranch, useBranchTimeZone, type Branch } from '@/features/clinic/api
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { formatDate, formatTime, isSameDayInZone, toClinicDateTime } from '@/lib/datetime/index.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
+import {
+  AppointmentConsultation,
+  useAppointmentConsultation,
+} from '@/features/consultations/lists/AppointmentConsultation.tsx';
 
 import { AppointmentButtons } from '../actions/AppointmentButtons.tsx';
 import { useStatusActions } from '../actions/use-status-actions.tsx';
@@ -49,6 +53,7 @@ function Details({
   const day = toClinicDateTime({ iso: startsAt, timeZone }).date;
   const heading = useRef<HTMLHeadingElement>(null);
   const actions = useStatusActions({ focusTarget: heading });
+  const consultation = useAppointmentConsultation(appointment.id);
 
   return (
     <>
@@ -66,6 +71,7 @@ function Details({
         timeZone={timeZone}
         actions={actions}
         primaryEdit
+        startOffered={!consultation.consultation}
       />
       <dl className="flex flex-col gap-3">
         <DetailRow label={t`Status`}>
@@ -98,6 +104,14 @@ function Details({
         <DetailRow label={t`Checked in`}>
           {checkedInAt ? moment(checkedInAt) : t`Not checked in`}
         </DetailRow>
+        {consultation.readable && (
+          <DetailRow label={t`Consultation`}>
+            <AppointmentConsultation
+              consultation={consultation.consultation}
+              failed={consultation.failed}
+            />
+          </DetailRow>
+        )}
       </dl>
     </>
   );

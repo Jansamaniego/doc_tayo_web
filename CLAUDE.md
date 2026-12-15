@@ -110,3 +110,7 @@ These apply to every change, so new code follows them without being asked. When 
 - A value that is decided by another argument is derived inside, not passed in (a token's TTL follows its type).
 - Replace unreadable derived types (`Parameters<Parameters<...>[0]>[0]`) with a named type exported from where the thing is defined.
 - Keep comments for the non-obvious why (security reasons, ordering, race handling); do not narrate what the code does.
+
+## Commit Messages
+
+- Never add a `Co-Authored-By:` line (or any other attribution trailer) to a commit message, whether the message is committed or only suggested.

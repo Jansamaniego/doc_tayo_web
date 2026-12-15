@@ -29,7 +29,12 @@ const ALL = ['appointments.read', 'patients.read', 'directory.read', 'branches.r
 function signIn({
   permissions = ALL,
   practitionerProfileId = null,
-}: { permissions?: string[]; practitionerProfileId?: string | null } = {}) {
+  membershipId = null,
+}: {
+  permissions?: string[];
+  practitionerProfileId?: string | null;
+  membershipId?: string | null;
+} = {}) {
   sessionStore.set({
     status: 'signed-in',
     user: { id: 'me', email: 'me@example.com', fullName: 'Me' },
@@ -38,6 +43,7 @@ function signIn({
     permissions,
     platformRole: 'none',
     practitionerProfileId,
+    membershipId,
   });
 }
 
@@ -367,7 +373,7 @@ describe('DayViewPage: filters', () => {
   });
 
   it('shows only my own appointments, and everyone’s again', async () => {
-    signIn({ practitionerProfileId: 'pr1' });
+    signIn({ practitionerProfileId: 'pr1', membershipId: DAN });
     const { requests } = serve();
     renderWithProviders(<Harness />);
     const mine = await screen.findByRole('button', { name: 'My appointments' });
@@ -379,8 +385,32 @@ describe('DayViewPage: filters', () => {
     await asked(requests, 'practitionerMembershipId', null);
   });
 
+  it('takes my membership from the session, also when my profile cannot be read', async () => {
+    signIn({ practitionerProfileId: 'pr1', membershipId: MAYA });
+    const { requests } = serve();
+    server.use(
+      http.get(`${API}/practitioners/pr1`, () =>
+        HttpResponse.json(
+          { error: { status: 500, code: 'INTERNAL_ERROR', message: 'No', requestId: 'r' } },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderWithProviders(<Harness />);
+    await user().click(await screen.findByRole('button', { name: 'My appointments' }));
+    await asked(requests, 'practitionerMembershipId', MAYA);
+  });
+
+  it('offers no "My appointments" without a membership in this clinic', async () => {
+    signIn({ practitionerProfileId: 'pr1', membershipId: null });
+    serve();
+    renderWithProviders(<Harness />);
+    await table();
+    expect(screen.queryByRole('button', { name: 'My appointments' })).not.toBeInTheDocument();
+  });
+
   it('lists my branches first when I work at more than one', async () => {
-    signIn({ practitionerProfileId: 'pr1' });
+    signIn({ practitionerProfileId: 'pr1', membershipId: DAN });
     const third = 'a0000000-0000-4000-8000-000000000003';
     serve({
       branches: [branch(MAIN, 'Main'), branch(ANNEX, 'Annex'), branch(third, 'North')],
@@ -659,6 +689,30 @@ describe('DayViewPage: narrow screens', () => {
     renderWithProviders(<Harness />);
     expect(await screen.findByRole('list', { name: 'Appointments' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+});
+
+describe('DayViewPage: consultations', () => {
+  it('offers Start consultation on checked-in rows to someone who does intake', async () => {
+    signIn({ permissions: ['appointments.read', 'branches.read', 'encounters.intake'] });
+    serve({
+      appointments: [
+        appointmentAnswer({ id: 'in', status: 'checked_in' }),
+        appointmentAnswer({ id: 'later' }),
+      ],
+    });
+    renderWithProviders(<Harness />);
+    const [checkedIn, later] = within(await table())
+      .getAllByRole('row')
+      .slice(1) as [HTMLElement, HTMLElement];
+    expect(
+      within(checkedIn).getByRole('link', {
+        name: 'Start consultation for Juan Dela Cruz',
+      }),
+    ).toHaveAttribute('href', '/consultations/new?appointment=in');
+    expect(
+      within(later).queryByRole('link', { name: /Start consultation/ }),
+    ).not.toBeInTheDocument();
   });
 });
 

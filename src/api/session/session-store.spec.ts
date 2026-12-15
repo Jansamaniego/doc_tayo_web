@@ -37,6 +37,7 @@ function signedIn(activeTenantId: string | null): SessionState {
     activeTenantId,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
     permissions: ['tenant.read'],
   };
 }
@@ -81,6 +82,7 @@ describe('updateSignedInUser', () => {
       permissions: ['tenant.read'],
       platformRole: 'none',
       practitionerProfileId: null,
+      membershipId: null,
     });
     updateSignedInUser({ fullName: 'Ana Maria Cruz' });
     expect(sessionStore.get()).toEqual({
@@ -91,6 +93,7 @@ describe('updateSignedInUser', () => {
       permissions: ['tenant.read'],
       platformRole: 'none',
       practitionerProfileId: null,
+      membershipId: null,
     });
   });
 

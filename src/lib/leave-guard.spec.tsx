@@ -18,7 +18,7 @@ import { renderWithProviders } from '@/test/render.tsx';
 
 import { LeaveGuard } from './leave-guard.tsx';
 
-function renderApp(shouldBlock: () => boolean) {
+function renderApp(shouldBlock: () => boolean, beforeLeaving?: () => Promise<void>) {
   const root = createRootRoute({ component: Outlet });
   const form = createRoute({
     getParentRoute: () => root,
@@ -28,7 +28,7 @@ function renderApp(shouldBlock: () => boolean) {
         <h1>The form</h1>
         {/* This little router is not the app's, whose route list types `to`. */}
         <Link to={'/other' as never}>Go elsewhere</Link>
-        <LeaveGuard shouldBlock={shouldBlock} />
+        <LeaveGuard shouldBlock={shouldBlock} beforeLeaving={beforeLeaving} />
       </>
     ),
   });
@@ -74,6 +74,35 @@ describe('LeaveGuard (leaving a page with typed input)', () => {
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Leave' }),
     );
     expect(await screen.findByRole('heading', { name: 'Elsewhere' })).toBeInTheDocument();
+  });
+
+  it('waits for what is being saved, then leaves without asking when it was saved', async () => {
+    let unsaved = true;
+    let finish = (): void => undefined;
+    renderApp(
+      () => unsaved,
+      () =>
+        new Promise<void>((resolve) => {
+          finish = () => {
+            unsaved = false;
+            resolve();
+          };
+        }),
+    );
+    await userEvent.click(await screen.findByRole('link', { name: 'Go elsewhere' }));
+    expect(screen.getByRole('heading', { name: 'The form' })).toBeInTheDocument();
+    finish();
+    expect(await screen.findByRole('heading', { name: 'Elsewhere' })).toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
+
+  it('asks after waiting when it could not be saved', async () => {
+    renderApp(
+      () => true,
+      () => Promise.resolve(),
+    );
+    await userEvent.click(await screen.findByRole('link', { name: 'Go elsewhere' }));
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Leave without saving?');
   });
 
   it('does nothing outside a router', () => {

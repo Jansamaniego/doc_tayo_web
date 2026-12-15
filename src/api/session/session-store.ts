@@ -36,6 +36,12 @@ export type SessionState =
        * `GET /me`; null without one, and until it is read again after a clinic switch.
        */
       practitionerProfileId: string | null;
+      /**
+       * The person's own membership in the active clinic, from `GET /me`: the id appointments and
+       * consultations use for a practitioner. Null without one, and until it is read again after a
+       * clinic switch.
+       */
+      membershipId: string | null;
       /** Set when an admin took the active clinic away from this person; the picker says so until a clinic is chosen. */
       lostClinicName?: string;
     };

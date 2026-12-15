@@ -18,6 +18,7 @@ const user = (over: Record<string, unknown> = {}) => ({
   status: 'active',
   platformRole: 'none',
   practitionerProfileId: null,
+  membershipId: null,
   membershipCount: 2,
   ...over,
 });
@@ -36,6 +37,7 @@ function signInAs(id: string) {
     permissions: [],
     platformRole: 'platform_admin',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 afterEach(() => {

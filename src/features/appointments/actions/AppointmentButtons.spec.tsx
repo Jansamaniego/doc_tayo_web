@@ -37,6 +37,7 @@ function signIn({
     permissions,
     platformRole: 'none',
     practitionerProfileId: null,
+    membershipId: null,
   });
 }
 const errorBody = (status: number, code: string) =>
@@ -176,6 +177,31 @@ describe('AppointmentButtons', () => {
     setup({ initial });
     await button(`Cancel appointment for ${JUAN}`);
     expect(screen.queryByRole('link', { name: /Edit/ })).not.toBeInTheDocument();
+  });
+
+  it('offers Start consultation on a checked-in appointment to someone who does intake', async () => {
+    signIn({ permissions: ['appointments.read', 'encounters.intake'] });
+    const { container } = setup({ initial: { status: 'checked_in' } });
+    const link = await screen.findByRole('link', { name: `Start consultation for ${JUAN}` });
+    expect(link).toHaveAttribute('href', `/consultations/new?appointment=${ID}`);
+    // Without appointments.manage there is nothing else.
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it.each([
+    [
+      'a scheduled appointment',
+      { status: 'scheduled' },
+      ['appointments.manage', 'encounters.intake'],
+    ],
+    ['someone without encounters.intake', { status: 'checked_in' }, ['appointments.manage']],
+  ])('offers no Start consultation for %s', async (_name, initial, extra) => {
+    signIn({ permissions: ['appointments.read', ...extra] });
+    setup({ initial });
+    await screen.findByTestId('status');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole('link', { name: /Start consultation/ })).not.toBeInTheDocument();
   });
 
   it('offers nothing without appointments.manage', async () => {
