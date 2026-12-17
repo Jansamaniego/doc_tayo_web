@@ -1058,6 +1058,7 @@ msgstr "Busiest clinics today (sample)"
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 #: src/features/practitioners/schedule/CopyHoursDialog.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
+#: src/features/prescriptions/sharing/ShareDialog.tsx
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 #: src/features/services/form/NewServicePage.tsx
 #: src/features/services/record/EditService.tsx
@@ -1135,6 +1136,10 @@ msgstr "Check in"
 #: src/features/appointments/form/BookingForm.tsx
 msgid "Check in walk-in"
 msgstr "Check in walk-in"
+
+#: src/features/prescriptions/sharing/ShareDialog.tsx
+msgid "Check the recipient before sending."
+msgstr "Check the recipient before sending."
 
 #: src/features/admin/clinics/ClinicsListPage.tsx
 #: src/features/admin/users/UsersListPage.tsx
@@ -1269,6 +1274,10 @@ msgstr "Choose Free for a service without charge."
 #: src/design-system/components/date-fields.tsx
 msgid "Choose on calendar"
 msgstr "Choose on calendar"
+
+#: src/features/prescriptions/sharing/ShareDialog.tsx
+msgid "Choose the app and the person in the next step."
+msgstr "Choose the app and the person in the next step."
 
 #: src/features/appointments/form/appointment-form-values.ts
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
@@ -1688,6 +1697,10 @@ msgstr "Does not contain your email address"
 #: src/design-system/components/text-fields.tsx
 msgid "Done"
 msgstr "Done"
+
+#: src/features/prescriptions/sharing/SendPrescription.tsx
+msgid "Download PDF"
+msgstr "Download PDF"
 
 #: src/features/prescriptions/print/SheetPage.tsx
 msgid "DRAFT – not a valid prescription"
@@ -3606,11 +3619,19 @@ msgstr "PRC license number"
 msgid "PRC No. {prc}"
 msgstr "PRC No. {prc}"
 
+#: src/features/prescriptions/sharing/SendPrescription.tsx
+msgid "Preparing…"
+msgstr "Preparing…"
+
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 #: src/features/prescriptions/editor/PrescriptionView.tsx
 #: src/features/prescriptions/print/PrescriptionPrintPage.tsx
 msgid "Prescription"
 msgstr "Prescription"
+
+#: src/features/prescriptions/sharing/ShareDialog.tsx
+msgid "Prescription {prescriptionNumber}"
+msgstr "Prescription {prescriptionNumber}"
 
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Prescription removed."
@@ -4134,6 +4155,10 @@ msgstr "Seen today"
 msgid "Selected"
 msgstr "Selected"
 
+#: src/features/prescriptions/sharing/ShareDialog.tsx
+msgid "Send"
+msgstr "Send"
+
 #: src/features/auth/token-form-parts.tsx
 msgid "Send a new link"
 msgstr "Send a new link"
@@ -4153,6 +4178,10 @@ msgstr "Send it again."
 #: src/features/auth/forgot-password-form.tsx
 msgid "Send me a link"
 msgstr "Send me a link"
+
+#: src/features/prescriptions/sharing/SendPrescription.tsx
+msgid "Send to the patient"
+msgstr "Send to the patient"
 
 #: src/features/account/change-email-form.tsx
 #: src/features/auth/forgot-password-form.tsx
@@ -4223,6 +4252,14 @@ msgstr "Severity not known"
 #: src/features/patients/record/PatientPage.tsx
 msgid "Sex"
 msgstr "Sex"
+
+#: src/features/prescriptions/sharing/ShareDialog.tsx
+msgid "Share prescription {prescriptionNumber}"
+msgstr "Share prescription {prescriptionNumber}"
+
+#: src/features/prescriptions/sharing/SendPrescription.tsx
+msgid "Share…"
+msgstr "Share…"
 
 #: src/features/clinic/branches/BranchesPage.tsx
 msgid "Show"
@@ -4833,6 +4870,10 @@ msgstr "The set was not removed. {reason}"
 msgid "The settings below are missing or not valid. Ask the person who installed the app to fix them."
 msgstr "The settings below are missing or not valid. Ask the person who installed the app to fix them."
 
+#: src/features/prescriptions/sharing/ShareDialog.tsx
+msgid "The share sheet could not open. Use Download PDF instead."
+msgstr "The share sheet could not open. Use Download PDF instead."
+
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "The signature that will be stored"
 msgstr "The signature that will be stored"
@@ -5049,6 +5090,10 @@ msgstr "This page was opened for another clinic. Nothing was saved. Check which 
 msgid "This password is too easy to guess. Please choose another."
 msgstr "This password is too easy to guess. Please choose another."
 
+#: src/api/error-messages.ts
+msgid "This patient has no email address. Add one to the patient, or enter the address to send to."
+msgstr "This patient has no email address. Add one to the patient, or enter the address to send to."
+
 #: src/features/patients/form/RegisterPatientPage.tsx
 msgid "This patient may already have been registered. Check the matching records before registering again."
 msgstr "This patient may already have been registered. Check the matching records before registering again."
@@ -5108,6 +5153,10 @@ msgstr "This practitioner can no longer be chosen."
 #: src/features/practitioners/record/PractitionerPage.tsx
 msgid "This practitioner is inactive."
 msgstr "This practitioner is inactive."
+
+#: src/api/error-messages.ts
+msgid "This prescription is not issued yet. Sign the consultation first."
+msgstr "This prescription is not issued yet. Sign the consultation first."
 
 #: src/features/prescriptions/SigningReadiness.tsx
 msgid "This prescription needs the PRC licence number on the practitioner profile."
@@ -5709,6 +5758,10 @@ msgstr "Your access is paused"
 #: src/features/auth/login-form.tsx
 msgid "Your account is ready. Sign in to start."
 msgstr "Your account is ready. Sign in to start."
+
+#: src/features/prescriptions/sharing/ShareDialog.tsx
+msgid "Your browser stopped the share. Press Send again."
+msgstr "Your browser stopped the share. Press Send again."
 
 #: src/lib/changed-meanwhile.tsx
 msgid "Your changes are still in the form. Check it, then press Save again."

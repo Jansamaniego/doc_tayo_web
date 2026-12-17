@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import type { ReactNode } from 'react';
 
 import { AppButtonLink } from '@/lib/app-link.tsx';
 import type { Prescription } from '@/features/consultations/api/encounters.ts';
@@ -12,11 +13,14 @@ export function PrescriptionView({
   prescription,
   timeZone,
   printHref,
+  children,
 }: {
   prescription: Prescription;
   timeZone: string;
   /** Where **Print prescription** goes; none (a past record, a voided consultation) without it. */
   printHref?: string | undefined;
+  /** More actions under Print (sending a signed prescription, 10.18). */
+  children?: ReactNode;
 }) {
   const { t } = useLingui();
   const moment = useMoment(timeZone);
@@ -60,6 +64,7 @@ export function PrescriptionView({
           </AppButtonLink>
         </div>
       )}
+      {children}
     </Section>
   );
 }

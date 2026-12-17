@@ -14,6 +14,7 @@ export function printDocument(over: Record<string, unknown> = {}) {
   return {
     isDraft: false,
     isSpecimen: false,
+    verificationUrl: null,
     paperSize: 'half_letter',
     prescriptionNumber: 'RX-000123',
     issuedAt: '2026-12-07T02:15:00.000Z',

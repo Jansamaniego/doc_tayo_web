@@ -42,6 +42,8 @@ const ERROR_MESSAGES: Record<ErrorCode | 'NETWORK_ERROR', MessageDescriptor> = {
   NOT_PROFILE_OWNER: msg`Only the practitioner themselves, or someone who manages practitioners, can do this.`,
   SIGNATURE_MISSING: msg`A stored signature is needed to sign with this prescription. Store one, or choose to sign by hand.`,
   PRESCRIBER_DETAILS_MISSING: msg`The practitioner’s profile lacks details a prescription must show, such as the PRC licence number. Complete the profile, then sign again.`,
+  PRESCRIPTION_NOT_ISSUED: msg`This prescription is not issued yet. Sign the consultation first.`,
+  PATIENT_EMAIL_MISSING: msg`This patient has no email address. Add one to the patient, or enter the address to send to.`,
   CONFLICT: msg`This cannot be done while the record is in its current state.`,
   METHOD_NOT_ALLOWED: msg`This action is not allowed here.`,
   RATE_LIMITED: msg`Too many attempts. Please wait a moment and try again.`,

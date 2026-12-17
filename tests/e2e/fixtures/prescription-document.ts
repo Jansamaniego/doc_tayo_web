@@ -19,6 +19,7 @@ export function printDocument({
   return {
     isDraft: false,
     isSpecimen: false,
+    verificationUrl: null as string | null,
     paperSize,
     prescriptionNumber: 'RX-000321',
     issuedAt: '2026-12-17T02:15:00.000Z',

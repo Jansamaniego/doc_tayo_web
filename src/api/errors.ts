@@ -61,6 +61,8 @@ const ERROR_CODES: Record<ErrorCode, true> = {
   NOT_PROFILE_OWNER: true,
   SIGNATURE_MISSING: true,
   PRESCRIBER_DETAILS_MISSING: true,
+  PRESCRIPTION_NOT_ISSUED: true,
+  PATIENT_EMAIL_MISSING: true,
 };
 
 const FIELD_ERROR_CODES: Record<FieldErrorCode, true> = {

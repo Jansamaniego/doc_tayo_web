@@ -1,0 +1,198 @@
+# 10.18 to 10.22: Sharing a signed prescription
+
+Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 is built** (2026-12-18, see "As Built"); 10.19 to 10.22 and M26 are not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
+
+Backend: **available** since 2026-12-17, sub-phases 5.5d-1 to 5.5d-3. The guide is [docs/prescription-sharing-integration.md](../docs/prescription-sharing-integration.md). Error codes are in [docs/error-codes.md](../docs/error-codes.md) ("Phase 5.5d codes"). The public routes are in [docs/authorization.md](../docs/authorization.md). Shapes are in `docs/openapi.json` (tags `encounters` and `public`).
+
+## 1. What the backend gives
+
+A signed prescription can reach the patient without paper. The API does not talk to Messenger or Viber. The phone's share sheet does, so every app on the phone works.
+
+| Part | Call | Answer |
+| ---- | ---- | ------ |
+| PDF | `GET /encounters/:encounterId/prescription/pdf` | The issued prescription as `application/pdf` (about 20 KB). Logged on every download. |
+| Email | `POST /encounters/:encounterId/prescription/email` `{ to?, message? }` with `Idempotency-Key` | `202 { queuedAt, to }`. The clinic emails the PDF. 20 a user per hour. |
+| Share link | `POST`, `GET`, `DELETE /encounters/:encounterId/prescription/share-link` | `{ url, createdAt, expiresAt }`, or `null`. One active link, 30 days. `POST` answers the active link if there is one. |
+| QR on print | `verificationUrl` in `GET …/prescription/print` | The active link, or `null`. Always `null` on a draft and a specimen. |
+| Public page | `GET /public/prescriptions/:token`, `…/pdf` | `{ status: 'valid', expiresAt, prescription }`, with no sign-in. Every refusal is the same `404`. 30 requests a minute from one address. |
+
+Who may: `encounters.read` (doctor and nurse by default), and only on a **signed** consultation. On a draft every call answers `409 PRESCRIPTION_NOT_ISSUED`. Anyone with the link may open the public page.
+
+Two new error codes: `PRESCRIPTION_NOT_ISSUED` (409) and `PATIENT_EMAIL_MISSING` (422).
+
+## 2. What the app has today
+
+Checked in the code on 2026-12-18:
+
+- `docs/openapi.json` and `src/api/schema.d.ts` have the seven new routes.
+- (Fixed by 10.18.) Before it, the two new error codes broke typecheck and `error-messages.spec.ts`, and the test fixtures had no `verificationUrl`.
+- The signed prescription is shown by `PrescriptionView` (`src/features/prescriptions/editor/`). It is used on the consultation page and in a past record (`PastRecord.tsx`). Before 10.18 its only action was **Print prescription**.
+- The consultation answer has no patient email. The patient read (`GET /patients/:patientId`, `usePatient`) has it.
+- The API client is `openapi-fetch`, which can read a body as a `Blob` (`parseAs: 'blob'`). 10.18's PDF is the first call to use it.
+- Creating requests use `createIdempotentAction()` (`src/api/idempotency.ts`).
+- Public pages (`login.tsx`, `reset-password.tsx`) sit at the root of `src/routes/`, outside `_app`. Every page load first runs the session boot (`POST /auth/refresh`), even a public one.
+- The web server (`docker/nginx/default.conf.template`) sets a CSP with `img-src 'self' data:` but no `Referrer-Policy` and no `X-Robots-Tag`.
+- `VITE_ERROR_REPORTING_DSN` exists in `src/config/env.ts`, but nothing sends error reports yet.
+- Startup JavaScript is 266 kB gzip against a 170 kB budget (`npm run size` fails). Lazy chunks are limited to 100 kB each.
+- No QR library is installed.
+
+## 3. Decisions (fixed by the guide or by our rules)
+
+| # | Decision | Why |
+| - | -------- | --- |
+| PS-1 | **Only on a signed prescription, only with `encounters.read`.** The controls are hidden on a draft, a voided consultation and the specimen. A draft is still printed from the print page, marked. | Every call refuses a draft. Hide what a role can never do. |
+| PS-2 | **The PDF is fetched only when the person asks**, never in advance and never cached. It lives in a variable for one action, then is dropped. A download link's object URL is revoked as soon as the download starts. | Each download is logged as a read of the medical record. It is health data (P10-63). |
+| PS-3 | **Two error codes get messages** from `docs/error-codes.md`: "This prescription is not issued yet. Sign the consultation first." and "This patient has no email address. Add one to the patient, or enter the address to send to." | The contract has them. The build needs them. |
+| PS-4 | **The share link is a secret.** It is kept in component state only: never in the address bar of a staff page, a title, a toast, a log or browser storage. The toast says "Link copied.", never the link. | Whoever has it can open the prescription. |
+| PS-5 | **Each email Send has its own idempotency key**, reused only when that same send is retried after a timeout or network error. | Without it a retry sends a second email. |
+| PS-6 | **Warnings next to the actions:** "Check the recipient before sending." (Share) and "Check the address before sending." (Email). | The guide asks for both. Once sent, it is out of the clinic's control. |
+| PS-7 | **`AbortError` from the share sheet shows nothing.** The person closed it. | The guide. |
+| PS-8 | **The public page `/rx/$token` sits outside the app shell:** no menus, no clinic picker, no sign-in. It shows a "Verified" banner, the sheet (the same `PrescriptionPages` as the print page, read-only), the expiry, **Download PDF** and (Q65) **Print**. | The guide, part E. |
+| PS-9 | **The public page shows one message for every refusal:** "This link is not valid. Ask the clinic for a new one." `429` shows "Too many tries. Wait a minute and try again." | The API does not tell the cases apart, on purpose. |
+| PS-10 | **The public page leaks nothing.** While it is shown, it adds `<meta name="referrer" content="no-referrer">` and `<meta name="robots" content="noindex">`. The web server sends `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` for `/rx/`. No third-party content (the CSP already blocks it). The answer lives only in page state (`gcTime: 0`, no retry on `404`, no refetch on focus). | The token is in the URL. |
+| PS-11 | **Error reports never carry an `/rx/` address.** Nothing reports errors today. When a reporter is added, it must drop or mask `/rx/…` to `/rx/[token]`. This rule goes in `AGENTS.md`. | The guide. |
+| PS-12 | **The public route is its own lazy chunk**, under the 100 kB budget. It reuses the print sheet code and nothing from the staff screens. | It must load on a cheap phone over mobile data. |
+| PS-13 | **The QR is drawn in the browser as SVG** (fits `img-src 'self' data:`, no runtime styles), in the sheet's footer with "Scan to verify" and the host name. It appears only when `verificationUrl` is set. The QR library is loaded only by the print page and the public page. | The guide, part D. |
+| PS-14 | **Printing stays in the browser** (P10-54, 10.14a). The API's PDF is for sharing and downloading only. | Drafts need the browser sheet anyway, and 10.14a was just tuned. The guide's decision 4. |
+
+## 4. Sub-phases
+
+Each is usable on its own. The order follows the guide's S1 to S5, with the contract catch-up first because the build is broken.
+
+| Sub-phase | Milestone | Who | What it delivers |
+| --------- | --------- | --- | ---------------- |
+| 10.18 Contract catch-up, share and download (built) | M21 | doctor, nurse | The two error messages, `verificationUrl` in the fixtures (the build is green again). **Share…** and **Download PDF** on a signed prescription. |
+| 10.19 Email to the patient | M22 | doctor, nurse | **Email to patient**: a dialog with To (the patient's email filled in) and Message. |
+| 10.20 Share link | M23 | doctor, nurse | **Share link**: its state, **Copy link**, the expiry, **Revoke link**. |
+| 10.21 The public page | M24 | anyone with the link | `/rx/$token`: the verified banner, the sheet, Download PDF, Print, one `404` message. The web server headers. |
+| 10.22 QR on the printout | M25 | doctor, nurse | "Scan to verify" with a QR on the printed sheet when a link is active. |
+| End-to-end | M26 | | The real API, Chromium, a clinic the spec creates. |
+
+10.20 and 10.21 belong together: a link without its page leads nowhere. Build 10.21 right after 10.20.
+
+### 10.18 Contract catch-up, share and download
+
+- `src/api/errors.ts` and `src/api/error-messages.ts`: the two codes and their messages (PS-3). Run `npm run i18n:extract`.
+- `verificationUrl: null` in `src/test/prescription-print.ts` and `tests/e2e/fixtures/prescription-document.ts`.
+- `prescriptions/api/pdf.ts`: `downloadPrescriptionPdf(encounterId)`, which reads the body as a `Blob` through the API client. It is a mutation (on press), not a query (PS-2).
+- `src/lib/download.ts`: `saveBlob({ blob, fileName })`. It creates an object URL, clicks a hidden link and revokes the URL.
+- `prescriptions/sharing/SendPrescription.tsx`: a **Send to the patient** group under the signed prescription (Q61). The buttons:
+  - **Share…** (only when `navigator.canShare` accepts a PDF file): it fetches the PDF, then opens a small dialog. The dialog's **Send** calls `navigator.share` at once, so the browser still sees a user gesture (Q62). It shows "Check the recipient before sending."
+  - **Download PDF**: it fetches and saves `RX-000123.pdf`.
+- Errors: `409 PRESCRIPTION_NOT_ISSUED` and `CONFLICT` read the consultation again. A `500` shows the message with its request id and **Try again**.
+- **Tests (M21):**
+  - `error-messages.spec.ts` passes again (it fails now: the failing test exists).
+  - `pdf.spec.ts`: the request path, the blob, no caching.
+  - `SendPrescription.spec.tsx`: hidden on a draft, for a role without `encounters.read`, and on a voided consultation. Share is hidden when `canShare` is missing or refuses files. Share fetches once and sends the file named after the number. `AbortError` shows nothing. A `NotAllowedError` shows "Your browser stopped the share. Press Send again." Download saves the file and revokes the URL. One PDF request per press. axe.
+
+### 10.19 Email to the patient
+
+- `prescriptions/api/email.ts`: `useEmailPrescription()`, with `createIdempotentAction()` (PS-5).
+- `prescriptions/sharing/EmailDialog.tsx`: **To** (filled with the patient's email from `usePatient`, read when the dialog opens) and **Message** (optional, at most 500 characters). If the patient has no email, the field is empty and the dialog says "This patient has no email address." It shows "Check the address before sending." Then **Send email**.
+- After `202`: the dialog closes and a toast says "Sent to {to}." (`to` from the answer).
+- Errors: `400` at its field. `422 PATIENT_EMAIL_MISSING` at **To**. `429` with the countdown (`useRateLimitReason`). `409 IDEMPOTENCY_KEY_REUSED` cannot happen with PS-5. A network error or timeout keeps the key, so **Send email** again is safe.
+- Q63: the button shows on every device.
+- **Tests (M22):** the address filled in, changed, or empty. The message limit. The body always carries `to` as shown in the field, so what the person saw is where it goes. One key per Send, the same key on a retry after a network error. Each error at its place. The patient read happens only when the dialog opens. axe.
+
+### 10.20 Share link
+
+- `prescriptions/api/share-link.ts`: `useShareLink(encounterId)` (the `GET`, only while the dialog is open, `gcTime: 0`), `useCreateShareLink()` (`POST`), `useRevokeShareLink()` (`DELETE`).
+- `prescriptions/sharing/ShareLinkDialog.tsx` (Q64): **Share link** opens a dialog that reads the link's state.
+  - No link: "There is no link yet. A link opens this prescription without signing in, for 30 days." and **Create and copy link**.
+  - A link: "Link active until {date}" (clinic time zone), **Copy link**, **Revoke link**.
+  - Copy: `navigator.share({ url, title })` where it exists, otherwise the clipboard, then "Link copied." (PS-4).
+  - Revoke asks first: "Anyone who has this link will no longer be able to open the prescription." `404` (already gone) reads the state again.
+- **Tests (M23):** no read until the dialog opens. Create, then copy (both ways). The URL never in a toast, the address bar or the title. Revoke asks, then clears. Two windows: the second gets the same link. axe.
+
+### 10.21 The public page
+
+- Route `src/routes/rx.$token.tsx`, lazy (PS-12), outside `_app`. It must work with no session, and with a staff session of any clinic.
+- `src/features/prescription-public/` (a new feature, kept apart so the chunk stays small): `api/shared-prescription.ts` (`GET`, PS-10 query options, no `X-Expected-Tenant-Id`), `SharedPrescriptionPage.tsx`, `use-private-page-meta.ts` (the two meta tags while shown).
+- What it shows (PS-8, PS-9): "Verified: issued by {clinic} on {date}" with the number; the sheet; "This link works until {expiry}" (Q66 for the time zone); **Download PDF** (the public PDF, PS-2); **Print** (Q65).
+- The session boot runs first on every page today. If the API cannot be reached, the boot error shows before the page. That is acceptable, because the page could not load anyway. A signed-out boot is quick.
+- Web server: a `location /rx/` with `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`, plus the same CSP and cache headers as `/`. `scripts/docker-files.spec.ts` checks it.
+- `AGENTS.md`: the rule of PS-11.
+- **Tests (M24):** the page with no session; the banner, sheet and expiry; one message for `404` whatever the case; `429`; the meta tags added and removed; no tenant header; no retry on `404`; Download fetches the public PDF on press only; the route is outside the shell (no navigation, no user menu); the token never in the title. The docker spec for the headers. `npm run size`: the route's chunk is under 100 kB. axe at 360 px.
+
+### 10.22 QR on the printout
+
+- `prescriptions/print/VerificationQr.tsx`: draws `verificationUrl` as an SVG QR, about 20 mm, error correction M, "Scan to verify" and the host name below. Lazy-loads the QR library (Q67).
+- `SheetPage.tsx`: the QR in the footer when `verificationUrl` is set. The page measuring of 10.14a includes it, so the one-page rule holds.
+- **Tests (M25):** no QR when `verificationUrl` is `null` (drafts, specimens); a QR whose SVG encodes the URL; the caption and host; the sheet still fits one page with the QR (`paginate.spec.ts`). The e2e print spec checks one page with the QR in Chromium.
+
+### M26: End-to-end (real API)
+
+Chromium, `tests/e2e/prescription-sharing.spec.ts`. Reads only in Sunrise; every write in a clinic the spec creates (as `prescriptions.spec.ts`, which already makes a signed `RX-000001` there).
+
+1. Sunrise, read only: the seeded `RX-000001` downloads a PDF (`%PDF` at the start, named `RX-000001.pdf`). The seeded share link (read with `GET`, never created or revoked) opens `/rx/…` in a context with no session, with the banner. A made-up token shows "not valid". Reception and the owner see no Send group. Lourdes Navarro's draft shows no Send group.
+2. The created clinic: email the prescription to the patient's address (the API with `MAIL_TRANSPORT=file`: one email with a PDF attachment, and no medicine name in its text). Create a link, open it signed out, revoke it, and the same link shows "not valid". The print page shows the QR while the link is active.
+3. The response headers of `/rx/` (against the preview server): `Referrer-Policy` and `X-Robots-Tag`.
+
+**Not testable here:** the share sheet itself (headless browsers have none). That needs a real phone (Android Chrome, iOS Safari), checked by hand: Messenger, Viber and Gmail receive the PDF.
+
+## 5. Code layout (planned)
+
+```
+src/features/prescriptions/
+  api/pdf.ts, email.ts, share-link.ts   (+ specs)
+  sharing/SendPrescription.tsx          the group of buttons (10.18 to 10.20)
+  sharing/ShareDialog.tsx                Share… then Send (10.18)
+  sharing/EmailDialog.tsx                (10.19)
+  sharing/ShareLinkDialog.tsx            (10.20)
+  print/VerificationQr.tsx               (10.22)
+src/features/prescription-public/        the public page (10.21)
+src/routes/rx.$token.tsx
+src/lib/download.ts                      saveBlob (10.18)
+tests/e2e/prescription-sharing.spec.ts   (M26)
+```
+
+## 6. Acceptance
+
+- The build is green after 10.18 (typecheck, every spec).
+- No PDF, email or link request the person did not ask for.
+- The share link never appears outside its dialog and the clipboard or share sheet.
+- `/rx/$token` works signed out, says one thing for every refusal, and sends no referrer.
+- A printed prescription with an active link has its QR and still prints on one page.
+- Everything passes axe at 1280 and 360 px.
+
+## 7. Backend dependencies
+
+- **D-39** (_optional_): **the branch time zone in the public answer** (`GET /public/prescriptions/:token`), so the public page can show the expiry in the clinic's time. Until then, see Q66.
+
+## 8. Questions (decided 2026-12-18: the product owner accepted the recommendation of each)
+
+| # | Question | Recommended | Alternative |
+| - | -------- | ----------- | ----------- |
+| Q61 | Where do Share, Download, Email and Copy link go? | **Under the signed prescription on the consultation page**, as a "Send to the patient" group of secondary buttons next to **Print prescription**. Not in a past record and not on the print page. | Also on the print page; or one "Share" menu. |
+| Q62 | How is the share sheet's gesture handled? | **Two taps:** **Share…** fetches the PDF and opens a small dialog; its **Send** opens the share sheet at once. | Fetch on the first tap and call share straight away (fails on Safari after a slow fetch). |
+| Q63 | Is Email offered on every device? | **Yes.** It works on desktop Firefox too, and the patient gets it from the clinic. | Only where the share sheet cannot send files. |
+| Q64 | Does **Share link** read the link first? | **Yes:** the dialog reads the state (`GET`) when opened, and creates the link only on **Create and copy link**. | Create (or get) the link on the first tap (`POST`). |
+| Q65 | Does the public page offer Print? | **Yes**, the same print styles as the staff print page. | Download PDF only. |
+| Q66 | In which time zone does the public page show the expiry? The answer has no time zone. | **Ask the backend for the branch time zone (D-39).** Until then, show the date in the visitor's device time zone with the zone named ("until Jan 16, 2027, 3:15 PM GMT+8"). This is a recorded exception to "never the computer's zone", for a page with no clinic. | Show only "valid for 30 days from {issue date}". |
+| Q67 | Which QR library? | **`qrcode`** (the one the backend uses, so both QRs match), loaded lazily by the print page and the public page only. Its size is not measured yet: 10.22 checks it against the 100 kB lazy budget, and falls back to a smaller library if it does not fit. | A smaller library such as `qrcode-generator`. |
+| Q68 | Print the API's PDF instead of the browser sheet? | **No** (PS-14). | Yes: one layout, but drafts still need the sheet. |
+
+## 9. Not in this plan
+
+- A delivery or bounce status for emails, server-side SMS or Viber, short links, several links per prescription, a different link lifetime, a digitally signed PDF (not in the API).
+- Sharing a draft (the API refuses it).
+- Bringing the startup JavaScript under its budget (a separate task; the public page's own chunk is kept small, but the startup bundle still loads first).
+
+## 10. As Built
+
+### 10.18 Contract catch-up, share and download (2026-12-18)
+
+Built as planned (PS-1 to PS-3, PS-6, PS-7, Q61, Q62, the tests of M21), with these differences:
+
+- **The group:** "Send to the patient" (a `role="group"` with an `h3`) sits inside the Prescription section, under **Print prescription**. `PrescriptionView` takes it as children, so a past record shows none. It shows when the consultation is `finalized`, the prescription has a number, and the session has `encounters.read`.
+- **Share…** shows only where `navigator.canShare` accepts a PDF file (tested once with an empty probe file). The dialog is "Share prescription {number}", with "Choose the app and the person in the next step.", the warning, **Cancel** and **Send**. Closing the share sheet (`AbortError`) closes the dialog with no message. `NotAllowedError` says "Your browser stopped the share. Press Send again." Any other failure says "The share sheet could not open. Use Download PDF instead." Errors are recognised by their `name`, because a `DOMException` is not an `Error` everywhere.
+- **While the PDF is fetched** the pressed button says "Preparing…".
+- **A failed PDF** shows the shared error box with its reference. There is no **Try again** button: pressing Share or Download again does the same. `PRESCRIPTION_NOT_ISSUED` and `CONFLICT` also read the consultation again.
+- **No caching:** `usePrescriptionPdf` is a mutation with `gcTime: 0`, and its result is never read from the cache. `saveBlob` (`src/lib/download.ts`) clicks a hidden link and revokes the object URL on the next turn, because some browsers start the download only after the click returns.
+- **No separate `pdf.spec.ts`:** the request (path, tenant header, one request per press, none before) is tested through the real consultation page in `SendPrescription.spec.tsx`.
+- **Files:** `src/api/errors.ts`, `src/api/error-messages.ts`, `src/lib/download.ts` (+ spec), `prescriptions/api/pdf.ts`, `prescriptions/sharing/SendPrescription.tsx` (+ spec) and `ShareDialog.tsx`, `prescriptions/editor/PrescriptionView.tsx` and `PrescriptionSection.tsx`, the two print fixtures (`verificationUrl: null`), and the message catalogues.
+
+Verified (2026-12-18): the new specs failed first for the expected reasons (the two missing messages, a missing module, no group); 185 Vitest files, 2856 specs pass (New York), and the Manila pass (90 files, 1221 specs); lint, format check, typecheck, `api:check`, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 266.7 kB gzip (266.1 before). In Chromium against the local dev API and server, as `nurse@sunrise.test` (one logged read, nothing changed): the group shows under the signed prescription of Angela Reyes (now `RX-000003` in the seed), with Download PDF only (headless Chromium on Linux has no share sheet). Download saved `RX-000003.pdf` (19 KB, starting `%PDF-`), with one PDF request, none before the press, no link left in the page, and no CSP violation.
+
+Not verified: the share sheet on a real phone (Android Chrome, iOS Safari) and which apps take the PDF; Firefox, WebKit and screen readers. Those are checked by hand with M26.
+

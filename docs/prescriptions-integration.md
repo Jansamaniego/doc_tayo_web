@@ -1,14 +1,17 @@
-# Prescriptions: frontend integration guide (backend sub-phases 5.5a to 5.5c)
+# Prescriptions: frontend integration guide (backend sub-phases 5.5a to 5.5c; sharing, 5.5d, in its own guide)
 
 For the people (or AI agent) building the DocTayo web app's prescription screens. Read [frontend-integration.md](frontend-integration.md) first for sign-in, tokens, clinic selection, errors and conventions, the "Rules that apply to every clinical request" in [clinical-integration.md](clinical-integration.md), and the consultation rules in [consultations-integration.md](consultations-integration.md) (a prescription lives inside a consultation, so its `version`, autosave and sign rules apply). **The exact request and response shapes are in [openapi.json](openapi.json)** (tags `encounters` and `practitioners`): regenerate the client types from it. This guide covers what that file cannot say: which call each screen makes, the rules behind each answer, and what to show for each error. Paths below leave out the `/api/v1` prefix.
 
-Background: [plans/04-prescriptions.md](../plans/04-prescriptions.md), [ADR-0015](adr/0015-immutable-clinical-records.md) (a signed record never changes), [ADR-0018](adr/0018-stored-signature-images.md) (stored signatures).
+Background: [plans/04-prescriptions.md](../plans/04-prescriptions.md), [plans/04-prescription-sharing.md](../plans/04-prescription-sharing.md) (sharing: the PDF, email and share links are built), [ADR-0021](adr/0021-server-side-prescription-pdf.md) (the PDF), [ADR-0022](adr/0022-prescription-share-links.md) (share links), [ADR-0015](adr/0015-immutable-clinical-records.md) (a signed record never changes), [ADR-0018](adr/0018-stored-signature-images.md) (stored signatures).
 
 | Part | Screens | Calls |
 |---|---|---|
 | [A. Writing the prescription](#a-writing-the-prescription) | The prescription editor inside the doctor's note | `PUT`/`DELETE /encounters/:encounterId/prescription` |
 | [B. Signing issues it](#b-signing-issues-it) | The existing sign button, two new errors | `POST /encounters/:encounterId/sign` |
 | [C. Printing](#c-printing) | "Print" on a prescription, draft or signed | `GET /encounters/:encounterId/prescription/print` |
+| [C2. Sharing as a PDF](prescription-sharing-integration.md#a-the-pdf-share-and-download) (in the sharing guide) | "Share" (Messenger, Viber, email and any other app on the device) and "Download PDF" on a signed prescription | `GET /encounters/:encounterId/prescription/pdf` |
+| [C3. Email to the patient](prescription-sharing-integration.md#b-email-to-the-patient) (in the sharing guide) | "Email to patient" on a signed prescription, sent by the clinic with the PDF attached | `POST /encounters/:encounterId/prescription/email` |
+| [C4. Share links and the verification page](prescription-sharing-integration.md#c-the-share-link) (in the sharing guide) | "Copy link" on a signed prescription; the public `/rx/:token` page a patient or pharmacy opens | `POST`/`GET`/`DELETE /encounters/:encounterId/prescription/share-link`, `GET /public/prescriptions/:token`, `…/pdf` |
 | [D. The doctor's template](#d-the-doctors-template) | A doctor's prescription settings with a live specimen; the branch phone | `GET`/`PUT /practitioners/:profileId/prescription-template`, `…/preview?branchId=`, `PATCH /branches/:branchId` |
 | [E. The doctor's signature](#e-the-doctors-signature) | "My signature" (draw or upload); removing a departed doctor's | `GET`/`PUT`/`DELETE /practitioners/:profileId/signature` |
 | [F. Errors](#f-errors) | Every screen above | |
@@ -18,7 +21,7 @@ Background: [plans/04-prescriptions.md](../plans/04-prescriptions.md), [ADR-0015
 
 Checked in `doc-tayo-web` at commit `2796382` (2026-12-17). Re-check before relying on it:
 
-- `docs/openapi.json` is the same file as the backend's, and `src/api/schema.d.ts` already has the six prescription paths. No sync is needed unless the backend changes again. The status line at the top of the web app's `plans/10-consultations.md` still says the copy "has not been synced"; that is out of date.
+- `docs/openapi.json` was the same file as the backend's, and `src/api/schema.d.ts` has the six prescription paths of 5.5a to 5.5c. (Since then the web app has synced the sharing routes of 5.5d and built 10.13 to 10.17 in uncommitted work; see [prescription-sharing-integration.md](prescription-sharing-integration.md#what-the-web-app-already-has).)
 - `src/api/error-messages.ts` already has messages for `NOT_PROFILE_OWNER`, `SIGNATURE_MISSING` and `PRESCRIBER_DETAILS_MISSING`.
 - The practitioner form (`src/features/practitioners/form/PractitionerFields.tsx`) already edits `prcLicenseNumber`, which signing a prescription needs.
 - The clinic profile edits the clinic's `contactPhone`. **No branch form edits the branch's `contactPhone`** (it was found only in a spec), so the branch phone of part D is new work.
@@ -32,6 +35,10 @@ Decide from `GET /me` → `permissions` (and `practitionerProfileId` for "the do
 |---|---|---|
 | Write or remove a consultation's prescription | `encounters.document`, consultation is a draft | doctor |
 | Print it (draft preview or issued) | `encounters.read` | doctor, nurse |
+| Download or share the PDF of an issued one | `encounters.read` | doctor, nurse |
+| Email an issued one to the patient | `encounters.read` | doctor, nurse |
+| Create, copy or revoke an issued one's share link | `encounters.read` | doctor, nurse |
+| Open a shared prescription from its link | the link itself (no sign-in) | anyone who has the link |
 | Read, save or preview a doctor's template | the doctor's own profile (with `encounters.sign`), or anyone with `practitioners.manage` | the doctor; owner, clinic admin |
 | Read or store a signature | the doctor's own profile only, with `encounters.sign`; **nobody else, not even the owner** | the doctor |
 | Remove a signature | the doctor's own, or anyone with `practitioners.manage` | the doctor; owner, clinic admin |
@@ -104,6 +111,18 @@ To avoid a failed sign, warn before the doctor presses Sign: their own template 
 
 Do not keep the answer (it holds patient data and possibly the signature image): the API sends `Cache-Control: no-store`.
 
+## C2. Sharing as a PDF
+
+Moved to **[prescription-sharing-integration.md](prescription-sharing-integration.md#a-the-pdf-share-and-download)**, part A: the PDF of an issued prescription, the device's share sheet (Messenger, Viber, email, any app) and the download fallback.
+
+## C3. Email to the patient
+
+Moved to **[prescription-sharing-integration.md](prescription-sharing-integration.md#b-email-to-the-patient)**, part B.
+
+## C4. Share links and the verification page
+
+Moved to **[prescription-sharing-integration.md](prescription-sharing-integration.md#c-the-share-link)**, parts C to E: the share link, the QR on the browser printout from the print document's `verificationUrl`, and the public `/rx/:token` page.
+
 ## D. The doctor's template
 
 Each doctor has a **prescription template**: what is printed around the items besides the legally required details (clinic, branch, licence numbers), which always come from the clinic and the profile so a template cannot leave them out.
@@ -145,15 +164,17 @@ A doctor stores an image of their handwritten signature once; it is placed on ea
 |---|---|---|---|
 | `VALIDATION_FAILED` | 400 | A bad field: `items[1].instructions`, `headerLines`, `imageBase64` (`INVALID_FORMAT` not a PNG, `TOO_LONG` over 200 KB, `OUT_OF_RANGE` size), `currentPassword` (`PASSWORD_INCORRECT`) | Each `details[].message` at its field |
 | `RECORD_FINALIZED` | 409 | Saving or removing the prescription of a signed or voided consultation | Reload read-only; changes after signing are amendments |
-| `CONFLICT` | 409 | Printing a voided consultation's prescription; two signature uploads at the same moment | Reload; for the upload, send again |
+| `CONFLICT` | 409 | Printing a voided consultation's prescription, or its PDF; two signature uploads at the same moment | Reload; for the upload, send again |
+| `PRESCRIPTION_NOT_ISSUED` | 409 | The PDF, the email or a share link of a prescription whose consultation is not signed | Should not happen if Share, Download, Email and Copy link show only once signed |
 | `VERSION_CONFLICT` | 409 | A stale template `version`; a stale consultation `version` on sign | Reload and let the user decide |
-| `NOT_FOUND` | 404 | Unknown consultation or profile; no prescription to print or remove; no signature to remove; anything of another clinic | "We could not find this" |
+| `NOT_FOUND` | 404 | Unknown consultation or profile; no prescription to print, download or remove; no signature or active share link to remove; anything of another clinic; **any refusal of a public share link** | "We could not find this"; on `/rx/:token`, "This link is not valid. Ask the clinic for a new one." |
+| `PATIENT_EMAIL_MISSING` | 422 | Emailing without `to` when the patient has no email | Ask for an address, or offer to add one to the patient |
 | `PRESCRIBER_DETAILS_MISSING` | 422 | Signing with a prescription; the doctor's profile has no PRC licence number | Point to the practitioner profile; nothing was signed |
 | `SIGNATURE_MISSING` | 422 | Signing with a prescription; the template places a signature and none is stored | Point to "My signature" or the template; nothing was signed |
 | `NOT_A_PRACTITIONER` | 422 | Storing a signature on an inactive profile | Show the message |
 | `NOT_PROFILE_OWNER` | 403 | Another doctor's template or signature | Should not happen if controls follow "Who may do what" |
 | `FORBIDDEN` | 403 | No clinical role, or a nurse writing a prescription | As above |
-| `RATE_LIMITED` | 429 | More than five signature uploads in 15 minutes | Wait `Retry-After` seconds |
+| `RATE_LIMITED` | 429 | More than five signature uploads in 15 minutes, or more than 20 prescription emails in an hour, by one user; more than 30 public share-link requests a minute from one address | Wait `Retry-After` seconds |
 
 Messages are in [error-codes.md](error-codes.md).
 
@@ -168,23 +189,25 @@ A proposal only: **the frontend team decides the order, the split, the numbering
 | P3. Printing | Part C: a print view with a print stylesheet per `paperSize`; the draft mark; the three signature areas | P1 | The seeded `RX-000001` prints with the embedded signature, a draft prints marked |
 | P4. Template settings | Part D: the doctor's own settings and the admin's view on the practitioner page; the specimen preview (it reuses the P3 layout); the `hasActiveSignature` warning; the branch phone on the branch form | P3 for the specimen | A saved header line appears on the specimen and on the next signed prescription |
 | P5. Signature | Part E: draw or upload, password again, replace, remove; the admin's remove on the practitioner page | P4 for the warning | A doctor stores a signature, signs, and it prints `embedded` |
+| P6 to P8. Sharing | The PDF and share sheet, email, share links, the QR and the public page | P1, P3 | Planned in [prescription-sharing-integration.md](prescription-sharing-integration.md#g-suggested-phases), part G (steps S1 to S5) |
 
 Possible changes of order: P5 before P4 when `SIGNATURE_MISSING` blocks testing (the seeded doctor already has a signature, so it should not); P2 folded into P1; the branch phone moved out of P4 to the branch screens.
 
 **Decisions for the frontend to make** (no backend change needed for any of them):
 
-1. **How to print:** the browser's print dialog with an `@page` stylesheet sized from `paperSize`, or a PDF built in the browser. The API gives data either way.
+1. **How to print:** the browser's print dialog with an `@page` stylesheet sized from `paperSize`, or open the API's PDF (part C2) and print that, which keeps one layout instead of two (signed prescriptions only; a draft still needs the print document).
 2. **Where the editor sits:** inside the doctor's note section, or as its own tab of the consultation page.
 3. **When to save the prescription:** autosave like the notes, or an explicit Save. Either way, one write at a time per consultation.
 4. **Signature input:** drawing only, upload only, or both; and how an upload is cropped, scaled and converted to PNG.
 5. **Where the template and signature settings live:** under the account page ("My prescriptions"), on the practitioner page, or both.
 6. **Whether to warn before Sign** about a missing PRC number or signature, or only handle the `422`.
+7. **Where Share, Download, Email and Copy link sit:** on the consultation page, in the prescription's print view, or both; and whether Email is offered everywhere or only where the share sheet cannot share files.
 
 ## Seeded data
 
 After the backend's `npm run db:seed:dev` (password `dev-password-change-me-123`), at Sunrise Clinic's Main branch, for today:
 
-- A **signed** consultation for the child Angela Reyes with a two-item prescription issued as `RX-000001`. It prints with `signatureLine: embedded`.
+- A **signed** consultation for the child Angela Reyes with a two-item prescription issued as `RX-000001`. It prints with `signatureLine: embedded`, and its PDF downloads. It has an **active share link**, whose URL the seed prints ("Share link:"); its PDF and print document carry the QR.
 - The nurse's **draft** for the walk-in Lourdes Navarro, on which the doctor started a one-item prescription: it prints as a draft.
 - `doctor@sunrise.test` has a PRC and PTR number, a template (one header line, a footer note, clinic hours shown) and a stored sample signature (a generated scribble).
 
