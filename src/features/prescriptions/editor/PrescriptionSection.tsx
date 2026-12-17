@@ -44,7 +44,11 @@ export function PrescriptionSection({
       printHref={printHref}
     >
       {sendable && (
-        <SendPrescription encounterId={encounter.id} prescriptionNumber={prescriptionNumber} />
+        <SendPrescription
+          encounterId={encounter.id}
+          patientId={encounter.patient.id}
+          prescriptionNumber={prescriptionNumber}
+        />
       )}
     </PrescriptionView>
   );

@@ -10,6 +10,7 @@ import { ErrorState } from '@/design-system/components/state-views.tsx';
 import { saveBlob } from '@/lib/download.ts';
 
 import { usePrescriptionPdf } from '../api/pdf.ts';
+import { EmailDialog } from './EmailDialog.tsx';
 import { ShareDialog } from './ShareDialog.tsx';
 
 /** Whether this browser's share sheet takes a PDF (Chrome and Edge on Android and Windows, Safari). */
@@ -21,14 +22,17 @@ function canShareFiles(): boolean {
 
 /**
  * Getting a signed prescription to the patient (plans/10-prescription-sharing.md, 10.18): **Share…**
- * through the device's share sheet where it takes files, and **Download PDF** everywhere. The PDF is
+ * through the device's share sheet where it takes files, **Download PDF** and **Email to patient**
+ * (10.19) everywhere. The PDF is
  * asked for on each press and never kept (PS-2). Shown only for an issued prescription (PS-1).
  */
 export function SendPrescription({
   encounterId,
+  patientId,
   prescriptionNumber,
 }: {
   encounterId: string;
+  patientId: string;
   prescriptionNumber: string;
 }) {
   const { t } = useLingui();
@@ -40,6 +44,7 @@ export function SendPrescription({
   const [pressed, setPressed] = useState<'share' | 'download' | null>(null);
   const [failure, setFailure] = useState<ApiError | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [emailing, setEmailing] = useState(false);
   const fileName = `${prescriptionNumber}.pdf`;
 
   async function fetchPdf(action: 'share' | 'download'): Promise<Blob | null> {
@@ -94,8 +99,26 @@ export function SendPrescription({
         >
           {t`Download PDF`}
         </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setEmailing(true);
+          }}
+        >
+          {t`Email to patient`}
+        </Button>
       </div>
       {failure && <ErrorState message={messageForError(failure)} requestId={failure.requestId} />}
+      {emailing && (
+        <EmailDialog
+          encounterId={encounterId}
+          patientId={patientId}
+          prescriptionNumber={prescriptionNumber}
+          onClose={() => {
+            setEmailing(false);
+          }}
+        />
+      )}
       {file && (
         <ShareDialog
           prescriptionNumber={prescriptionNumber}

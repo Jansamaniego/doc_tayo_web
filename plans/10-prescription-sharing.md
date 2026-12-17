@@ -1,6 +1,6 @@
 # 10.18 to 10.22: Sharing a signed prescription
 
-Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 is built** (2026-12-18, see "As Built"); 10.19 to 10.22 and M26 are not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
+Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 and 10.19 are built** (2026-12-18, see "As Built"); 10.20 to 10.22 and M26 are not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
 
 Backend: **available** since 2026-12-17, sub-phases 5.5d-1 to 5.5d-3. The guide is [docs/prescription-sharing-integration.md](../docs/prescription-sharing-integration.md). Error codes are in [docs/error-codes.md](../docs/error-codes.md) ("Phase 5.5d codes"). The public routes are in [docs/authorization.md](../docs/authorization.md). Shapes are in `docs/openapi.json` (tags `encounters` and `public`).
 
@@ -62,7 +62,7 @@ Each is usable on its own. The order follows the guide's S1 to S5, with the cont
 | Sub-phase | Milestone | Who | What it delivers |
 | --------- | --------- | --- | ---------------- |
 | 10.18 Contract catch-up, share and download (built) | M21 | doctor, nurse | The two error messages, `verificationUrl` in the fixtures (the build is green again). **Share…** and **Download PDF** on a signed prescription. |
-| 10.19 Email to the patient | M22 | doctor, nurse | **Email to patient**: a dialog with To (the patient's email filled in) and Message. |
+| 10.19 Email to the patient (built) | M22 | doctor, nurse | **Email to patient**: a dialog with To (the patient's email filled in) and Message. |
 | 10.20 Share link | M23 | doctor, nurse | **Share link**: its state, **Copy link**, the expiry, **Revoke link**. |
 | 10.21 The public page | M24 | anyone with the link | `/rx/$token`: the verified banner, the sheet, Download PDF, Print, one `404` message. The web server headers. |
 | 10.22 QR on the printout | M25 | doctor, nurse | "Scan to verify" with a QR on the printed sheet when a link is active. |
@@ -195,4 +195,18 @@ Built as planned (PS-1 to PS-3, PS-6, PS-7, Q61, Q62, the tests of M21), with th
 Verified (2026-12-18): the new specs failed first for the expected reasons (the two missing messages, a missing module, no group); 185 Vitest files, 2856 specs pass (New York), and the Manila pass (90 files, 1221 specs); lint, format check, typecheck, `api:check`, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 266.7 kB gzip (266.1 before). In Chromium against the local dev API and server, as `nurse@sunrise.test` (one logged read, nothing changed): the group shows under the signed prescription of Angela Reyes (now `RX-000003` in the seed), with Download PDF only (headless Chromium on Linux has no share sheet). Download saved `RX-000003.pdf` (19 KB, starting `%PDF-`), with one PDF request, none before the press, no link left in the page, and no CSP violation.
 
 Not verified: the share sheet on a real phone (Android Chrome, iOS Safari) and which apps take the PDF; Firefox, WebKit and screen readers. Those are checked by hand with M26.
+
+### 10.19 Email to the patient (2026-12-18)
+
+Built as planned (PS-5, PS-6, Q63, the tests of M22), with these differences:
+
+- **Reading the patient's email:** `usePatientEmail` (`prescriptions/api/email.ts`) reads `GET /patients/:patientId` when the dialog opens, only with `patients.read`, in the clinic the dialog was opened in, and keeps only the email (`select`, `gcTime: 0`). While it reads, the dialog says "Loading the patient's email…". Without `patients.read` nothing is read and **To** starts empty. When the patient has none, **To** is empty with the hint "This patient has no email address."
+- **The form:** **To**, **Message** (optional, at most 500 characters, a count from 400, the hint "Shown above the standard text, for example: Please take the first dose tonight."), the warning, **Cancel** and **Send email**. Before sending, a blank address says "Enter the email address to send to." and one without an `@` says "Enter a valid email address."; nothing is sent. A message of only spaces is left out of the body.
+- **The key:** one `createIdempotentAction()` per open dialog. It keeps the key until a send succeeds. The API remembers only successful requests, so after a refusal (a wrong address, for example) the corrected address can go with the same key.
+- **Answers:** `202` closes the dialog with "Sent to {to}." (the address from the answer). `400` puts each problem at its field and in the summary. `422 PATIENT_EMAIL_MISSING` goes to **To**. `429` makes **Send email** unavailable with the shared countdown ("Please wait 1 minute before trying again."). Anything else shows the shared failure box (with the clinic-switch message for `TENANT_MISMATCH`).
+- **Files:** `prescriptions/api/email.ts`, `prescriptions/sharing/EmailDialog.tsx` (+ spec), `SendPrescription.tsx` (the button; it now takes the patient's id), `PrescriptionSection.tsx`, and the message catalogues.
+
+Verified (2026-12-18): the 11 new specs failed first (no **Email to patient**); 186 Vitest files, 2867 specs pass (New York), and the Manila pass (91 files, 1232 specs); lint, format check, typecheck, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 267.0 kB gzip (266.7 before). In Chromium against the local dev API and server, as `nurse@sunrise.test`, with the email request answered in the browser so nothing was queued: **To** was filled with Angela Reyes's real email, axe found nothing in the dialog, the request carried `to`, `message` and an idempotency key, the toast said "Sent to angela.reyes@patients.test.", and there was no CSP violation. At 360 px, **Send email** is not full width while **Cancel** is (the shared `ActionWithReason` wrapper, as in the signature dialog).
+
+Not verified: a real email (the dev API uses `MAIL_TRANSPORT=log`; M26 sends one through a file-mail API in a clinic it creates, and checks the attachment and that no medicine is named), Firefox, WebKit and screen readers.
 

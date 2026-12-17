@@ -1058,6 +1058,7 @@ msgstr ""
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 #: src/features/practitioners/schedule/CopyHoursDialog.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 #: src/features/prescriptions/sharing/ShareDialog.tsx
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 #: src/features/services/form/NewServicePage.tsx
@@ -1135,6 +1136,10 @@ msgstr ""
 
 #: src/features/appointments/form/BookingForm.tsx
 msgid "Check in walk-in"
+msgstr ""
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Check the address before sending."
 msgstr ""
 
 #: src/features/prescriptions/sharing/ShareDialog.tsx
@@ -1810,6 +1815,15 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+#. placeholder {0}: props.prescriptionNumber
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Email prescription {0}"
+msgstr ""
+
+#: src/features/prescriptions/sharing/SendPrescription.tsx
+msgid "Email to patient"
+msgstr ""
+
 #: src/features/consultations/record/ChangedElsewhere.tsx
 msgid "empty"
 msgstr ""
@@ -1889,6 +1903,7 @@ msgstr ""
 #: src/features/account/change-email-form.tsx
 #: src/features/admin/clinics/NewClinicForm.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Enter a valid email address."
 msgstr ""
@@ -1949,6 +1964,10 @@ msgstr ""
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Enter the description."
+msgstr ""
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Enter the email address to send to."
 msgstr ""
 
 #: src/features/appointments/form/appointment-form-values.ts
@@ -2624,6 +2643,10 @@ msgstr ""
 msgid "Loading the patient…"
 msgstr ""
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Loading the patient’s email…"
+msgstr ""
+
 #: src/features/practitioners/form/EditPractitionerPage.tsx
 #: src/features/practitioners/record/PractitionerPage.tsx
 msgid "Loading the practitioner…"
@@ -2765,6 +2788,10 @@ msgstr ""
 
 #: src/design-system/patterns/app-shell.tsx
 msgid "Menu"
+msgstr ""
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Message"
 msgstr ""
 
 #: src/features/patients/form/use-patient-form.ts
@@ -4167,6 +4194,10 @@ msgstr ""
 msgid "Send confirmation link"
 msgstr ""
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Send email"
+msgstr ""
+
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Send invitation"
 msgstr ""
@@ -4185,12 +4216,17 @@ msgstr ""
 
 #: src/features/account/change-email-form.tsx
 #: src/features/auth/forgot-password-form.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Sending…"
 msgstr ""
 
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "Sent"
+msgstr ""
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Sent to {sentTo}."
 msgstr ""
 
 #: src/features/appointments/form/AppointmentFields.tsx
@@ -4320,6 +4356,10 @@ msgstr ""
 
 #: src/features/appointments/day/DayList.tsx
 msgid "Showing: {filterList}."
+msgstr ""
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Shown above the standard text, for example: Please take the first dose tonight."
 msgstr ""
 
 #: src/features/prescriptions/print/SheetPage.tsx
@@ -4752,6 +4792,10 @@ msgstr ""
 msgid "The clinic must keep at least one active owner."
 msgstr ""
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "The clinic sends it with the prescription attached as a PDF."
+msgstr ""
+
 #: src/features/clinical-summary/ClinicalSummary.tsx
 msgid "The clinical summary could not be loaded."
 msgstr ""
@@ -5090,6 +5134,10 @@ msgstr ""
 msgid "This password is too easy to guess. Please choose another."
 msgstr ""
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "This patient has no email address."
+msgstr ""
+
 #: src/api/error-messages.ts
 msgid "This patient has no email address. Add one to the patient, or enter the address to send to."
 msgstr ""
@@ -5252,6 +5300,7 @@ msgid "Times are the local time of each branch."
 msgstr ""
 
 #: src/design-system/components/date-fields.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 msgid "To"
 msgstr ""
 

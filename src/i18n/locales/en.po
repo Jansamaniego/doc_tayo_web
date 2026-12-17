@@ -1058,6 +1058,7 @@ msgstr "Busiest clinics today (sample)"
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 #: src/features/practitioners/schedule/CopyHoursDialog.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 #: src/features/prescriptions/sharing/ShareDialog.tsx
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 #: src/features/services/form/NewServicePage.tsx
@@ -1136,6 +1137,10 @@ msgstr "Check in"
 #: src/features/appointments/form/BookingForm.tsx
 msgid "Check in walk-in"
 msgstr "Check in walk-in"
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Check the address before sending."
+msgstr "Check the address before sending."
 
 #: src/features/prescriptions/sharing/ShareDialog.tsx
 msgid "Check the recipient before sending."
@@ -1810,6 +1815,15 @@ msgstr "Edit weekly schedule"
 msgid "Email"
 msgstr "Email"
 
+#. placeholder {0}: props.prescriptionNumber
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Email prescription {0}"
+msgstr "Email prescription {0}"
+
+#: src/features/prescriptions/sharing/SendPrescription.tsx
+msgid "Email to patient"
+msgstr "Email to patient"
+
 #: src/features/consultations/record/ChangedElsewhere.tsx
 msgid "empty"
 msgstr "empty"
@@ -1889,6 +1903,7 @@ msgstr "Enter a number, for example 37.2."
 #: src/features/account/change-email-form.tsx
 #: src/features/admin/clinics/NewClinicForm.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Enter a valid email address."
 msgstr "Enter a valid email address."
@@ -1950,6 +1965,10 @@ msgstr "Enter the date."
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Enter the description."
 msgstr "Enter the description."
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Enter the email address to send to."
+msgstr "Enter the email address to send to."
 
 #: src/features/appointments/form/appointment-form-values.ts
 msgid "Enter the end time."
@@ -2624,6 +2643,10 @@ msgstr "Loading the hours…"
 msgid "Loading the patient…"
 msgstr "Loading the patient…"
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Loading the patient’s email…"
+msgstr "Loading the patient’s email…"
+
 #: src/features/practitioners/form/EditPractitionerPage.tsx
 #: src/features/practitioners/record/PractitionerPage.tsx
 msgid "Loading the practitioner…"
@@ -2766,6 +2789,10 @@ msgstr "Medicines are printed in this order. Drug names are not checked against 
 #: src/design-system/patterns/app-shell.tsx
 msgid "Menu"
 msgstr "Menu"
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Message"
+msgstr "Message"
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "Middle name"
@@ -4167,6 +4194,10 @@ msgstr "Send a new link"
 msgid "Send confirmation link"
 msgstr "Send confirmation link"
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Send email"
+msgstr "Send email"
+
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Send invitation"
 msgstr "Send invitation"
@@ -4185,6 +4216,7 @@ msgstr "Send to the patient"
 
 #: src/features/account/change-email-form.tsx
 #: src/features/auth/forgot-password-form.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Sending…"
 msgstr "Sending…"
@@ -4192,6 +4224,10 @@ msgstr "Sending…"
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "Sent"
 msgstr "Sent"
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Sent to {sentTo}."
+msgstr "Sent to {sentTo}."
 
 #: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/their-changes.ts
@@ -4321,6 +4357,10 @@ msgstr "Showing {from} to {to} of {totalItems}"
 #: src/features/appointments/day/DayList.tsx
 msgid "Showing: {filterList}."
 msgstr "Showing: {filterList}."
+
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "Shown above the standard text, for example: Please take the first dose tonight."
+msgstr "Shown above the standard text, for example: Please take the first dose tonight."
 
 #: src/features/prescriptions/print/SheetPage.tsx
 msgid "Sig: {instructions}"
@@ -4752,6 +4792,10 @@ msgstr "The appointment of {patientName}. This cannot be undone. The time become
 msgid "The clinic must keep at least one active owner."
 msgstr "The clinic must keep at least one active owner."
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "The clinic sends it with the prescription attached as a PDF."
+msgstr "The clinic sends it with the prescription attached as a PDF."
+
 #: src/features/clinical-summary/ClinicalSummary.tsx
 msgid "The clinical summary could not be loaded."
 msgstr "The clinical summary could not be loaded."
@@ -5090,6 +5134,10 @@ msgstr "This page was opened for another clinic. Nothing was saved. Check which 
 msgid "This password is too easy to guess. Please choose another."
 msgstr "This password is too easy to guess. Please choose another."
 
+#: src/features/prescriptions/sharing/EmailDialog.tsx
+msgid "This patient has no email address."
+msgstr "This patient has no email address."
+
 #: src/api/error-messages.ts
 msgid "This patient has no email address. Add one to the patient, or enter the address to send to."
 msgstr "This patient has no email address. Add one to the patient, or enter the address to send to."
@@ -5252,6 +5300,7 @@ msgid "Times are the local time of each branch."
 msgstr "Times are the local time of each branch."
 
 #: src/design-system/components/date-fields.tsx
+#: src/features/prescriptions/sharing/EmailDialog.tsx
 msgid "To"
 msgstr "To"
 
