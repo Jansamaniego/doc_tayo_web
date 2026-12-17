@@ -71,6 +71,7 @@ function setup(reply?: () => Response) {
               addressLine: null,
               city: null,
               province: null,
+              contactPhone: null,
               timezone: null,
               isActive: true,
               createdAt: '2026-11-24T00:00:00.000Z',
@@ -133,6 +134,31 @@ describe('NewBranchPage', () => {
         },
       ]);
     });
+  });
+
+  it('sends the phone in international form when one is typed', async () => {
+    const { bodies } = setup();
+    await type('Branch name', 'Annex');
+    await type(/^Contact phone/, '+63 28 123 4567');
+    await submit();
+    await waitFor(() => {
+      expect(bodies).toEqual([{ name: 'Annex', contactPhone: '+63281234567', isActive: true }]);
+    });
+  });
+
+  it('refuses a phone without a country code and sends nothing', async () => {
+    const { bodies } = setup();
+    await type('Branch name', 'Annex');
+    await type(/^Contact phone/, '02 8123 4567');
+    await submit();
+    expect(
+      (
+        await screen.findAllByText(
+          'Enter the phone number with its country code, for example +639171234567.',
+        )
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(bodies).toEqual([]);
   });
 
   it.each([

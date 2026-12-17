@@ -22,6 +22,7 @@ export function encounterAnswer(over: Record<string, unknown> = {}) {
     vitalSigns: [],
     diagnoses: [],
     amendments: [],
+    prescription: null,
     startedAt: '2026-12-07T01:05:00.000Z',
     finalizedAt: null,
     finalizedBy: null,
@@ -30,6 +31,33 @@ export function encounterAnswer(over: Record<string, unknown> = {}) {
     version: 1,
     createdAt: '2026-12-07T01:05:00.000Z',
     updatedAt: '2026-12-07T01:05:00.000Z',
+    ...over,
+  };
+}
+
+/** A medicine on a prescription, as the API answers it (blank optional fields are `null`). */
+export function medicineAnswer(over: Record<string, unknown> = {}) {
+  return {
+    position: 1,
+    genericName: 'Amoxicillin',
+    brandName: 'Amoxil',
+    strength: '500 mg',
+    dosageForm: 'capsule',
+    quantity: '#21',
+    instructions: 'One capsule three times a day',
+    duration: '7 days',
+    ...over,
+  };
+}
+
+/** A draft consultation's prescription: one medicine, not yet numbered or issued. */
+export function prescriptionAnswer(over: Record<string, unknown> = {}) {
+  return {
+    id: 'rx000000-0000-4000-8000-000000000001',
+    items: [medicineAnswer()],
+    notes: null,
+    prescriptionNumber: null,
+    issuedAt: null,
     ...over,
   };
 }

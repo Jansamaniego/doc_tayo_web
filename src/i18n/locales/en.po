@@ -82,6 +82,10 @@ msgstr "{0} was deactivated."
 msgid "{0} will no longer be offered when staff choose a branch. Its records stay, and you can reactivate it."
 msgstr "{0} will no longer be offered when staff choose a branch. Its records stay, and you can reactivate it."
 
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "{age, plural, one {# year} other {# years}}"
+msgstr "{age, plural, one {# year} other {# years}}"
+
 #: src/features/appointments/form/AppointmentFields.tsx
 msgid "{bookedName} (not in the list)"
 msgstr "{bookedName} (not in the list)"
@@ -289,6 +293,10 @@ msgstr "{named}, selected"
 msgid "{ownName} (no longer active)"
 msgstr "{ownName} (no longer active)"
 
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "{pageCount, plural, one {# page} other {# pages}}"
+msgstr "{pageCount, plural, one {# page} other {# pages}}"
+
 #: src/features/services/ServicePrice.tsx
 msgid "{pesos, plural, one {# peso} other {# pesos}}"
 msgstr "{pesos, plural, one {# peso} other {# pesos}}"
@@ -428,6 +436,18 @@ msgstr "A name can have at most 120 characters."
 msgid "A new link was sent. The old link no longer works."
 msgstr "A new link was sent. The old link no longer works."
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "A PNG or JPEG. A signature in dark ink on white paper prints best."
+msgstr "A PNG or JPEG. A signature in dark ink on white paper prints best."
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "A prescription can have at most 30 medicines."
+msgstr "A prescription can have at most 30 medicines."
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "A prescription has at most 3 header lines."
+msgstr "A prescription has at most 3 header lines."
+
 #: src/features/appointments/actions/CancelDialog.tsx
 msgid "A reason can have at most {MAX_REASON} characters."
 msgstr "A reason can have at most {MAX_REASON} characters."
@@ -448,6 +468,22 @@ msgstr "A stored signature is needed to sign with this prescription. Store one, 
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "A week can have at most {most} blocks of hours. This one has {count}."
 msgstr "A week can have at most {most} blocks of hours. This one has {count}."
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "A4 (210 × 297 mm)"
+msgstr "A4 (210 × 297 mm)"
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "A4 paper"
+msgstr "A4 paper"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "A5 (148 × 210 mm)"
+msgstr "A5 (148 × 210 mm)"
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "A5 paper"
+msgstr "A5 paper"
 
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "About {end}"
@@ -574,9 +610,17 @@ msgstr "Add history"
 msgid "Add hours on {day}"
 msgstr "Add hours on {day}"
 
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Add line"
+msgstr "Add line"
+
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Add medication"
 msgstr "Add medication"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Add medicine"
+msgstr "Add medicine"
 
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 msgid "Add practitioner"
@@ -732,6 +776,10 @@ msgstr "An earlier change to this consultation was not saved. Press Save diagnos
 msgid "An earlier change to this consultation was not saved. Press Save vital signs again."
 msgstr "An earlier change to this consultation was not saved. Press Save vital signs again."
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "An earlier change to this consultation was not saved. Try again."
+msgstr "An earlier change to this consultation was not saved. Try again."
+
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "An email address can have at most 254 characters."
 msgstr "An email address can have at most 254 characters."
@@ -832,6 +880,10 @@ msgstr "Arrived {start}"
 msgid "As much as the patient remembers."
 msgstr "As much as the patient remembers."
 
+#: src/features/prescriptions/SigningReadiness.tsx
+msgid "Ask a clinic admin to add it."
+msgstr "Ask a clinic admin to add it."
+
 #: src/features/clinical-summary/sections/AllergySection.tsx
 msgid "Ask the patient and record what they say."
 msgstr "Ask the patient and record what they say."
@@ -859,13 +911,26 @@ msgstr "Assessment"
 msgid "At most {0} characters."
 msgstr "At most {0} characters."
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "At most {limit} characters."
+msgstr "At most {limit} characters."
+
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
 msgid "At most {MAX_REASON} characters."
 msgstr "At most {MAX_REASON} characters."
 
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Back to {name}"
+msgstr "Back to {name}"
+
 #: src/features/auth/forgot-password-form.tsx
 msgid "Back to sign in"
 msgstr "Back to sign in"
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "Back to the consultation"
+msgstr "Back to the consultation"
 
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
 msgid "Back to the summary"
@@ -935,6 +1000,7 @@ msgstr "born {born}"
 #: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
+#: src/features/prescriptions/settings/PrescriptionSpecimen.tsx
 msgid "Branch"
 msgstr "Branch"
 
@@ -952,6 +1018,7 @@ msgid "Branches"
 msgstr "Branches"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Brand name"
 msgstr "Brand name"
 
@@ -991,6 +1058,7 @@ msgstr "Busiest clinics today (sample)"
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 #: src/features/practitioners/schedule/CopyHoursDialog.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
 #: src/features/services/form/NewServicePage.tsx
 #: src/features/services/record/EditService.tsx
 #: src/features/staff/invitations/InviteDialog.tsx
@@ -1158,6 +1226,10 @@ msgstr "Choose a day."
 msgid "Choose a new password"
 msgstr "Choose a new password"
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Choose a PNG or JPEG picture."
+msgstr "Choose a PNG or JPEG picture."
+
 #: src/features/appointments/form/PractitionerPicker.tsx
 msgid "Choose a practitioner"
 msgstr "Choose a practitioner"
@@ -1252,6 +1324,7 @@ msgid "City and province"
 msgstr "City and province"
 
 #: src/design-system/components/text-fields.tsx
+#: src/features/prescriptions/signature/SignaturePad.tsx
 msgid "Clear"
 msgstr "Clear"
 
@@ -1409,10 +1482,16 @@ msgstr "Contact"
 msgid "Contact email"
 msgstr "Contact email"
 
+#: src/features/clinic/branches/BranchForm.tsx
+#: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 msgid "Contact phone"
 msgstr "Contact phone"
+
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "Continued on the next page"
+msgstr "Continued on the next page"
 
 #: src/design-system/components/state-views.tsx
 #: src/features/consultations/record/NotSavedBox.tsx
@@ -1487,6 +1566,7 @@ msgid "Current"
 msgstr "Current"
 
 #: src/features/account/change-password-form.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "Current password"
 msgstr "Current password"
 
@@ -1588,6 +1668,10 @@ msgstr "Diagnosis"
 msgid "Diastolic (mmHg)"
 msgstr "Diastolic (mmHg)"
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Discard changes"
+msgstr "Discard changes"
+
 #: src/features/practitioners/form/use-practitioner-form.ts
 msgid "Display name"
 msgstr "Display name"
@@ -1604,6 +1688,42 @@ msgstr "Does not contain your email address"
 #: src/design-system/components/text-fields.tsx
 msgid "Done"
 msgstr "Done"
+
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "DRAFT – not a valid prescription"
+msgstr "DRAFT – not a valid prescription"
+
+#: src/features/prescriptions/editor/PrescriptionView.tsx
+msgid "Draft prescription: not issued until the consultation is signed."
+msgstr "Draft prescription: not issued until the consultation is signed."
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Draw"
+msgstr "Draw"
+
+#: src/features/prescriptions/signature/SignaturePad.tsx
+msgid "Draw your signature here"
+msgstr "Draw your signature here"
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Draw your signature or choose a picture first."
+msgstr "Draw your signature or choose a picture first."
+
+#: src/features/prescriptions/signature/SignaturePad.tsx
+msgid "Drawing area for your signature"
+msgstr "Drawing area for your signature"
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Drawing needs a finger, a pen or a mouse. If you cannot draw, upload a picture."
+msgstr "Drawing needs a finger, a pen or a mouse. If you cannot draw, upload a picture."
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Duration"
+msgstr "Duration"
+
+#: src/features/prescriptions/editor/PrescriptionView.tsx
+msgid "Duration: {duration}"
+msgstr "Duration: {duration}"
 
 #: src/features/home/HomePage.tsx
 msgid "Each place where you see patients is a branch."
@@ -1645,6 +1765,10 @@ msgstr "Edit patient"
 #: src/features/practitioners/form/EditPractitionerPage.tsx
 msgid "Edit practitioner"
 msgstr "Edit practitioner"
+
+#: src/features/prescriptions/SigningReadiness.tsx
+msgid "Edit practitioner profile"
+msgstr "Edit practitioner profile"
 
 #: src/features/practitioners/record/PractitionerActions.tsx
 msgid "Edit profile"
@@ -1793,6 +1917,10 @@ msgstr "Enter both blood pressure numbers, or neither."
 msgid "Enter how the name is printed."
 msgstr "Enter how the name is printed."
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Enter how to take it."
+msgstr "Enter how to take it."
+
 #: src/features/clinic/branches/BranchForm.tsx
 msgid "Enter the branch name."
 msgstr "Enter the branch name."
@@ -1819,12 +1947,17 @@ msgid "Enter the first name."
 msgstr "Enter the first name."
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Enter the generic name."
 msgstr "Enter the generic name."
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "Enter the last name."
 msgstr "Enter the last name."
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Enter the line or remove it."
+msgstr "Enter the line or remove it."
 
 #: src/features/account/change-email-form.tsx
 msgid "Enter the new email address."
@@ -1842,6 +1975,7 @@ msgstr "Enter the owner's full name."
 msgid "Enter the person's email address."
 msgstr "Enter the person's email address."
 
+#: src/features/clinic/branches/BranchForm.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 msgid "Enter the phone number with its country code, for example +639171234567."
 msgstr "Enter the phone number with its country code, for example +639171234567."
@@ -1886,6 +2020,7 @@ msgstr "Enter your name."
 
 #: src/features/account/change-email-form.tsx
 #: src/features/auth/login-form.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "Enter your password."
 msgstr "Enter your password."
 
@@ -1941,6 +2076,7 @@ msgstr "Family"
 #: src/features/patients/form/PatientFields.tsx
 #: src/features/patients/form/VersionConflictNotice.tsx
 #: src/features/patients/record/PatientPage.tsx
+#: src/features/prescriptions/print/SheetPage.tsx
 msgid "Female"
 msgstr "Female"
 
@@ -1956,6 +2092,10 @@ msgstr "Fixed price"
 #: src/features/clinical-summary/sections/AllergySection.tsx
 msgid "Food"
 msgstr "Food"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Footer note"
+msgstr "Footer note"
 
 #. placeholder {0}: request.name
 #: src/features/clinical-summary/ClinicalSummary.tsx
@@ -1979,9 +2119,22 @@ msgstr "For example follow-up or medical certificate. Not symptoms: every staff 
 msgid "For example Follow-up or Wound dressing"
 msgstr "For example Follow-up or Wound dressing"
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "For example: #21"
+msgstr "For example: #21"
+
 #: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "For example: 500 mg"
 msgstr "For example: 500 mg"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "For example: 7 days"
+msgstr "For example: 7 days"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "For example: capsule"
+msgstr "For example: capsule"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "For example: Metformin"
@@ -1990,6 +2143,10 @@ msgstr "For example: Metformin"
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "For example: Mother"
 msgstr "For example: Mother"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "For example: One capsule three times a day"
+msgstr "For example: One capsule three times a day"
 
 #: src/features/consultations/signing/AmendDialog.tsx
 msgid "For example: Patient corrected the history"
@@ -2016,6 +2173,10 @@ msgstr "For staff only, for example Duplicate record"
 msgid "Forgot your password?"
 msgstr "Forgot your password?"
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Form"
+msgstr "Form"
+
 #: src/features/services/form/ServiceForm.tsx
 #: src/features/services/ServicePrice.tsx
 msgid "Free"
@@ -2035,6 +2196,7 @@ msgid "Front desk notes (not medical)"
 msgstr "Front desk notes (not medical)"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Generic name"
 msgstr "Generic name"
 
@@ -2083,6 +2245,14 @@ msgstr "Guardian name"
 msgid "Guardian phone"
 msgstr "Guardian phone"
 
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Half letter (5.5 × 8.5 in)"
+msgstr "Half letter (5.5 × 8.5 in)"
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "half letter paper (5.5 × 8.5 in)"
+msgstr "half letter paper (5.5 × 8.5 in)"
+
 #: src/features/consultations/note/HandOver.tsx
 msgid "Hand over"
 msgstr "Hand over"
@@ -2090,6 +2260,14 @@ msgstr "Hand over"
 #: src/features/consultations/note/HandOver.tsx
 msgid "Handing over…"
 msgstr "Handing over…"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Header line {number}"
+msgstr "Header line {number}"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Header lines"
+msgstr "Header lines"
 
 #: src/features/consultations/vital-signs-display.ts
 msgid "Heart rate"
@@ -2153,6 +2331,10 @@ msgstr "Hospital stay"
 msgid "Hour"
 msgstr "Hour"
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "How do you want to add it?"
+msgstr "How do you want to add it?"
+
 #: src/features/practitioners/form/PractitionerFields.tsx
 msgid "How it is printed, for example Dra. Ana Cruz, MD"
 msgstr "How it is printed, for example Dra. Ana Cruz, MD"
@@ -2199,6 +2381,7 @@ msgid "Information"
 msgstr "Information"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Instructions"
 msgstr "Instructions"
 
@@ -2236,6 +2419,11 @@ msgstr "Invited by"
 msgid "Is this the same person?"
 msgstr "Is this the same person?"
 
+#. placeholder {0}: moment(issuedAt)
+#: src/features/prescriptions/editor/PrescriptionView.tsx
+msgid "Issued {0}"
+msgstr "Issued {0}"
+
 #: src/features/appointments/form/EditForm.tsx
 msgid "It can no longer be edited."
 msgstr "It can no longer be edited."
@@ -2252,7 +2440,12 @@ msgstr "It cannot be before the onset ({start})."
 msgid "It cannot be before the start ({start})."
 msgstr "It cannot be before the start ({start})."
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "It is placed on the prescriptions you sign. Prescriptions already issued keep the signature they were issued with."
+msgstr "It is placed on the prescriptions you sign. Prescriptions already issued keep the signature they were issued with."
+
 #: src/features/consultations/note/DiagnosesEditor.tsx
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "It is removed from this consultation."
 msgstr "It is removed from this consultation."
 
@@ -2300,6 +2493,10 @@ msgstr "Last name"
 msgid "Leave"
 msgstr "Leave"
 
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Leave a line to sign by hand"
+msgstr "Leave a line to sign by hand"
+
 #: src/features/clinic/branches/BranchForm.tsx
 msgid "Leave empty to use the clinic's time zone ({clinicTimeZone})."
 msgstr "Leave empty to use the clinic's time zone ({clinicTimeZone})."
@@ -2316,6 +2513,14 @@ msgstr "Leave without saving?"
 #: src/features/appointments/form/AppointmentFields.tsx
 msgid "Length: {lengthText}"
 msgstr "Length: {lengthText}"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Letter (8.5 × 11 in)"
+msgstr "Letter (8.5 × 11 in)"
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "letter paper (8.5 × 11 in)"
+msgstr "letter paper (8.5 × 11 in)"
 
 #: src/design-system/tv/tv-display.tsx
 msgid "Live"
@@ -2411,6 +2616,14 @@ msgstr "Loading the patient…"
 msgid "Loading the practitioner…"
 msgstr "Loading the practitioner…"
 
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Loading the prescription settings…"
+msgstr "Loading the prescription settings…"
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "Loading the prescription…"
+msgstr "Loading the prescription…"
+
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Loading the schedule…"
 msgstr "Loading the schedule…"
@@ -2419,6 +2632,10 @@ msgstr "Loading the schedule…"
 #: src/features/services/record/ServicePage.tsx
 msgid "Loading the service…"
 msgstr "Loading the service…"
+
+#: src/features/prescriptions/settings/PrescriptionSpecimen.tsx
+msgid "Loading the specimen…"
+msgstr "Loading the specimen…"
 
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 msgid "Loading the staff…"
@@ -2439,6 +2656,10 @@ msgstr "Loading users…"
 #: src/features/appointments/PatientVisits.tsx
 msgid "Loading visits…"
 msgstr "Loading visits…"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Loading your signature…"
+msgstr "Loading your signature…"
 
 #: src/app/App.tsx
 #: src/features/admin/overview/CountTile.tsx
@@ -2468,6 +2689,7 @@ msgstr "Make sure the name and time zone are right."
 #: src/features/patients/form/PatientFields.tsx
 #: src/features/patients/form/VersionConflictNotice.tsx
 #: src/features/patients/record/PatientPage.tsx
+#: src/features/prescriptions/print/SheetPage.tsx
 msgid "Male"
 msgstr "Male"
 
@@ -2512,6 +2734,22 @@ msgstr "Medication recorded."
 msgid "Medications"
 msgstr "Medications"
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "medicine {number}"
+msgstr "medicine {number}"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Medicine {number}"
+msgstr "Medicine {number}"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Medicine {number}: {partLabel}"
+msgstr "Medicine {number}: {partLabel}"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Medicines are printed in this order. Drug names are not checked against the patient’s allergies."
+msgstr "Medicines are printed in this order. Drug names are not checked against the patient’s allergies."
+
 #: src/design-system/patterns/app-shell.tsx
 msgid "Menu"
 msgstr "Menu"
@@ -2550,6 +2788,14 @@ msgstr "More"
 msgid "More actions"
 msgstr "More actions"
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Move down"
+msgstr "Move down"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Move up"
+msgstr "Move up"
+
 #: src/features/clinical-summary/sections/AllergySection.tsx
 msgid "Moved from the old allergies field. Check it with the patient, then mark it entered in error and record it properly."
 msgstr "Moved from the old allergies field. Check it with the patient, then mark it entered in error and record it properly."
@@ -2566,6 +2812,10 @@ msgstr "My appointments"
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "My schedule"
 msgstr "My schedule"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "My signature"
+msgstr "My signature"
 
 #: src/features/account/profile-name-form.tsx
 #: src/features/admin/users/UsersListPage.tsx
@@ -2771,6 +3021,10 @@ msgstr "No practitioner works at this branch"
 msgid "No practitioners yet"
 msgstr "No practitioners yet"
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "No prescription"
+msgstr "No prescription"
+
 #: src/design-system/components/select-fields.tsx
 msgid "No results"
 msgstr "No results"
@@ -2790,6 +3044,14 @@ msgstr "No service"
 #: src/features/services/list/ServicesPage.tsx
 msgid "No services yet"
 msgstr "No services yet"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "No signature stored"
+msgstr "No signature stored"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "No signature was stored."
+msgstr "No signature was stored."
 
 #: src/features/consultations/lists/ConsultationsPage.tsx
 msgid "No signed consultations"
@@ -2905,6 +3167,7 @@ msgstr "Not known"
 #: src/features/patients/record/PatientPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/practitioners/record/PractitionerPage.tsx
+#: src/features/prescriptions/print/SheetPage.tsx
 msgid "Not recorded"
 msgstr "Not recorded"
 
@@ -2941,6 +3204,7 @@ msgid "Not yet"
 msgstr "Not yet"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Notes"
 msgstr "Notes"
 
@@ -2955,6 +3219,7 @@ msgstr "Nothing shown here changed. Your text is still in its field: press Save 
 #: src/features/patients/form/EditPatientPage.tsx
 #: src/features/practitioners/form/EditPractitionerPage.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
 #: src/features/services/form/ServiceForm.tsx
 #: src/features/staff/members/EditMemberForm.tsx
 msgid "Nothing to change."
@@ -3151,6 +3416,12 @@ msgstr "Oxygen saturation"
 msgid "Oxygen saturation (%)"
 msgstr "Oxygen saturation (%)"
 
+#. placeholder {0}: page.number
+#. placeholder {1}: page.count
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "Page {0} of {1}"
+msgstr "Page {0} of {1}"
+
 #: src/design-system/components/pagination.tsx
 msgid "Page {page} of {totalPages}"
 msgstr "Page {page} of {totalPages}"
@@ -3162,6 +3433,10 @@ msgstr "Page not found"
 #: src/design-system/components/pagination.tsx
 msgid "Pagination"
 msgstr "Pagination"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Paper size"
+msgstr "Paper size"
 
 #: src/features/auth/login-form.tsx
 msgid "Password"
@@ -3176,6 +3451,7 @@ msgstr "Past consultations"
 #: src/features/appointments/form/PatientPicker.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/consultations/lists/ConsultationsPage.tsx
+#: src/features/prescriptions/print/SheetPage.tsx
 msgid "Patient"
 msgstr "Patient"
 
@@ -3234,6 +3510,14 @@ msgstr "Person"
 #: src/features/patients/record/PatientPage.tsx
 msgid "Phone"
 msgstr "Phone"
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Picture of your signature"
+msgstr "Picture of your signature"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Place the stored signature"
+msgstr "Place the stored signature"
 
 #: src/features/consultations/note/SoapNotes.tsx
 #: src/features/consultations/record/ChangedElsewhere.tsx
@@ -3318,6 +3602,50 @@ msgstr "Practitioners"
 msgid "PRC license number"
 msgstr "PRC license number"
 
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "PRC No. {prc}"
+msgstr "PRC No. {prc}"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+#: src/features/prescriptions/editor/PrescriptionView.tsx
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "Prescription"
+msgstr "Prescription"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Prescription removed."
+msgstr "Prescription removed."
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Prescription saved."
+msgstr "Prescription saved."
+
+#: src/features/practitioners/record/PractitionerPage.tsx
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+#: src/features/prescriptions/SigningReadiness.tsx
+msgid "Prescription settings"
+msgstr "Prescription settings"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Prescription settings saved."
+msgstr "Prescription settings saved."
+
+#: src/features/prescriptions/print/PrescriptionSheet.tsx
+msgid "Prescription sheet"
+msgstr "Prescription sheet"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Prescriptions {name} signs from now on will not carry it. Prescriptions already issued keep theirs."
+msgstr "Prescriptions {name} signs from now on will not carry it. Prescriptions already issued keep theirs."
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Prescriptions cannot be signed until a signature is stored or the hand line is chosen."
+msgstr "Prescriptions cannot be signed until a signature is stored or the hand line is chosen."
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Prescriptions you sign from now on will not carry it. Prescriptions already issued keep theirs."
+msgstr "Prescriptions you sign from now on will not carry it. Prescriptions already issued keep theirs."
+
 #: src/features/auth/verify-email-form.tsx
 msgid "Press the button to finish changing your email address. You will be signed out on every device and sign in again with the new address."
 msgstr "Press the button to finish changing your email address. You will be signed out on every device and sign in again with the new address."
@@ -3356,6 +3684,39 @@ msgstr "Primary"
 msgid "Primary diagnosis"
 msgstr "Primary diagnosis"
 
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "Print"
+msgstr "Print"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+#: src/features/prescriptions/editor/PrescriptionView.tsx
+msgid "Print prescription"
+msgstr "Print prescription"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Print the doctor’s hours at the branch"
+msgstr "Print the doctor’s hours at the branch"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Printed at the foot of the page, for example when to come back."
+msgstr "Printed at the foot of the page, for example when to come back."
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Printed below the medicines, for example a follow-up date."
+msgstr "Printed below the medicines, for example a follow-up date."
+
+#: src/features/clinic/branches/BranchForm.tsx
+msgid "Printed on this branch's prescriptions instead of the clinic's phone."
+msgstr "Printed on this branch's prescriptions instead of the clinic's phone."
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Printed under your name and specialization: a sub-specialty, an affiliation."
+msgstr "Printed under your name and specialization: a sub-specialty, an affiliation."
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "Prints on {pages} of {paper}."
+msgstr "Prints on {pages} of {paper}."
+
 #: src/features/clinic/ClinicTabs.tsx
 msgid "Profile"
 msgstr "Profile"
@@ -3366,6 +3727,10 @@ msgstr "Profile"
 #: src/features/patients/record/PatientPage.tsx
 msgid "Province"
 msgstr "Province"
+
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "PTR No. {ptr}"
+msgstr "PTR No. {ptr}"
 
 #: src/features/practitioners/form/use-practitioner-form.ts
 #: src/features/practitioners/record/PractitionerPage.tsx
@@ -3378,6 +3743,10 @@ msgstr "PTR number"
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Purpose of visit"
 msgstr "Purpose of visit"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Quantity"
+msgstr "Quantity"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Reaction"
@@ -3463,6 +3832,7 @@ msgstr "Relative: {relative}"
 
 #: src/features/consultations/intake/VitalSignsIntake.tsx
 #: src/features/consultations/note/DiagnosesEditor.tsx
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Remove"
 msgstr "Remove"
@@ -3479,14 +3849,44 @@ msgstr "Remove {name}"
 msgid "Remove {removingName}?"
 msgstr "Remove {removingName}?"
 
+#. placeholder {0}: index + 1
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Remove line {0}"
+msgstr "Remove line {0}"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Remove prescription"
+msgstr "Remove prescription"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Remove signature"
+msgstr "Remove signature"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Remove the signature of {name}?"
+msgstr "Remove the signature of {name}?"
+
 #: src/features/consultations/intake/VitalSignsIntake.tsx
 msgid "Remove these vital signs?"
 msgstr "Remove these vital signs?"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Remove this prescription?"
+msgstr "Remove this prescription?"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Remove your signature?"
+msgstr "Remove your signature?"
 
 #: src/features/staff/members/MemberStatusPill.tsx
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Removed"
 msgstr "Removed"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Replace signature"
+msgstr "Replace signature"
 
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "Resend"
@@ -3553,6 +3953,10 @@ msgstr "Role"
 msgid "Roles"
 msgstr "Roles"
 
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "Rx"
+msgstr "Rx"
+
 #: src/features/patients/form/DuplicateCandidates.tsx
 msgid "Same phone number"
 msgstr "Same phone number"
@@ -3615,9 +4019,25 @@ msgstr "Save name"
 msgid "Save new password"
 msgstr "Save new password"
 
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Save prescription"
+msgstr "Save prescription"
+
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Save schedule"
 msgstr "Save schedule"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Save settings"
+msgstr "Save settings"
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Save signature"
+msgstr "Save signature"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Save the prescription first. The printout shows what is saved."
+msgstr "Save the prescription first. The printout shows what is saved."
 
 #: src/features/consultations/intake/VitalSignsDialog.tsx
 msgid "Save vital signs"
@@ -3649,6 +4069,9 @@ msgstr "Saved at {time}"
 #: src/features/practitioners/form/EditPractitionerPage.tsx
 #: src/features/practitioners/form/NewPractitionerPage.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
 #: src/features/services/form/ServiceForm.tsx
 #: src/features/staff/members/EditMemberForm.tsx
 msgid "Saving…"
@@ -3723,6 +4146,10 @@ msgstr "Send confirmation link"
 msgid "Send invitation"
 msgstr "Send invitation"
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Send it again."
+msgstr "Send it again."
+
 #: src/features/auth/forgot-password-form.tsx
 msgid "Send me a link"
 msgstr "Send me a link"
@@ -3773,6 +4200,10 @@ msgstr "Set up your account"
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 msgid "Set when the clinic was created; it cannot be changed."
 msgstr "Set when the clinic was created; it cannot be changed."
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Settings"
+msgstr "Settings"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
 #: src/features/clinical-summary/sections/AllergySection.tsx
@@ -3854,6 +4285,10 @@ msgstr "Showing {from} to {to} of {totalItems}"
 msgid "Showing: {filterList}."
 msgstr "Showing: {filterList}."
 
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "Sig: {instructions}"
+msgstr "Sig: {instructions}"
+
 #: src/features/consultations/signing/SignButton.tsx
 msgid "Sign"
 msgstr "Sign"
@@ -3891,6 +4326,24 @@ msgstr "Sign the consultation of {name}?"
 #: src/features/admin/overview/SampleActivity.tsx
 msgid "Sign-ins today"
 msgstr "Sign-ins today"
+
+#: src/features/prescriptions/print/SheetPage.tsx
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Signature"
+msgstr "Signature"
+
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "Signature of {signer}"
+msgstr "Signature of {signer}"
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Signature removed."
+msgstr "Signature removed."
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Signature stored."
+msgstr "Signature stored."
 
 #: src/features/consultations/lists/ConsultationsPage.tsx
 #: src/features/consultations/StatusLabel.tsx
@@ -3968,6 +4421,10 @@ msgstr "Someone else changed this while you were working. Please reload it and t
 msgid "Someone else saved changes to this patient while you were editing"
 msgstr "Someone else saved changes to this patient while you were editing"
 
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Someone else saved these settings first."
+msgstr "Someone else saved these settings first."
+
 #: src/features/auth/verify-email-form.tsx
 msgid "Someone else started using this address. Your email was not changed."
 msgstr "Someone else started using this address. Your email was not changed."
@@ -4004,6 +4461,14 @@ msgstr "Sorted descending"
 #: src/features/practitioners/record/PractitionerPage.tsx
 msgid "Specialization"
 msgstr "Specialization"
+
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "Specimen"
+msgstr "Specimen"
+
+#: src/features/prescriptions/print/SheetPage.tsx
+msgid "SPECIMEN – not a valid prescription"
+msgstr "SPECIMEN – not a valid prescription"
 
 #: src/features/shell/AuthenticatedShell.tsx
 #: src/features/staff/members/StaffListPage.tsx
@@ -4113,7 +4578,25 @@ msgstr "Stopped {stoppedOn}"
 msgid "Stopped on"
 msgstr "Stopped on"
 
+#: src/features/prescriptions/signature/MySignature.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Store a signature"
+msgstr "Store a signature"
+
+#: src/features/prescriptions/SigningReadiness.tsx
+msgid "Store a signature, or choose to sign by hand in the prescription settings."
+msgstr "Store a signature, or choose to sign by hand in the prescription settings."
+
+#: src/features/prescriptions/SigningReadiness.tsx
+msgid "Store a signature, or choose to sign by hand in the prescription settings. Nothing was signed."
+msgstr "Store a signature, or choose to sign by hand in the prescription settings. Nothing was signed."
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Stored {date}"
+msgstr "Stored {date}"
+
 #: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Strength"
 msgstr "Strength"
 
@@ -4195,6 +4678,10 @@ msgstr "Temperature (°C)"
 #: src/design-system/components/date-fields.tsx
 msgid "That date does not exist."
 msgstr "That date does not exist."
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "That file could not be read as a picture. Choose another."
+msgstr "That file could not be read as a picture. Choose another."
 
 #: src/features/account/change-email-form.tsx
 msgid "That is already your email address."
@@ -4282,6 +4769,22 @@ msgstr "The password is incorrect."
 msgid "The password must not contain your email address."
 msgstr "The password must not contain your email address."
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "The picture could not be used. Use a PNG or JPEG."
+msgstr "The picture could not be used. Use a PNG or JPEG."
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "The picture is too large. It can be at most 200 KB."
+msgstr "The picture is too large. It can be at most 200 KB."
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "The picture is too small. It must be at least 100 × 30 pixels."
+msgstr "The picture is too small. It must be at least 100 × 30 pixels."
+
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "The picture must be 100 to 2,000 pixels wide and 30 to 1,000 pixels tall."
+msgstr "The picture must be 100 to 2,000 pixels wide and 30 to 1,000 pixels tall."
+
 #: src/api/error-messages.ts
 msgid "The practitioner already has an appointment at that time. Choose another time or practitioner."
 msgstr "The practitioner already has an appointment at that time. Choose another time or practitioner."
@@ -4330,13 +4833,29 @@ msgstr "The set was not removed. {reason}"
 msgid "The settings below are missing or not valid. Ask the person who installed the app to fix them."
 msgstr "The settings below are missing or not valid. Ask the person who installed the app to fix them."
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "The signature that will be stored"
+msgstr "The signature that will be stored"
+
+#: src/features/prescriptions/settings/PrescriptionSpecimen.tsx
+msgid "The specimen shows the saved settings."
+msgstr "The specimen shows the saved settings."
+
 #: src/features/consultations/vital-sign-rules.ts
 msgid "The systolic number must be higher than the diastolic."
 msgstr "The systolic number must be higher than the diastolic."
 
+#: src/features/prescriptions/settings/PrescriptionSpecimen.tsx
+msgid "There is no branch to show a specimen for."
+msgstr "There is no branch to show a specimen for."
+
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "There is no branch to show hours for."
 msgstr "There is no branch to show hours for."
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "There is no prescription to print."
+msgstr "There is no prescription to print."
 
 #: src/features/admin/overview/SampleActivity.tsx
 msgid "These figures are examples. Real numbers will appear here once the platform reports them."
@@ -4457,6 +4976,10 @@ msgstr "This consultation"
 msgid "This consultation is signed or voided and can no longer change. Add an amendment instead."
 msgstr "This consultation is signed or voided and can no longer change. Add an amendment instead."
 
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "This consultation was voided, so its prescription cannot be printed."
+msgstr "This consultation was voided, so its prescription cannot be printed."
+
 #: src/features/clinical-summary/summary-errors.ts
 msgid "This entry changed meanwhile. Check it, then try again."
 msgstr "This entry changed meanwhile. Check it, then try again."
@@ -4472,6 +4995,10 @@ msgstr "This invitation is no longer in your clinic."
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "This invitation was already accepted or revoked."
 msgstr "This invitation was already accepted or revoked."
+
+#: src/features/prescriptions/print/PrescriptionPrintPage.tsx
+msgid "This is a preview of the saved prescription. It prints marked as not valid until the consultation is signed."
+msgstr "This is a preview of the saved prescription. It prints marked as not valid until the consultation is signed."
 
 #: src/features/auth/login-form.tsx
 msgid "This is a shared computer"
@@ -4581,6 +5108,14 @@ msgstr "This practitioner can no longer be chosen."
 #: src/features/practitioners/record/PractitionerPage.tsx
 msgid "This practitioner is inactive."
 msgstr "This practitioner is inactive."
+
+#: src/features/prescriptions/SigningReadiness.tsx
+msgid "This prescription needs the PRC licence number on the practitioner profile."
+msgstr "This prescription needs the PRC licence number on the practitioner profile."
+
+#: src/features/prescriptions/SigningReadiness.tsx
+msgid "This prescription needs the PRC licence number on the practitioner profile. Nothing was signed."
+msgstr "This prescription needs the PRC licence number on the practitioner profile. Nothing was signed."
 
 #: src/features/clinical-summary/record/NoKnownAllergies.tsx
 msgid "This records that the patient was asked and has no known allergies."
@@ -4745,6 +5280,10 @@ msgstr "Upcoming"
 msgid "Updated {lastUpdated}"
 msgstr "Updated {lastUpdated}"
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Upload a picture"
+msgstr "Upload a picture"
+
 #: src/features/account/change-email-form.tsx
 msgid "Use a different address"
 msgstr "Use a different address"
@@ -4888,6 +5427,7 @@ msgid "We also check that it is not a very common password."
 msgstr "We also check that it is not a very common password."
 
 #: src/features/account/change-email-form.tsx
+#: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "We ask for it to be sure it is you."
 msgstr "We ask for it to be sure it is you."
 
@@ -5009,6 +5549,10 @@ msgstr "What the patient reports."
 msgid "What you find on examination."
 msgstr "What you find on examination."
 
+#: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
+msgid "What you typed is still here. Check it, then save again."
+msgstr "What you typed is still here. Check it, then save again."
+
 #: src/lib/leave-guard.tsx
 msgid "What you typed will be lost."
 msgstr "What you typed will be lost."
@@ -5048,6 +5592,10 @@ msgstr "Working hours on a day"
 #: src/features/appointments/form/PractitionerPicker.tsx
 msgid "Works at {name}"
 msgstr "Works at {name}"
+
+#: src/features/prescriptions/editor/PrescriptionEditor.tsx
+msgid "Write a prescription"
+msgstr "Write a prescription"
 
 #: src/features/consultations/signing/AmendDialog.tsx
 msgid "Write the correction."
@@ -5216,6 +5764,10 @@ msgstr "Your password was changed. Your other devices were signed out; this one 
 msgid "Your password was saved. Sign in with your new password."
 msgstr "Your password was saved. Sign in with your new password."
 
+#: src/features/prescriptions/signature/SignatureDialog.tsx
+msgid "Your practitioner profile is not active, so a signature cannot be stored."
+msgstr "Your practitioner profile is not active, so a signature cannot be stored."
+
 #: src/features/auth/login-form.tsx
 msgid "Your session ended. Please sign in again."
 msgstr "Your session ended. Please sign in again."
@@ -5223,3 +5775,7 @@ msgstr "Your session ended. Please sign in again."
 #: src/api/error-messages.ts
 msgid "Your session needs to be renewed. Please try again."
 msgstr "Your session needs to be renewed. Please try again."
+
+#: src/features/prescriptions/signature/MySignature.tsx
+msgid "Your stored signature"
+msgstr "Your stored signature"

@@ -1,6 +1,6 @@
 # Phase 10: Consultations and medical records
 
-Status: **in progress**: 10.0 and 10.1 built (2026-11-29), 10.2 to 10.5 built (2026-11-30), see "As Built"; the end-to-end milestone M6 passed on Chromium against the real API (2026-12-15, "As Built"). **10.6 (P10-23 to P10-25) and 10.7 (P10-26 to P10-29) were approved and built 2026-12-01.** **10.8 to 10.12, the patient's clinical summary (backend 5.4a, P10-30 to P10-46), were approved 2026-12-16 with the recommended answers to Q43 to Q49; 10.8 (2026-12-16) and 10.9 to 10.12 (2026-12-17) are built, see "As Built"; their end-to-end milestone M14 is not done.** Written and **approved by the product owner** 2026-11-29, including every decision and the default answers to Q37 to Q40 (§11). Backend: **partly available**. Backend Phase 5, sub-phase **5.4 "Consultations"**, shipped: starting a consultation, intake and vital signs, the four SOAP notes with server-side autosave, diagnoses, sign, amend, void, the record and a patient's history ([docs/consultations-integration.md](../docs/consultations-integration.md), [docs/clinical-integration.md](../docs/clinical-integration.md) §5.4, [docs/error-codes.md](../docs/error-codes.md) "Phase 5.4 codes", `docs/openapi.json`, now **82 operations**, tag `encounters`). **Prescriptions and the ICD-10 code search (backend 5.5) have since shipped in the backend** (checked 2026-12-15 in its repository: 92 operations in its `docs/openapi.json`, 10 more than the 82 of this app's copy, which has not been synced). This app does not use them yet: they are added to this plan as 10.13 onward when they are planned (the slot was 10.8 onward until the clinical summary took 10.8 to 10.12). Depends on Phase 6 (the patient page, the opened-clinic rule P6-4, `LeaveGuard`), Phase 7 (the directory and practitioner pickers) and Phase 9 (the appointment page, the day view, `useKeptForClinic`, `ChangedMeanwhile`).
+Status: **in progress**: 10.0 and 10.1 built (2026-11-29), 10.2 to 10.5 built (2026-11-30), see "As Built"; the end-to-end milestone M6 passed on Chromium against the real API (2026-12-15, "As Built"). **10.6 (P10-23 to P10-25) and 10.7 (P10-26 to P10-29) were approved and built 2026-12-01.** **10.8 to 10.12, the patient's clinical summary (backend 5.4a, P10-30 to P10-46), were approved 2026-12-16 with the recommended answers to Q43 to Q49; 10.8 (2026-12-16) and 10.9 to 10.12 (2026-12-17) are built, see "As Built"; their end-to-end milestone M14 is not done.** **10.13 to 10.17, prescriptions (backend 5.5a to 5.5c, P10-47 to P10-64), were approved 2026-12-17 with the recommended answers to Q50 to Q56; 10.13 and 10.14 are built (2026-12-17, see "As Built"), 10.15, 10.16 and 10.17 (2026-12-17); their end-to-end milestone M20 passed on Chromium (2026-12-17). 10.14's printout took 3 pages for one medicine; its rework, 10.14a ([10-prescription-print.md](10-prescription-print.md)), is built (2026-12-17). M20 passed.** Written and **approved by the product owner** 2026-11-29, including every decision and the default answers to Q37 to Q40 (§11). Backend: **partly available**. Backend Phase 5, sub-phase **5.4 "Consultations"**, shipped: starting a consultation, intake and vital signs, the four SOAP notes with server-side autosave, diagnoses, sign, amend, void, the record and a patient's history ([docs/consultations-integration.md](../docs/consultations-integration.md), [docs/clinical-integration.md](../docs/clinical-integration.md) §5.4, [docs/error-codes.md](../docs/error-codes.md) "Phase 5.4 codes", `docs/openapi.json`, now **82 operations**, tag `encounters`). **Backend 5.4a (the clinical summary) and 5.5 (prescriptions, templates, signatures, the ICD-10 code search) are in this app's copy of the contract** since `npm run api:sync` of 2026-12-16 (105 operations; the 13 of the summary are used by 10.9 to 10.12). Prescriptions are planned here as 10.13 to 10.17 ([docs/prescriptions-integration.md](../docs/prescriptions-integration.md)); the ICD-10 code search is not planned (P10-64). Depends on Phase 6 (the patient page, the opened-clinic rule P6-4, `LeaveGuard`), Phase 7 (the directory and practitioner pickers) and Phase 9 (the appointment page, the day view, `useKeptForClinic`, `ChangedMeanwhile`).
 
 **Numbering.** "Phase 10" and "10.x" are the frontend's; "5.4" and "5.5" are the **backend's** sub-phases. The API calls a consultation an **encounter**; the screens say **Consultation** and the code uses `encounter` only where it names the API (paths, types, hooks).
 
@@ -19,8 +19,14 @@ Status: **in progress**: 10.0 and 10.1 built (2026-11-29), 10.2 to 10.5 built (2
 | 10.10 Reading the clinical summary (built 2026-12-17) | M11 | doctor, nurse (`encounters.read`) | The summary on the patient page and at the top of the consultation page: the three allergy states, severe allergies, moved allergies marked "needs review", conditions, medications, history |
 | 10.11 Recording in the summary (built 2026-12-17) | M12 | doctor, nurse (`encounters.intake`); doctor (`encounters.document`) for conditions | Add allergy, medication, history; add condition; **No known allergies** |
 | 10.12 Status changes in the summary (built 2026-12-17) | M13 | doctor (`encounters.document`) | No longer applies, resolved, stopped, entered in error; **Show entries entered in error** |
+| 10.13 Writing the prescription (built 2026-12-17) | M15 | doctor (`encounters.document`); read-only for `encounters.read` | A **Prescription** section in the consultation: medicines in print order, notes, save and remove through the write queue; once signed, its number and issue time |
+| 10.14 Printing (built 2026-12-17) | M16 | doctor, nurse (`encounters.read`) | **Print prescription**: a print page (one logged read), the sheet laid out from the API's data, sized by paper, drafts marked "not a valid prescription" |
+| 10.14a One-page prescription print (built, [10-prescription-print.md](10-prescription-print.md)) | its own | doctor, nurse (`encounters.read`) | The sheet laid out to fit one page (doctor and clinic side by side, compact medicines, print type sizes), no blank or wrong-size pages, more complete pages only when needed |
+| 10.15 Prescription settings (built) | M17 | the doctor themselves; owner, clinic admin (`practitioners.manage`) | Each doctor's template (header lines, footer note, hours, signature or hand line, paper) with a live specimen; the branch's phone on the branch form |
+| 10.16 The doctor's signature (built) | M18 | the doctor themselves (`encounters.sign`); removing also `practitioners.manage` | **My signature**: draw or upload, password again, replace, remove; an admin removes a departed doctor's without seeing it |
+| 10.17 Signing with a prescription (built) | M19 | doctor (`encounters.sign`) | The two new sign refusals lead to their fix; a warning before **Sign** when the signature or PRC number is missing |
 
-End-to-end runs for 10.0 to 10.7 are milestone M6; for the clinical summary (10.8 to 10.12), milestone M14 (planned).
+End-to-end runs for 10.0 to 10.7 are milestone M6; for the clinical summary (10.8 to 10.12), milestone M14 (planned); for prescriptions (10.13 to 10.17), milestone M20 (built).
 
 ## 1. Objectives
 
@@ -55,7 +61,7 @@ End-to-end runs for 10.0 to 10.7 are milestone M6; for the clinical summary (10.
 | P10-19 | _Replaced by P10-26 to P10-29 (10.7)._ **Unsigned consultations** (`/consultations`): drafts of one practitioner (`GET /encounters?practitionerMembershipId=&status=draft`, not logged), starting on the signed-in person's own when they are a practitioner, else on "Choose a practitioner". Rows: patient, started (date and time), practitioner; each opens the consultation. No clinical text. | The guide: "My unsigned consultations"; nurses help doctors close their drafts. |
 | P10-20 | **The appointment page** shows a **Consultation** line for people with `encounters.read`: **Open consultation** when `GET /encounters?appointmentId=` finds one (not logged), or **Start consultation** (P10-5) when it is checked in and the person has `encounters.intake`. The day view shows **Start consultation** on checked-in rows without asking per row whether one exists: the start page decides (P10-5). | One request per opened appointment; never one per row. |
 | P10-21 | **Privacy rules for clinical text:** never in the address, a page title, a toast, a log, an error report or browser storage; toasts say "Consultation signed.", never content. Clinical text is never put in the query cache of a list. The inactivity sign-out (Phase 3, not built yet) must flush or discard pending saves before signing out; until it exists, a shared computer relies on the server draft. | plan.md §11 Privacy; the guide: "the server-side draft is the copy". |
-| P10-22 | **Not built here:** prescriptions and the ICD-10 code search (backend 5.5; 10.13 onward), printing a consultation note (Q40), attachments and dangerous-drug prescriptions (not planned by the backend), a reminder for drafts left unsigned and backdated consultations (backend TODO-LATER L-33, L-34), a consultation without an appointment (Q38), the queue (Phase 11). | Not in the API, or a later phase. |
+| P10-22 | **Not built here:** the ICD-10 code search (backend 5.5, P10-64; prescriptions are planned as 10.13 to 10.17), printing a consultation note (Q40), attachments and dangerous-drug prescriptions (not planned by the backend), a reminder for drafts left unsigned and backdated consultations (backend TODO-LATER L-33, L-34), a consultation without an appointment (Q38), the queue (Phase 11). | Not in the API, or a later phase. |
 | P10-23 | **A "Past consultations" section on the consultation page**, below **Allergies**, for every status of the open record. It reads nothing until **Show past consultations** is pressed (P10-2), then lists the patient's consultations with `GET /patients/:patientId/encounters`, newest first, **5 a page**, voided ones left out. Each entry: date and time in its branch's zone, branch, practitioner, status, chief complaint, diagnoses (primary first), amendment count. The open record is in the API's list: it shows as one line, **This consultation**, with nothing to open, so the page counts stay true. When it is the only one: "No past consultations". **Hide** closes the section without forgetting what was read, so showing it again reads nothing. | A doctor needs earlier visits while writing today's. Five keeps today's note close. |
 | P10-24 | **A past record is read in place:** **View** on an entry opens it under the entry (one open at a time), read-only: chief complaint, vital signs, the four notes, diagnoses, amendments, signature, in its own branch's zone. It is `GET /encounters/:id`, **logged**, made only when **View** is pressed; **Hide record** drops it, and viewing it again reads and logs again (P10-2). No link leaves the page, nothing in it can be edited, signed or amended, and it never touches the open record's autosave or write queue (Q41). | The note stays on the page, with no dialog trapping the focus; leaving would hide what is being written. |
 | P10-25 | **Privacy and accessibility of the past record:** nothing of it is kept after it is hidden (`gcTime: 0`), copied into the open note, or put in the address or title. Its headings sit one level below the section's and name the visit ("Plan, 3 Nov 2026"), so no two regions on the page share a name. Focus moves to the opened record's heading, and back to **View** on **Hide record**. | One page now holds two records: they must not be confused. |
@@ -80,12 +86,31 @@ End-to-end runs for 10.0 to 10.7 are milestone M6; for the clinical summary (10.
 | P10-44 | _Built (10.12)._ **Show entries entered in error** is a checkbox that reads the summary again with `includeEnteredInError=true` (another logged read); those entries are struck through **and** say "Entered in error" with the reason, never style alone. | The guide, parts A and D. |
 | P10-45 | _Built (10.9 to 10.12)._ **Errors** (the guide, part E): `VALIDATION_FAILED` on its fields; `NOT_FOUND`, "We could not find this entry." and the summary read again; `CONFLICT_UNIQUE`, "Already on the list: {existing entry}" (found in the summary, letter case ignored); `CONFLICT` and `VERSION_CONFLICT`, the summary read again with "This entry changed meanwhile. Check it, then try again."; `PATIENT_ARCHIVED`, the API's message; `FORBIDDEN`, "You cannot change this part of the clinical summary."; idempotency codes as everywhere; a failed read as P10-40. On an archived patient (patient page) the add and change controls are hidden. | The guide, part E. |
 | P10-46 | _Built (10.8 and 10.10)._ **P10-7's allergies are replaced:** they were read from `GET /patients/:patientId` (not logged, needing `patients.read`); they now come from the summary (logged, needing `encounters.read`). So opening a consultation causes two logged reads (the record and the summary), and the consultation page no longer reads the patient record. Summary writes from the consultation page do not go through its write queue: they change the patient, not the consultation's `version`. | Allergies left the patient in backend 5.4a and became clinical data. |
+| P10-47 | _Planned (10.13 to 10.17)._ **Where prescriptions belong:** in this plan, because a prescription lives inside a consultation (its `version`, write queue and sign rules apply). The two consultation writes (`PUT`/`DELETE /encounters/:encounterId/prescription`) join `consultations/api/encounters.ts` and the write queue, because they answer with the consultation and move its `version`; the screens are a feature of their own, `src/features/prescriptions/` (editor, print, settings, signature), because the practitioner pages use them too. Order: the guide's P1 (10.13), P3 (10.14), P4 (10.15), P5 (10.16), then P2 (10.17), so each sign refusal can link to the page that fixes it. Until 10.17, a refusal shows P10-33's messages and nothing is signed. | The guide, part G: the frontend decides the order and the split. |
+| P10-48 | _Built (10.13)._ **The editor** (Q51): a **Prescription** section on the consultation page after **Diagnoses**, for a draft and `encounters.document`. Without one: "No prescription" and **Write a prescription**. Each medicine is a group ("Medicine 1") with **Generic name** (required, at most 200), **Brand name** (200), **Strength** (50, hint "For example: 500 mg"), **Form** (50, "capsule"), **Quantity** (50, "#21"), **Instructions** (required, at most 500, "For example: One capsule three times a day"), **Duration** (100, "7 days"). **Add medicine** (up to 30, then it says why), **Move up** and **Move down** (buttons, with "medicine 2" for a screen reader; no dragging), **Remove** on each medicine while there are two or more (no confirmation: nothing is sent until saved); **Notes** (at most 1 000, kept as typed, hint "Printed below the medicines, for example a follow-up date"). Limits are checked before sending, never by cutting what is typed. A line says "Medicines are printed in this order. Drug names are not checked against the patient’s allergies." Drug names are free text: no list to search (L-39) and no allergy check (L-45); the clinical summary at the top of the page already shows allergies and current medications. | The guide, part A. |
+| P10-49 | _Built (10.13)._ **Saving** (Q52): **Save prescription** (a secondary button: the page's primary action stays **Sign consultation**) sends the whole list in screen order and the notes (`PUT` replaces both); **Remove prescription** asks first and sends `DELETE`. Both go through the consultation's write queue (P10-3, `writes.savePrescription`, `writes.removePrescription`), so they wait for a note save in flight, and the answer replaces the record. **Discard changes** goes back to what is saved (or to "No prescription"). A started prescription counts as a change only once something is typed in it. Unsaved changes register with the page's writes: **Sign** then stops with the existing "Some of what you typed is not saved." (signing never saves a prescription the doctor did not save), and leaving asks first (`LeaveGuard`). Toasts: "Prescription saved.", "Prescription removed.", never a drug name. | The guide: "queue a prescription save behind any other write in flight"; an empty list is refused, so removing is its own action. |
+| P10-50 | _Built (10.13)._ **Editor errors:** `VALIDATION_FAILED` details (`items[1].instructions`) are turned into the form's field names (`items.1.instructions`) and labels ("Medicine 2: Instructions"), each message under its field and in the error summary, as the diagnosis dialog does (plain state, no form library); `RECORD_FINALIZED` and `VERSION_CONFLICT` as P10-10 and P10-9 through the queue, with the unsaved medicines kept as text to copy in the page's **Not saved** box (the editor registers like the autosaved fields); `NOT_FOUND` on remove reads the record again; anything else, `403` included, the shared save failure (`SaveFailure`). | The guide, part F. |
+| P10-51 | _Built (10.13)._ **Read-only prescription** (everyone with `encounters.read`, and the doctor once signed): the medicines in order, the generic name first and the brand below it in parentheses, then strength, form, quantity, instructions, duration; the notes. A draft's says "Draft prescription: not issued until the consultation is signed."; a signed one shows its `prescriptionNumber` and "Issued {date and time}" in the branch's zone. Nothing is shown when there is none and the person cannot write one. The past record (P10-24) shows it too. | The guide, part A: `prescriptionNumber` and `issuedAt` are `null` until signing. |
+| P10-52 | _Built (10.14)._ **Print prescription** (secondary) in the section, for `encounters.read`, when there is a saved prescription and the consultation is not voided (with unsaved changes the button says "Save the prescription first. The printout shows what is saved.", because the draft preview is the saved prescription; the past record shows none). It opens `/consultations/$encounterId/prescription` (ids only; tab title "Prescription"), which makes the one logged read when it opens, because the press asked for it: never prefetched, `gcTime: 0`, `retry: false`, no refetch. The page shows the sheet, **Print** (primary, the browser's print dialog) and **Back to the consultation**. `404`: "There is no prescription to print."; `409 CONFLICT`: "This consultation was voided, so its prescription cannot be printed."; `500`: the error with request id and **Try again**. The answer lives in that page's state only. | The guide, part C: "Every call is logged … fetch it when the user asks to print." |
+| P10-53 | _Built (10.14)._ **The sheet** (`SheetPage`, shown by `PrescriptionPages`/`PrescriptionSheet`, one component for printing and the specimen) follows the guide's layout table: header (clinic, branch, address, phone, email, doctor, specialization, header lines, hours), number, patient (name, age, sex, address, date), the Rx sign (an inline SVG, not a font glyph), medicines, notes, footer (footer note, signature area, doctor, PRC, PTR). A `null` line is left out. `patient.date` is a calendar date shown as given, never converted. Signature area: `embedded`, the image (`data:` URL, which the CSP allows) at most `widthPx` by `heightPx`; `wet`, a line to sign on; `none`, nothing. A draft says "DRAFT – not a valid prescription" at the top, across the sheet and in the footer, a specimen "SPECIMEN – not a valid prescription"; neither shows a number. | The guide, "Laying out the page". |
+| P10-54 | _Built (10.14)._ **How it prints** (Q50): the browser's print dialog with a static print stylesheet: `@media print` hides the app shell and everything but the sheet; the paper size comes from CSS named pages (one per `paperSize`: `half_letter` 5.5 × 8.5 in, `a5`, `letter`, `a4`), applied to the whole document with `html:has(...)`; the sheet is a page box of the paper's size and its text uses print sizes in points (10.14a). It is one page whenever it fits, and more complete pages when not. No PDF library, no generated file. The page also says which paper to use and how many pages it prints on ("Prints on 1 page of half letter paper (5.5 × 8.5 in)."), in case a browser ignores the size. | No file with patient data left in Downloads; no large library in the chunk; no runtime styles (CSP). |
+| P10-55 | _Built (10.15)._ **Prescription settings** (Q54): a page `/practitioners/$profileId/prescriptions`, "Prescription settings", linked from the practitioner page (and so from **My schedule**) for the doctor themselves (their `practitionerProfileId`, with `encounters.sign`) or with `practitioners.manage`. Anyone else gets no link, and the address shows "no access" without asking. Form: **Header lines** (0 to 3, each 1 to 120, **Add line**, **Remove**), **Footer note** (300), **Print the doctor's hours at the branch**, **Signature** (radio: "Place the stored signature" or "Leave a line to sign by hand"), **Paper size** (Half letter (5.5 × 8.5 in), A5, Letter, A4). Save sends the whole template with the `version` read (`0` creates it); a save that changes nothing is not sent; `409 VERSION_CONFLICT` reads it again and says "Someone else saved these settings first." with the typed values kept. Toast "Prescription settings saved." The template is not a medical record: ordinary query rules, keyed by clinic and profile. | The guide, part D. |
+| P10-56 | _Built (10.15)._ **Warning:** while "Place the stored signature" is saved and `hasActiveSignature` is false, the page says "Prescriptions cannot be signed until a signature is stored or the hand line is chosen." (shown to the doctor and to anyone who manages practitioners; for the doctor themselves it links to **My signature**). | The guide: warn in the settings. |
+| P10-57 | _Built (10.15)._ **The specimen** below the form: the sheet (P10-53) from `…/prescription-template/preview?branchId=`, with a **Branch** select of the doctor's branches (the ones their schedule names; with no schedule, every active branch), starting on the first. It is read when the page opens, after each save and when the branch changes (not logged; it can carry the signature image, so it is dropped the moment nothing shows it), and says "The specimen shows the saved settings." | The guide: it reads the saved template, not unsaved form values. |
+| P10-58 | _Built (10.15)._ **The branch's phone:** the branch form gains **Contact phone** (optional, E.164, checked with the clinic profile's `contact-phone.ts`, which moves to `src/features/clinic/contact-phone.ts` now it has a second user), hint "Printed on this branch's prescriptions instead of the clinic's phone."; blank sends `null` on edit. The branch page shows it. `branches.manage`, as the form already needs. | The guide: "No branch form edits the branch's `contactPhone`." |
+| P10-59 | _Built (10.16)._ **My signature** (Q53): a section of the prescription settings page shown only to the doctor themselves with `encounters.sign`. Read when the page opens (`gcTime: 0`, no refetch, never prefetched): the image with "Stored {date}", or "No signature stored". **Store a signature** or **Replace signature** opens a dialog: **Draw** (a canvas for finger, pen or mouse, with **Clear**) or **Upload a picture** (PNG or JPEG, turned into a PNG in the browser and scaled into 100 to 2 000 by 30 to 1 000 px and under 200 KB, shown before saving). Drawing needs a dragging motion, so the upload is the alternative a keyboard or single-pointer user has (WCAG 2.5.7). Then **Current password** and **Save signature**. The image and the password live only in the dialog's state, cleared when it closes. Toast "Signature stored." | The guide, part E: "the most sensitive image in the system". |
+| P10-60 | _Built (10.16)._ **Signature errors and removal:** `PASSWORD_INCORRECT` under the password (emptied); `imageBase64` problems (`INVALID_FORMAT`, `TOO_LONG`, `OUT_OF_RANGE`) under the picture; `429 RATE_LIMITED` "Too many attempts. Try again in {n} minutes." from `Retry-After`; `NOT_A_PRACTITIONER` its message; `CONFLICT` "Send it again.". **Remove signature** asks first and sends `DELETE`: for the doctor themselves, and for `practitioners.manage` on the same page when the template's `hasActiveSignature` is true (the image is never read for them); `404` reads again. Toast "Signature removed." | The guide, parts E and F. |
+| P10-61 | **Sign refusals** (the sign button, P10-15): `422 PRESCRIBER_DETAILS_MISSING`, "This prescription needs the PRC licence number on the practitioner profile. Nothing was signed.", with **Edit practitioner profile** for `practitioners.manage`, otherwise "Ask a clinic admin to add it."; `422 SIGNATURE_MISSING`, "Store a signature, or choose to sign by hand in the prescription settings. Nothing was signed.", with **Prescription settings**. The draft and its `version` are unchanged, so the doctor signs again after the fix. | The guide, part B: on either `422` nothing was signed. |
+| P10-62 | **Warn before Sign** (Q55): on a draft with a saved prescription, for its own practitioner, the page reads the doctor's template (`embedSignature`, `hasActiveSignature`) and practitioner profile (`prcLicenseNumber`), neither logged, and shows P10-61's text and link above **Sign consultation** when one would refuse. The button stays usable: the server decides. | Avoids a failed sign; the guide suggests it. |
+| P10-63 | _Planned (10.13 to 10.17)._ **Privacy:** the print answer and the signature image never go in browser storage, a long-lived cache, the address, a title, a toast or a log; leaving the print page or closing the signature dialog drops them. The prescription inside the consultation follows P10-2 and P10-21. | The guide: "Do not keep the answer … `Cache-Control: no-store`"; "Never keep the image". |
+| P10-64 | _Planned._ **Not built in 10.13 to 10.17:** dangerous-drug (S2) prescriptions and the yellow form (L-36), a drug list (L-39), drug–allergy and drug–drug warnings (L-45), adding the medicines to the patient's medications in one step (L-43), the ICD-10 code search for diagnoses (backend 5.5, not planned), printing the consultation note (Q40). Whether the printed sheet meets a pharmacy's rules is still Q15b (plan.md §15.2): the sheet prints what the API gives and makes no legal claim. | Not in the API, or not asked for. |
 
 ## 3. Start condition
 
 - Phases 6, 7 and 9.0 to 9.5 are built (they are; Phase 9's end-to-end items are not written yet).
 - `docs/openapi.json` has the 13 encounter operations (82 in all; copied from the backend). 10.0 regenerated `src/api/schema.d.ts` from it (`api:check` passes).
 - Test data (backend `npm run db:seed:dev`, **run on the day of the test**): at Sunrise's Main branch, a nurse's **draft** for today's walk-in Lourdes Navarro (chief complaint, one set of vital signs) and a **signed** consultation for today's Angela Reyes (SOAP notes, two diagnoses, the primary coded `J06.9`, one amendment), which completed her appointment. Accounts: `doctor@sunrise.test` (writes, signs, amends), `nurse@sunrise.test` (intake only), `reception@sunrise.test` and `owner@sunrise.test` (no medical records).
+- For prescriptions (10.13 to 10.17, the guide's "Seeded data"): Angela Reyes's signed consultation carries a two-item prescription issued as `RX-000001` (prints with `signatureLine: embedded`); the doctor has started a one-item prescription on Lourdes Navarro's draft (prints as a draft); `doctor@sunrise.test` has PRC and PTR numbers, a template (one header line, a footer note, hours shown) and a stored sample signature.
 
 ## 4. What changes in existing code
 
@@ -104,6 +129,12 @@ End-to-end runs for 10.0 to 10.7 are milestone M6; for the clinical summary (10.
 | Patient form and page (10.8 and 10.10 built) | Allergies field and box | No allergy field; the box becomes the **Clinical summary** section for `encounters.read` (P10-31, P10-37) |
 | Consultation page (10.8 and 10.10 built) | Allergies read from the patient record | The clinical summary at the top (P10-46) |
 | `src/api/errors.ts`, `error-messages.ts` (10.8, built) | No 5.5 codes | `NOT_PROFILE_OWNER`, `SIGNATURE_MISSING`, `PRESCRIBER_DETAILS_MISSING` (P10-33) |
+| Consultation page (10.13, built) | Ignores `prescription` in the record | A **Prescription** section after Diagnoses (P10-48 to P10-51); `use-consultation-writes.ts` gains `savePrescription` and `removePrescription` (P10-49) |
+| Past record (10.13, built) | No prescription | Shows it read-only (P10-51) |
+| Practitioner page (10.15, built) | Schedule and details | **Prescription settings** link for the doctor themselves or `practitioners.manage` (P10-55) |
+| Branch form and page (10.15, built) | No phone | **Contact phone**; `contact-phone.ts` moves from `clinic/profile/` to `clinic/` (P10-58) |
+| Sign button (10.17, built) | P10-33's messages for the two prescription refusals | Each refusal links to its fix; a warning before signing (P10-61, P10-62) |
+| Global stylesheet and `PrintPage` (10.14, built) | Named pages for A4 and half letter only | Named pages for A5 and letter too, all with margin 0; `PrintPage` is a page box of the paper's size (P10-54, 10.14a) |
 | `src/lib/permissions.ts` | Comment lists the keys routes require | Adds `encounters.read`, `.intake`, `.document`, `.sign` as routes and controls use them (10.1 to 10.4) |
 
 ## 5. Screens
@@ -143,9 +174,29 @@ On `/consultations/$encounterId`, after **Allergies**: the **Past consultations*
 
 Small enough to ship alone. The patient form has no **Allergies** field. The patient page and the consultation page have an **Allergies** section with P10-32's text for `encounters.read`, none for anyone else. The consultation page stops reading `GET /patients/:patientId`. The e2e specs that look for the old box change with it.
 
-### 10.9 to 10.12 The clinical summary (M10 to M13, planned)
+### 10.9 to 10.12 The clinical summary (M10 to M13, built)
 
 One component, **Clinical summary**, used on both pages: **Allergies** (the state, then the list), **Conditions**, **Medications**, **History** (each a sub-section with its add button for those who may add), then **Show entries entered in error**. Dialogs: **Add allergy**, **Add condition**, **Add medication**, **Add history**, **No longer applies**, **Resolved**, **Stopped**, **Entered in error**, and the **No known allergies** confirmation. On a phone (Q46) the allergies stay open and the other three sit behind **Show conditions, medications and history ({n})**.
+
+### 10.13 Writing the prescription (M15, built)
+
+On `/consultations/$encounterId`, after **Diagnoses**: the **Prescription** section (P10-48 to P10-51): **Write a prescription**, the medicine groups, **Add medicine**, **Notes**, **Save prescription** (the section's own button; the page's primary action stays **Sign consultation**), **Remove prescription**; read-only text for everyone else and after signing.
+
+### 10.14 Printing (M16, built)
+
+`/consultations/$encounterId/prescription` (P10-52 to P10-54): heading **Prescription**, the paper line, **Print**, **Back to the consultation**, the sheet. On paper only the sheet prints.
+
+### 10.15 Prescription settings (M17, built)
+
+`/practitioners/$profileId/prescriptions` (P10-55 to P10-57): heading **Prescription settings** with the doctor's name, the form, the warning, **Save settings**, then **Specimen** with **Branch** and the sheet. The branch form's **Contact phone** (P10-58).
+
+### 10.16 The doctor's signature (M18, built)
+
+On the same page, **My signature** for the doctor themselves (P10-59, P10-60): the stored image, **Store a signature** or **Replace signature**, **Remove signature**; the dialog with **Draw** and **Upload a picture**, **Current password**, **Save signature**. For `practitioners.manage`: **Remove signature** only, when one is stored.
+
+### 10.17 Signing with a prescription (M19, built)
+
+The sign button's refusals and the warning above it (P10-61, P10-62).
 
 ## 6. Code layout
 
@@ -181,17 +232,34 @@ src/features/clinical-summary/   (10.9 to 10.12, built)
   record/       EntryDialog (one add dialog, driven by use-entry-forms.ts: the four sections'
                 fields, limits and messages), NoKnownAllergies
   status/       StatusChangeDialog (no longer applies, resolved, stopped, entered in error)
+src/features/prescriptions/   (10.13 to 10.17 built)
+  api/          print.ts (usePrescriptionPrint: deliberate, P10-52; built), template.ts (template, save,
+                specimen; built), signature.ts (read, store, remove: never kept, P10-63; built)
+  editor/       PrescriptionSection (editor or text), PrescriptionEditor (the medicine groups, notes,
+                save, discard, remove), PrescriptionView (read-only, also in the past record),
+                prescription-form-values.ts (rows, limits, body, API fields to form fields, + spec) (built)
+  print/        PrescriptionPrintPage, PrescriptionSheet (print and specimen; the Rx sign is drawn
+                inside it) (built)
+  settings/     PrescriptionSettingsPage (the form is inside it), PrescriptionSpecimen,
+                template-form-values.ts (+ spec), settings-access.ts (who may open it) (built)
+  signature/    MySignature (also RemoveSignature, for managers), SignatureDialog, SignaturePad,
+                signature-image.ts (scale into the limits, the PNG from a picture, + spec) (built)
+  SigningReadiness.tsx       the warning before Sign, and the refusal text (10.17)
+src/features/consultations/api/encounters.ts  gains useSavePrescription, useRemovePrescription (10.13, built)
 src/lib/datetime/partial-date.ts                parse, check and show partial dates (+ spec)
 src/design-system/components/date-fields.tsx   adds PartialDateField (+ spec, story)
 src/routes/_app/_clinic/consultations.tsx       the encounters.read gate
 src/routes/_app/_clinic/consultations/  index.tsx, new.tsx, $encounterId.tsx
+                                        $encounterId_.prescription.tsx (10.14, built)
+src/routes/_app/_clinic/practitioners/$profileId_.prescriptions.tsx   (10.15, built)
 tests/e2e/consultations.spec.ts            reads the seeded records; refusals; cross-clinic
 tests/e2e/consultation-writing.spec.ts     every change, in a clinic the spec creates
+tests/e2e/prescriptions.spec.ts            (M20, built) Sunrise refusals; writing, settings and signing in a created clinic
 ```
 
 ## 7. Backend endpoints
 
-All available (backend 5.4):
+All available (backend 5.4, 5.4a and 5.5):
 
 | Call | Permission | Used by |
 | ---- | ---------- | ------- |
@@ -210,6 +278,13 @@ All available (backend 5.4):
 | `POST /patients/:patientId/allergies`, `…/medications`, `…/history-entries` (`Idempotency-Key`), `POST …/allergies/no-known` | `encounters.intake` | 10.11 |
 | `POST /patients/:patientId/conditions` (`Idempotency-Key`) | `encounters.document` | 10.11 |
 | `POST …/allergies/:entryId/inactivate`, `…/conditions/:entryId/resolve`, `…/medications/:entryId/stop`, `…/{allergies,conditions,medications,history-entries}/:entryId/entered-in-error` | `encounters.document` | 10.12 |
+| `PUT`/`DELETE /encounters/:encounterId/prescription` (through the write queue) | `encounters.document` | 10.13 (built) |
+| `GET /encounters/:encounterId/prescription/print` (**logged**) | `encounters.read` | 10.14 (built) |
+| `GET`/`PUT /practitioners/:profileId/prescription-template`, `GET …/preview?branchId=` (not logged) | own profile with `encounters.sign`, or `practitioners.manage` | 10.15, 10.17 (built) |
+| `POST`/`PATCH /branches` (`contactPhone`) | `branches.manage` | 10.15 (built) |
+| `GET`/`PUT /practitioners/:profileId/signature` | own profile with `encounters.sign` only | 10.16 (built) |
+| `DELETE /practitioners/:profileId/signature` | own profile, or `practitioners.manage` | 10.16 (built) |
+| `GET /practitioners/:profileId` (`prcLicenseNumber`, not logged) | `directory.read` | 10.17 (built) |
 | `GET /appointments/:appointmentId`, `GET /directory?practitionersOnly=true`, `GET /branches`, `GET /tenant` | `appointments.read`, `directory.read`, … | 10.1, 10.3 |
 | `GET /me` (`permissions`, `membershipId`, `practitionerProfileId`) | signed in | 10.0 |
 
@@ -331,10 +406,51 @@ Chromium, with the two consultation files' setup (README) and today's seed.
 
 **Acceptance (10.8 to 10.12):** §9's checks; no screen reads or sends `patient.allergies`; no summary read the person did not cause; no "None recorded" or empty summary standing in for an unknown or failed one.
 
+### M15: Writing the prescription (10.13, built)
+
+- `encounters.spec.tsx`: the save body and the remove call, with the opened clinic; each answer replaces the record without another read.
+- `prescription-form-values.spec.ts`: rows to the body; each limit at and past it (200, 50, 500, 100, 1 000); the limits are the API's (30 medicines); a started but empty prescription is no change; `items[1].instructions` to `items.1.instructions` and "Medicine 2: Instructions".
+- `PrescriptionSection.spec.tsx` (axe in each state): write, add, move up and down (the order sent), remove a medicine (not the last), remove the prescription (asks first); required fields; the 30 limit says why; unsaved changes stop **Sign** and make leaving ask; `VALIDATION_FAILED` under the right medicine's field; `RECORD_FINALIZED` read-only with the typed medicines kept; a nurse sees text only, reception sees nothing (no request either way); a signed one shows its number and issue time in the branch's zone (both time zone runs); toasts without drug names; a prescription save waits behind a note save in flight.
+- `PastRecord.spec.tsx`: a past consultation's prescription, read-only.
+
+### M16: Printing (10.14, built)
+
+- `PrescriptionPrintPage.spec.tsx`: exactly one logged read when it opens, none on focus, no retry; `404`, `409` and `500` states; **Print** opens the print dialog (spied); tab title "Prescription"; leaving drops the answer (nothing in the query cache after unmount).
+- `PrescriptionSheet.spec.tsx` (axe): every field of the layout table; generic name above the brand; `null` lines left out; `embedded` shows the image with its size limits, `wet` a line, `none` nothing; a draft and a specimen marked and without a number; the date shown as given in both time zone runs.
+- `PrescriptionSection.spec.tsx`: **Print prescription** for a nurse and on a signed consultation, none when voided or before the first save, and the ask-to-save line for unsaved changes.
+- `print-page.spec.tsx`: A5 and letter paper.
+- `routes.spec.tsx`: "no access" without `encounters.read`, asking for nothing; the print view reads only the print answer, not the consultation.
+
+### M17: Prescription settings (10.15, built)
+
+- `PrescriptionSettingsPage.spec.tsx` (axe): the doctor themselves and `practitioners.manage` see it, another doctor and a nurse get "no access" with no request; the defaults (`version` 0) and the first save creating it; the body; 0 to 3 header lines, 1 to 120 characters each, footer 300; a save with no change is not sent; `VERSION_CONFLICT` reads again and keeps what was typed; the warning of P10-56; the specimen read after each save and when the branch changes, marked SPECIMEN.
+- `PractitionerPage.spec.tsx`: the link only for those who may use it.
+- `BranchPage.spec.tsx` / `NewBranchPage.spec.tsx`: **Contact phone** sent as E.164, refused when not, blank sends `null` on edit; `contact-phone.spec.ts` moves with its file.
+
+### M18: The doctor's signature (10.16, built)
+
+- `signature-image.spec.ts`: scaling into 100–2 000 by 30–1 000 px keeping the shape, too small refused, the 200 KB limit (plain code: jsdom has no canvas, so drawing and the PNG conversion are checked in M20).
+- `MySignature.spec.tsx` (axe): only for the doctor themselves; read when the page opens, nothing kept after leaving; store and replace send the image and the password; `PASSWORD_INCORRECT`, the image errors, `429` with its wait, `NOT_A_PRACTITIONER`, `CONFLICT`; remove asks first; the password and image gone after closing; nothing written to browser storage.
+- For `practitioners.manage`: **Remove signature** when `hasActiveSignature`, and no signature request at all.
+
+### M19: Signing with a prescription (10.17, built)
+
+- `SignButton.spec.tsx`: each `422` with its text and link (by permission), the draft and its `version` unchanged, signing again works after the fix.
+- `SigningReadiness.spec.tsx`: the warning when the template places a signature and none is stored, or the profile has no PRC number; no reads without a saved prescription or for anyone but the consultation's practitioner; the reads are the unlogged ones only.
+
+### M20: End-to-end (real API, after M15 to M19, built)
+
+Chromium, with the consultation files' setup (README) and today's seed, in `tests/e2e/prescriptions.spec.ts`.
+1. Sunrise, read-only: as `nurse@sunrise.test` and `doctor@sunrise.test`, Angela Reyes's `RX-000001` shows read-only and prints with the stored signature (an `<img>` with a `data:` URL, no CSP violation); Lourdes Navarro's draft prints marked "DRAFT – not a valid prescription"; with print media emulated only the sheet is visible. Reception and owner: no section, no print, the API answers `403`. Lakeside (`multi@doctayo.test`): the print address of a Sunrise consultation is not found.
+2. A clinic the spec creates (as `consultation-writing.spec.ts`): the doctor writes a two-medicine prescription, reorders it, saves; signing is refused for the missing PRC number, which the owner adds; refused for the missing signature; the doctor uploads a generated PNG (password again), signs, and sees `RX-000001` of that clinic; it prints `embedded`. The doctor saves a header line and the hand line; the specimen shows them; the branch phone set on the branch form appears on the specimen. The owner removes the doctor's signature without seeing it.
+3. One logged read per print page opening, none on focus; axe at 1280 and 360 px.
+
+**Acceptance (10.13 to 10.17):** §9's checks; no print read the person did not ask for; a draft or specimen never prints without its mark; the signature image never outlives its screen.
+
 ## 9. Acceptance criteria
 
 - Every milestone's specs pass (New York and Manila runs), plus lint, format check, typecheck, `api:check`, `tokens:check`, `i18n:extract` with no missing message, `build`. Each new route chunk stays under 100 kB gzip.
-- The M6 e2e passes against the real API on Chromium (Firefox and WebKit in Docker).
+- The M6 e2e passes against the real API on Chromium (Firefox and WebKit in Docker); so do M14 and M20 once built.
 - No clinical text in browser storage, an address, a page title, a toast or a log; no record read the person did not cause; no write sent while another for the same consultation is in flight.
 - `plan.md` (§0, §3, §5.2, §5.5, §10, §12, §15), this plan's "As Built", plan 09 (P9-7) and `AGENTS.md` (if a pattern is added) match the code.
 
@@ -353,7 +469,7 @@ Decided by the product owner (2026-11-29): the default of each.
 - **Q37:** Where does **Consultations** go in the navigation, and what does it open? **After Appointments, opening Unsigned consultations.**
 - **Q38:** May a doctor start a consultation **without an appointment** (the API allows it), for example a patient seen in a corridor? **Not in this phase:** every consultation starts from a checked-in appointment or walk-in.
 - **Q39:** Are vital signs always entered in **metric units** (°C, kg, cm)? **Yes**, no conversion from °F, lb or inches.
-- **Q40:** Should a signed consultation note be **printable** (for referrals or the patient)? **Not in this phase**; printing comes with prescriptions (backend 5.5, Q15b).
+- **Q40:** Should a signed consultation note be **printable** (for referrals or the patient)? **Not in this phase**; the prescription printing of 10.14 prints the prescription only, not the note (P10-64).
 
 Decided for 10.6 and 10.7 by starting them (the default of each):
 
@@ -369,6 +485,16 @@ Decided for 10.8 to 10.12 (2026-12-16): the product owner accepted the recommend
 - **Q47 (decided 2026-12-16, the recommendation):** Should reception, who no longer see allergies, get a hint? Recommended: one neutral line on the patient page for people without `encounters.read`: "Allergies and other clinical information are visible to doctors and nurses." Alternative: nothing. A real "has allergies" flag for reception would need the backend (D-38).
 - **Q48 (decided 2026-12-16, the recommendation):** Does **No known allergies** ask for confirmation? Recommended: yes, naming the patient (it is a clinical statement). Alternative: one press.
 - **Q49 (decided 2026-12-16, the recommendation):** Does 10.8 ship alone now (recommended: it stops a wrong "None recorded" today and is small), or wait and land with 10.10 (no interim text, but the broken screens stay until the summary is built)?
+
+Decided for 10.13 to 10.17 (2026-12-17): the product owner accepted the recommendation of each.
+
+- **Q50 (decided 2026-12-17, the recommendation):** How is a prescription printed? Recommended: **the browser's print dialog** with a print stylesheet sized from `paperSize` (P10-54): nothing to download, no library. Alternative: a PDF built in the browser (exact layout everywhere, but a large library over the 100 kB chunk budget, and a file with patient data left on the computer).
+- **Q51 (decided 2026-12-17, the recommendation):** Where does the editor sit? Recommended: **in the consultation page, after Diagnoses** (one reading column, as Q45; the allergies at the top stay in reach). Alternative: a tab of its own (less scrolling, but hides the note while prescribing).
+- **Q52 (decided 2026-12-17, the recommendation):** When is it saved? Recommended: **an explicit Save prescription** (a list of medicines is replaced whole on each save and every save is audited; half-typed medicines would be refused). Alternative: autosave like the notes.
+- **Q53 (decided 2026-12-17, the recommendation):** How is the signature entered? Recommended: **both drawing and uploading a picture** (the upload is the alternative for keyboard and single-pointer users). Alternative: drawing only, or uploading only.
+- **Q54 (decided 2026-12-17, the recommendation):** Where do the template and signature live? Recommended: **a "Prescription settings" page per practitioner**, linked from the practitioner page (so from **My schedule** for the doctor), because a template belongs to the practitioner profile of one clinic. Alternative: the account page (not tied to a clinic, while a doctor's profile and template are per clinic).
+- **Q55 (decided 2026-12-17, the recommendation):** Warn before **Sign** about a missing signature or PRC number? Recommended: **yes** (two reads that are not logged, only on a draft with a prescription). Alternative: only handle the refusal (P10-61).
+- **Q56 (decided 2026-12-17, the recommendation):** May a draft be printed (marked "DRAFT – not a valid prescription")? Recommended: **yes**, as the API allows, so the doctor can check the layout before signing. Alternative: print only signed prescriptions.
 
 Backend request: **D-38** (optional, Q47): a "has allergies" flag a receptionist may read, without the allergies themselves (the guide's "Not available yet").
 
@@ -596,4 +722,94 @@ Built as planned (P10-43, P10-44, the rest of P10-45, the tests of M13), with th
 Verified (2026-12-17): the new specs failed first for the expected reason; 171 Vitest files, 2610 specs pass (New York) and the Manila pass (1106); lint, format check, typecheck, `api:check`, `tokens:check` and `build` pass; every string is in the catalogue. `size` still fails: startup JavaScript 257.1 kB gzip (256.3 after 10.11).
 
 Not verified: anything against an API on 5.4a; M14 (end-to-end) is still to do; a browser check; Firefox, WebKit, screen readers and zoom.
+
+### 10.13 Writing the prescription (2026-12-17)
+
+Built as planned (P10-48 to P10-51, the tests of M15), with these differences, which the plan body above already describes or which are recorded here:
+
+- **No form library:** the editor keeps its rows in plain state, as the diagnosis dialog does, so API field problems are mapped by hand (`items[1].instructions` to the field `items.1.instructions`, labelled "Medicine 2: Instructions"), not through `applyApiErrors` as first planned.
+- **Discard changes** was added (back to what is saved, or to "No prescription"), so a started prescription can be abandoned. A started prescription with nothing typed counts as no change, so it neither stops signing nor asks before leaving.
+- **Removing a medicine** asks nothing (nothing is sent until **Save prescription**); removing the prescription asks first. Focus moves to the new medicine's **Generic name**, stays on the moved medicine's move button, and goes to **Add medicine** after a removal.
+- **What is not saved** reaches the page's **Not saved** box through the same registration the autosaved fields use (`writes.register`), so a consultation signed meanwhile keeps the typed medicines as text to copy. Signing with unsaved prescription changes stops with the existing "Some of what you typed is not saved. Save it again before signing."
+- **Files:** `features/prescriptions/editor/` (`PrescriptionSection.tsx`, `PrescriptionEditor.tsx`, `PrescriptionView.tsx`, `prescription-form-values.ts`, their specs), `consultations/api/encounters.ts` (`useSavePrescription`, `useRemovePrescription`), `consultations/record/use-consultation-writes.ts` (`savePrescription`, `removePrescription`, which reads again on `NOT_FOUND`), `ConsultationPage.tsx` (after Diagnoses), `lists/PastRecord.tsx`, `src/test/encounters.ts` (`prescription: null` on every record, as the API sends it; `prescriptionAnswer`, `medicineAnswer`), and the message catalogues.
+
+Verified (2026-12-17): the new specs failed first for the expected reason (missing module, hooks and section); 173 Vitest files, 2643 specs pass (New York), and a Manila pass run here over `src/lib`, `src/test`, `src/api` and the clinical features including `src/features/prescriptions` (79 files, 1139 specs; CI's own Manila step covers `src/lib` and `src/test`); lint, format check, typecheck, `api:check`, `tokens:check` and `build` pass; every string is in the catalogue. `size` still fails: startup JavaScript 258.1 kB gzip (257.1 before).
+
+Not verified here (M20 later ran the writing, signing and printing against the real API; see its "As Built"): **Leave without saving?** with unsaved prescription changes (it uses the same check as signing, which is tested, but no spec navigates away); a browser check, Firefox, WebKit, screen readers and zoom.
+
+### 10.14 Printing (2026-12-17)
+
+Built as planned (P10-52 to P10-54, the tests of M16), with these differences, which the plan body above already describes or which are recorded here:
+
+- **Route and button:** `/consultations/$encounterId/prescription` (`routes/_app/_clinic/consultations/$encounterId_.prescription.tsx`, under the existing `encounters.read` gate). **Print prescription** is a link styled as a button (`AppButtonLink`), so nothing is read until the page opens. In the editor, with unsaved changes it is a button that shows "Save the prescription first. The printout shows what is saved."; there is none before the first save. A voided consultation and a past record (read in place) have none.
+- **Paper:** the existing `PrintPage` and `index.css` knew A4 and half letter; they now also know A5 and letter (named pages `a5` 10 mm margin, `letter` 8.5 × 11 in, 15 mm margin), and `PrintPage` drops its own padding on paper so the page margin is the only margin. The app shell, the heading, the paper line and the buttons carry `print:hidden`, so only the sheet prints. The page also says "Print on half letter paper (5.5 × 8.5 in)." and the like.
+- **Fail-safe mark:** besides `isDraft` and `isSpecimen`, a document with no prescription number is marked "DRAFT – not a valid prescription" too, and never shows a number unless it is issued. The mark is at the top, at the foot and (as decoration) across the page.
+- **Dates:** the sheet's date is the API's calendar day shown as "Dec 7, 2026" through `formatPlainDate` (no time zone involved).
+- **Errors on the print page:** `NOT_FOUND` and `VALIDATION_FAILED` (a broken address) say "There is no prescription to print."; `CONFLICT`, that the consultation was voided; anything else the shared error with request id and **Try again**.
+- **Files:** `features/prescriptions/api/print.ts`, `print/PrescriptionPrintPage.tsx`, `print/PrescriptionSheet.tsx` and their specs, `editor/PrescriptionEditor.tsx`, `PrescriptionView.tsx`, `PrescriptionSection.tsx` (the buttons), `design-system/patterns/print-page.tsx` and its spec, `src/index.css`, the route file and `routeTree.gen.ts`, `src/test/prescription-print.ts`, and the message catalogues.
+
+Verified (2026-12-17): the new specs failed first for the expected reason (missing modules, papers, route and buttons); 175 Vitest files, 2678 specs pass (New York), and a Manila pass run here over `src/lib`, `src/test`, `src/api`, the clinical features and `src/design-system/patterns` (86 files, 1225 specs); lint, format check, typecheck, `api:check`, `tokens:check` and `build` pass; every string is in the catalogue. `size` still fails: startup JavaScript 261.6 kB gzip (258.1 before); the largest lazy chunk is 21.1 kB.
+
+**Found afterwards (2026-12-17):** printed from Chromium, Lourdes Navarro's one-medicine draft takes 3 pages (two half letter, one blank letter page), because the sheet uses screen type sizes, the app's page padding prints around it, and only the sheet carries the paper size. It was fixed in 10.14a ([10-prescription-print.md](10-prescription-print.md)); the paper line and the sheet described above are the 10.14a versions.
+
+Not verified: **printing itself in a browser** (that `@media print` leaves only the sheet, that each paper size is honoured, how the page-wide draft mark looks on paper) and the signature image on a real print; anything against the real API (M20); Firefox, WebKit, screen readers and zoom. jsdom has no print layout, so the specs check the structure and the classes, not the paper.
+
+### 10.15 Prescription settings (2026-12-17)
+
+Built as planned (P10-55 to P10-58, the tests of M17), with these differences:
+
+- **Access:** the page is `/practitioners/$profileId/prescriptions`. It has no `RequirePermission`, because the rule has two parts (the doctor themselves with `encounters.sign`, or `practitioners.manage`). The page applies it itself (`settings-access.ts`, also used by the practitioner page's **Prescription settings** button) and shows "no access" before asking for anything.
+- **Warning:** the warning of P10-56 is shown to the doctor and to anyone who manages practitioners. Its link to **My signature** was added in 10.16, for the doctor themselves.
+- **Lines:** a blank header line is refused with "Enter the line or remove it." (the API refuses it too). **Add line** goes away at three lines and a note says why. Each line has a **Remove line N** button.
+- **Conflict:** `VERSION_CONFLICT` reads the template again (the page then has the new `version`), keeps what was typed, and says "Someone else saved these settings first." with "What you typed is still here. Check it, then save again."
+- **Specimen:** the branches offered are the ones the doctor's schedule names, or every active branch when there is no schedule (the same rule as the practitioner page). The specimen is not kept after the page is left (`gcTime: 0`, no refetch on focus), because it can carry the stored signature image. It is read again after a save and when the branch changes.
+- **Branch phone:** the branch form has **Contact phone** (new and edit). `contact-phone.ts` and its spec moved to `src/features/clinic/` (`plans/05-staff-and-account.md` is corrected). The branch page shows the number or "Not set".
+- **Files:** `prescriptions/api/template.ts`, `prescriptions/settings/` (`PrescriptionSettingsPage.tsx`, `PrescriptionSpecimen.tsx`, `template-form-values.ts`, `settings-access.ts` and specs), the route file and `routeTree.gen.ts`, `PractitionerPage.tsx`, `clinic/branches/BranchForm.tsx`, `BranchPage.tsx`, `NewBranchPage.tsx`, `src/test/prescription-print.ts` (`templateAnswer`, `specimenDocument`), and the message catalogues.
+
+Verified (2026-12-17): the new specs failed first for the expected reasons (missing modules and fields); 178 Vitest files, 2770 specs pass (New York), and a Manila pass over `src/lib`, `src/test`, `src/api`, the clinic, practitioner and prescription features and `src/design-system/patterns` (83 files, 1135 specs); lint, format check, typecheck, `api:check`, `tokens:check`, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 264.2 kB gzip (261.8 before).
+
+Not verified: anything against the real API. An end-to-end run would save the seeded doctor's template, which is the dev data of Sunrise Clinic; it is left to M20, which runs in a clinic the spec creates. Also not checked: Firefox, WebKit, screen readers and zoom.
+
+### 10.16 The doctor's signature (2026-12-17)
+
+Built as planned (P10-59, P10-60, the tests of M18), with these differences:
+
+- **Where:** **My signature** is a section of the prescription settings page (anchor `#my-signature`). For someone who manages practitioners and is not the doctor, the page shows a **Signature** section with only **Remove signature**, and only while the template says `hasActiveSignature`; the image is never read for them.
+- **Dialog:** a **Draw / Upload a picture** choice, the drawing area (600 × 200 px, transparent background, for a finger, pen or mouse) with **Clear**, or a file input for a PNG or JPEG. A picture is turned into a PNG in the browser, scaled into 100 to 2 000 by 30 to 1 000 px, and made smaller (by three quarters at a time) until it is under 200 KB. The upload is shown before saving. Then **Current password** and **Save signature**. The dialog is only mounted while open, so closing it drops the picture and the password.
+- **Messages:** a refusal to wait is "Please wait {n} minutes before trying again." counting down, from the shared `useRateLimitReason` and `ActionWithReason` (the plan's "Too many attempts. Try again in {n} minutes." was replaced by it, to match the account forms). `NOT_A_PRACTITIONER` says "Your practitioner profile is not active, so a signature cannot be stored." (the shared message is about booking appointments). The three `imageBase64` problems have their own words (a PNG or JPEG; at most 200 KB; 100 to 2,000 by 30 to 1,000 pixels).
+- **After a change:** storing or removing a signature reads the template again (so the warning of P10-56 follows) and the specimen again.
+- **Removing:** `404` shows "No signature was stored." and reads the signature again for the doctor.
+- **The drawing area** is a `role="img"` box around a hidden canvas (a canvas with pointer handlers cannot carry the role itself); the upload is the way for a keyboard or single-pointer user.
+- **Files:** `prescriptions/api/signature.ts`, `prescriptions/signature/` (`MySignature.tsx`, `SignatureDialog.tsx`, `SignaturePad.tsx`, `signature-image.ts` and specs), `settings/PrescriptionSettingsPage.tsx` (the two sections and the link), `src/test/prescription-print.ts` (`signatureAnswer`) and the message catalogues.
+
+Verified (2026-12-17): the new specs failed first for the expected reasons (missing modules); 182 Vitest files, 2825 specs pass (New York), and a Manila pass over the clinical features (87 files, 1190 specs); lint, format check, typecheck, `api:check`, `tokens:check`, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 265.9 kB gzip (264.2 before). In Chromium against the local dev API and server, with the save request cancelled so nothing was stored: a stroke draws (2 056 inked pixels), a 4032 × 3024 JPEG becomes a PNG under 200 KB (422 × 317 for that noisy test picture), a 50 × 20 picture is refused as too small, and Cancel closes the dialog.
+
+Not verified: storing a signature for real (it would replace the seeded doctor's signature in Sunrise Clinic's dev data), so the real API's refusals (`PASSWORD_INCORRECT`, `429`) are only tested against mocks; that is left to M20. Also not checked: a finger on a touch screen, Firefox, WebKit, screen readers and zoom.
+
+### 10.17 Signing with a prescription (2026-12-17)
+
+Built as planned (P10-61, P10-62, the tests of M19), with these differences:
+
+- **One text, two places:** the warning above **Sign consultation** and the refusal after a `422` share `SigningProblem` (`prescriptions/SigningReadiness.tsx`). The refusal adds "Nothing was signed."; the warning does not.
+- **Failed reads show nothing:** if the template or the practitioner profile cannot be read, no warning appears and the button works; the server still decides.
+- **After a refusal:** the page reads the doctor's template and the practitioners again, so the warning matches the fix. The consultation is not read again: its `version` is unchanged, and signing again sends the same one.
+- **Files:** `prescriptions/SigningReadiness.tsx` (+ spec), `consultations/signing/SignButton.tsx` (+ spec), and the message catalogues.
+
+Verified (2026-12-17): the new specs failed first for the expected reasons; 183 Vitest files, 2839 specs pass (New York), and the Manila pass (88 files, 1204 specs); lint, format check, typecheck, `api:check`, `tokens:check`, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 266.1 kB gzip (265.9 before).
+
+Not verified: the real API's two `422` refusals. That needs a clinic with a doctor without a PRC number or signature, and is left to M20.
+
+### M20: prescription end-to-end (2026-12-17)
+
+`tests/e2e/prescriptions.spec.ts` (Chromium, 8 specs, one clinic it creates; Sunrise is only read) passed against the real API. It covers the writing, reordering, saving, both sign refusals with the warning, the owner adding the PRC number, the doctor storing a signature (a generated PNG, password again), signing and `RX-000001`, the print page (a `data:` image, one print read and none on focus, axe and no sideways scroll at 1280 and 360 px), the header line, the hand line and the branch phone on the specimen, and the owner removing the signature without a signature read.
+
+Differences from the plan above:
+
+- **Sunrise part:** the spec only checks that reception and the owner get `403` for a Sunrise prescription. Printing the seeded `RX-000001` and the draft, the DRAFT mark and the print-media check stay in `prescription-print.spec.ts`. Lakeside's owner has no prescription permission (so its answer is `403`, not "not found"); the "not found" check uses the new clinic's doctor instead.
+- **Printed `embedded`:** the spec checks the signature `<img>` with a `data:` address on the sheet, not the API's `signatureLine` field.
+- **Specimen phone:** the check matches the digits loosely, not the exact format.
+
+Setup: the API must run with `MAIL_TRANSPORT=file`. I ran a second instance on port 3000 (the preview's API address), with `CORS_ALLOWED_ORIGINS` and `APP_PUBLIC_URL` set to `http://localhost:4173`, on the same dev database, and stopped it afterwards. The invitation limit (5 acceptances per 15 minutes per address, 2 a run) needed a restart of that instance between runs. The run left one new "E2E Consultations ..." clinic behind (more from the first, failed attempts).
+
+Not verified: Firefox, WebKit and the phone project (the spec skips them, as `consultation-writing.spec.ts` does); a second clean run (the limit blocked it); a real print dialog.
 

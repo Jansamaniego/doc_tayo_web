@@ -19,6 +19,7 @@ const branch = (over: Record<string, unknown> = {}) => ({
   addressLine: '1 Rizal Ave',
   city: 'Quezon City',
   province: 'Metro Manila',
+  contactPhone: null,
   timezone: null,
   isActive: true,
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -163,6 +164,65 @@ describe('BranchPage: reading', () => {
     expect(await axe(container)).toHaveNoViolations();
     await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('BranchPage: the phone', () => {
+  it('shows "Not set" without a phone', async () => {
+    await open(MANAGER);
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(within(details).getByText('Contact phone').nextElementSibling).toHaveTextContent(
+      'Not set',
+    );
+  });
+
+  it('shows the branch’s own phone', async () => {
+    await open(MANAGER, { current: branch({ contactPhone: '+63281234567' }) });
+    expect(screen.getByText('+63281234567')).toBeInTheDocument();
+  });
+
+  it('sends the phone in international form, without the spaces typed', async () => {
+    const { state } = await open(MANAGER);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    expect(
+      screen.getByText("Printed on this branch's prescriptions instead of the clinic's phone."),
+    ).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/^Contact phone/), '+63 28 123 4567');
+    await save();
+    await waitFor(() => {
+      expect(state.bodies).toEqual([{ contactPhone: '+63281234567' }]);
+    });
+  });
+
+  it('sends null when the phone is emptied', async () => {
+    const { state } = await open(MANAGER, { current: branch({ contactPhone: '+63281234567' }) });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await userEvent.clear(screen.getByLabelText(/^Contact phone/));
+    await save();
+    await waitFor(() => {
+      expect(state.bodies).toEqual([{ contactPhone: null }]);
+    });
+  });
+
+  it('refuses a phone without a country code, before sending, on its field', async () => {
+    const { state } = await open(MANAGER);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await userEvent.type(screen.getByLabelText(/^Contact phone/), '0917 123 4567');
+    await save();
+    expect(
+      await screen.findAllByText(
+        'Enter the phone number with its country code, for example +639171234567.',
+      ),
+    ).not.toHaveLength(0);
+    expect(state.bodies).toEqual([]);
+  });
+
+  it('sends nothing when the phone was not changed', async () => {
+    const { state } = await open(MANAGER, { current: branch({ contactPhone: '+63281234567' }) });
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await save();
+    expect(await screen.findByText('Nothing to change.')).toBeInTheDocument();
+    expect(state.bodies).toEqual([]);
   });
 });
 

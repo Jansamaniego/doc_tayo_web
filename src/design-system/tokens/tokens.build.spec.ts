@@ -91,6 +91,29 @@ describe('the numbers the plan fixes', () => {
     expect(tokens.breakpoint).toEqual({ sm: '40em', md: '48em', lg: '64em', xl: '80em' });
   });
 
+  it('print text is in points, from 8 pt up, and reaches the generated files', () => {
+    const sizes = Object.entries(tokens.print.text).map(([name, style]) => {
+      expect(style.size, name).toMatch(/^[\d.]+pt$/);
+      return [name, Number.parseFloat(style.size)] as const;
+    });
+    expect(Object.fromEntries(sizes)).toEqual({
+      title: 11,
+      medicine: 10,
+      body: 9.5,
+      small: 8,
+      watermark: 28,
+    });
+    for (const [name, size] of sizes) {
+      if (name !== 'watermark') expect(size, name).toBeGreaterThanOrEqual(8);
+    }
+    const { css, ts } = generateTokens(tokens);
+    for (const name of Object.keys(tokens.print.text)) {
+      expect(css).toContain(`--text-print-${name}:`);
+      expect(css).toContain(`--text-print-${name}--line-height:`);
+    }
+    expect(ts).toContain('"printText"');
+  });
+
   it('TV text scales with the viewport and never goes below 16 px', () => {
     for (const [name, value] of Object.entries(tokens.tv.text)) {
       expect(value, name).toMatch(/^clamp\(\s*[\d.]+rem,\s*[\d.]+vh,\s*[\d.]+rem\s*\)$/);

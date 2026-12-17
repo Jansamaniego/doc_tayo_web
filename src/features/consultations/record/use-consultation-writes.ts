@@ -8,8 +8,10 @@ import {
   useChangeDiagnosis,
   useRecordVitalSigns,
   useRemoveDiagnosis,
+  useRemovePrescription,
   useRemoveVitalSigns,
   useSaveEncounter,
+  useSavePrescription,
   useSignEncounter,
   useVoidEncounter,
   type DiagnosisChanges,
@@ -17,6 +19,7 @@ import {
   type EncounterChanges,
   type NewDiagnosis,
   type NewVitalSigns,
+  type PrescriptionBody,
 } from '../api/encounters.ts';
 import { createWriteQueue, WriteNotSent } from '../write-queue.ts';
 
@@ -78,6 +81,8 @@ export function useConsultationWrites({
   const removeDiagnosis = useRemoveDiagnosis();
   const signDraft = useSignEncounter();
   const voidDraft = useVoidEncounter();
+  const savePrescription = useSavePrescription();
+  const removePrescription = useRemovePrescription();
   const latest = useRef(encounter);
   useEffect(() => {
     latest.current = encounter;
@@ -203,6 +208,14 @@ export function useConsultationWrites({
       }),
     removeDiagnosis: (diagnosisId: string) =>
       run(() => removeDiagnosis.mutateAsync({ encounterId, tenantId, diagnosisId })),
+    /** Replaces the prescription; what is not saved stays with its field (it registers itself). */
+    savePrescription: (body: PrescriptionBody) =>
+      run(() => savePrescription.mutateAsync({ encounterId, tenantId, body })),
+    /** Removes it; `NOT_FOUND` means it was removed meanwhile, so the record is read again. */
+    removePrescription: () =>
+      run(() => removePrescription.mutateAsync({ encounterId, tenantId }), {
+        staleOn: ['NOT_FOUND'],
+      }),
     register,
     /** Finishes every field's save; before leaving the page. */
     flushAll: async (): Promise<void> => {

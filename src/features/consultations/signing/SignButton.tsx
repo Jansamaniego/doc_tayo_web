@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
@@ -7,6 +8,12 @@ import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { ConfirmDialog } from '@/design-system/components/confirm-dialog.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
+import { useActiveTenantId } from '@/api/session/session-store.ts';
+import {
+  SigningProblem,
+  SigningReadiness,
+  type SigningProblemKind,
+} from '@/features/prescriptions/SigningReadiness.tsx';
 import { patientFullName } from '@/features/patients/patient-name.ts';
 
 import type { Encounter } from '../api/encounters.ts';
@@ -31,12 +38,18 @@ export function SignButton({
   const reasonId = useId();
   const [confirming, setConfirming] = useState(false);
   const [problem, setProblem] = useState<string>();
+  // The prescription cannot be signed yet: nothing was signed, and the draft is as it was.
+  const [refusal, setRefusal] = useState<SigningProblemKind>();
+  const queryClient = useQueryClient();
+  const tenantId = useActiveTenantId();
+  const profileId = encounter.practitioner.profileId;
   const [signing, setSigning] = useState(false);
   const incomplete = !encounter.assessment?.trim() && encounter.diagnoses.length === 0;
   const name = patientFullName(encounter.patient);
 
   async function ask(): Promise<void> {
     setProblem(undefined);
+    setRefusal(undefined);
     await writes.flushAll();
     if (writes.hasUnsaved()) {
       setProblem(t`Some of what you typed is not saved. Save it again before signing.`);
@@ -56,6 +69,13 @@ export function SignButton({
         return;
       }
       const apiError = asApiError(error);
+      if (apiError.code === 'PRESCRIBER_DETAILS_MISSING' || apiError.code === 'SIGNATURE_MISSING') {
+        setRefusal(apiError.code === 'SIGNATURE_MISSING' ? 'signature' : 'prescriber-details');
+        // What the warning above reads may have changed: read it again.
+        void queryClient.invalidateQueries({ queryKey: [tenantId, 'prescription-template'] });
+        void queryClient.invalidateQueries({ queryKey: [tenantId, 'practitioners'] });
+        return;
+      }
       if (!SHOWN_BY_THE_PAGE.includes(apiError.code)) setProblem(messageForError(apiError));
     } finally {
       setSigning(false);
@@ -64,6 +84,12 @@ export function SignButton({
 
   return (
     <div className="flex flex-col gap-3">
+      <SigningReadiness profileId={profileId} hasPrescription={encounter.prescription !== null} />
+      {refusal && (
+        <Alert variant="danger">
+          <SigningProblem kind={refusal} profileId={profileId} refused />
+        </Alert>
+      )}
       {problem && (
         <Alert
           variant="danger"

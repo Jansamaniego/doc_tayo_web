@@ -19,7 +19,7 @@ import {
   type ClinicProfile,
   type ClinicProfileChanges,
 } from '../api/tenant.ts';
-import { parseContactPhone } from './contact-phone.ts';
+import { parseContactPhone } from '../contact-phone.ts';
 
 interface Values {
   name: string;

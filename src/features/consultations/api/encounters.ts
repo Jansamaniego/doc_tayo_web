@@ -291,6 +291,46 @@ export function useRemoveDiagnosis() {
   });
 }
 
+export type Prescription = NonNullable<Encounter['prescription']>;
+export type PrescriptionBody = components['schemas']['SavePrescriptionDto'];
+
+/**
+ * Saves the prescription of a draft (`encounters.document`): it replaces the whole list and the notes.
+ * No `version` is sent, but the consultation's moves on: the answer replaces the record.
+ */
+export function useSavePrescription() {
+  const replaceRecord = useReplaceRecord();
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async ({ encounterId, tenantId, body }: InRecord & { body: PrescriptionBody }) => {
+      const result = await getApiClient().PUT('/api/v1/encounters/{encounterId}/prescription', {
+        params: { path: { encounterId } },
+        body,
+        headers: requestHeaders({ tenantId }),
+      });
+      if (!result.data) throw networkError(new Error('Empty answer.'));
+      return result.data.data;
+    },
+    onSuccess: replaceRecord,
+  });
+}
+
+/** Removes the prescription of a draft; the answer replaces the record. */
+export function useRemovePrescription() {
+  const replaceRecord = useReplaceRecord();
+  return useMutation({
+    mutationFn: async ({ encounterId, tenantId }: InRecord) => {
+      const result = await getApiClient().DELETE('/api/v1/encounters/{encounterId}/prescription', {
+        params: { path: { encounterId } },
+        headers: requestHeaders({ tenantId }),
+      });
+      if (!result.data) throw networkError(new Error('Empty answer.'));
+      return result.data.data;
+    },
+    onSuccess: replaceRecord,
+  });
+}
+
 /**
  * Signs the draft (`encounters.sign`, its own practitioner only). Its appointment becomes completed
  * and its consultation list changes, so both are asked again.

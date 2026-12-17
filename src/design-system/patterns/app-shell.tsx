@@ -145,7 +145,7 @@ export function AppShell({
       id="main"
       tabIndex={-1}
       className={cn(
-        'mx-auto w-full max-w-content flex-1 p-4 outline-none md:p-8',
+        'mx-auto w-full max-w-content flex-1 p-4 outline-none md:p-8 print:max-w-none print:p-0 print:pb-0',
         mode === 'mobile' && 'pb-28',
       )}
     >
@@ -156,7 +156,12 @@ export function AppShell({
   // One tree for every width: only the navigation around the page differs. The page stays at the same
   // place in it, so turning a tablet never rebuilds the page (and empties a half-typed form).
   return (
-    <div className={cn('flex min-h-screen bg-page print:block', mode !== 'desktop' && 'flex-col')}>
+    <div
+      className={cn(
+        'flex min-h-screen bg-page print:block print:min-h-0',
+        mode !== 'desktop' && 'flex-col',
+      )}
+    >
       {mode === 'desktop' && (
         <aside className="w-64 shrink-0 border-r border-divider bg-surface p-3 print:hidden">
           <nav aria-label={t`Main`}>

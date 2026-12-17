@@ -27,12 +27,14 @@ function changesFrom(branch: Branch, values: BranchFormValues): BranchChanges {
   const addressLine = clearable(values.addressLine, branch.addressLine);
   const city = clearable(values.city, branch.city);
   const province = clearable(values.province, branch.province);
+  const contactPhone = clearable(values.contactPhone, branch.contactPhone);
   const timezone = clearable(values.timezone, branch.timezone);
   return {
     ...(values.name !== branch.name && { name: values.name }),
     ...(addressLine !== undefined && { addressLine }),
     ...(city !== undefined && { city }),
     ...(province !== undefined && { province }),
+    ...(contactPhone !== undefined && { contactPhone }),
     ...(timezone !== undefined && { timezone }),
   };
 }
@@ -150,6 +152,7 @@ export function BranchPage({
               <DetailRow label={t`Address`}>{current.addressLine ?? notSet}</DetailRow>
               <DetailRow label={t`City`}>{current.city ?? notSet}</DetailRow>
               <DetailRow label={t`Province`}>{current.province ?? notSet}</DetailRow>
+              <DetailRow label={t`Contact phone`}>{current.contactPhone ?? notSet}</DetailRow>
               <DetailRow label={t`Time zone`}>
                 {current.timezone ??
                   (clinicTimeZone ? t`Clinic's (${clinicTimeZone})` : t`Clinic's time zone`)}

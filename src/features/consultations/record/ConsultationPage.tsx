@@ -13,6 +13,7 @@ import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { ClinicalSummary } from '@/features/clinical-summary/ClinicalSummary.tsx';
 import { birthDateWithAge } from '@/features/patients/birth-date.ts';
 import { patientFullName } from '@/features/patients/patient-name.ts';
+import { PrescriptionSection } from '@/features/prescriptions/editor/PrescriptionSection.tsx';
 import { formatDate, formatTime, todayInZone } from '@/lib/datetime/index.ts';
 import { LeaveGuard } from '@/lib/leave-guard.tsx';
 import { can } from '@/lib/permissions.ts';
@@ -160,6 +161,12 @@ function Record({
       ) : (
         <Diagnoses encounter={encounter} />
       )}
+      <PrescriptionSection
+        encounter={encounter}
+        writes={writes}
+        editable={documents}
+        timeZone={timeZone}
+      />
       <Amendments
         encounter={encounter}
         timeZone={timeZone}

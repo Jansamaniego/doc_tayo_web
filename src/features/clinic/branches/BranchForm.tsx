@@ -15,13 +15,15 @@ import { timeZoneOptions } from '@/lib/datetime/index.ts';
 
 import { useClinicProfile } from '../api/tenant.ts';
 import type { Branch } from '../api/branches.ts';
+import { parseContactPhone } from '../contact-phone.ts';
 
-/** What was typed, trimmed. An empty `timezone` means "the clinic's". */
+/** What was typed, trimmed. An empty `timezone` means "the clinic's"; `contactPhone` is in international form or empty. */
 export interface BranchFormValues {
   name: string;
   addressLine: string;
   city: string;
   province: string;
+  contactPhone: string;
   timezone: string;
 }
 
@@ -63,6 +65,7 @@ export function BranchForm({
       addressLine: branch?.addressLine ?? '',
       city: branch?.city ?? '',
       province: branch?.province ?? '',
+      contactPhone: branch?.contactPhone ?? '',
     },
   });
   const [timezone, setTimezone] = useState(branch?.timezone ?? '');
@@ -76,6 +79,7 @@ export function BranchForm({
     addressLine: t`Address`,
     city: t`City`,
     province: t`Province`,
+    contactPhone: t`Contact phone`,
     timezone: t`Time zone`,
   };
   const clinicsOwnZone = clinicTimeZone
@@ -101,6 +105,7 @@ export function BranchForm({
       addressLine: typed.addressLine.trim(),
       city: typed.city.trim(),
       province: typed.province.trim(),
+      contactPhone: '',
       timezone,
     };
     const problems: SummaryEntry[] = [];
@@ -114,6 +119,15 @@ export function BranchForm({
     }
     if (values.city.length > MAX_PLACE) reject('city', t`Use at most 120 characters.`);
     if (values.province.length > MAX_PLACE) reject('province', t`Use at most 120 characters.`);
+    const phone = parseContactPhone(typed.contactPhone);
+    if (phone.status === 'invalid') {
+      reject(
+        'contactPhone',
+        t`Enter the phone number with its country code, for example +639171234567.`,
+      );
+    } else if (phone.status === 'valid') {
+      values.contactPhone = phone.phone;
+    }
     if (problems.length > 0) {
       showProblems(problems);
       return;
@@ -179,6 +193,16 @@ export function BranchForm({
         autoComplete="off"
         error={formState.errors.province?.message}
         {...register('province')}
+      />
+      <TextField
+        label={labels.contactPhone}
+        optional
+        type="tel"
+        inputMode="tel"
+        autoComplete="off"
+        hint={t`Printed on this branch's prescriptions instead of the clinic's phone.`}
+        error={formState.errors.contactPhone?.message}
+        {...register('contactPhone')}
       />
       <Combobox
         label={labels.timezone}

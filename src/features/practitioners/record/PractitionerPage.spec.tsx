@@ -176,6 +176,39 @@ describe('PractitionerPage: the profile', () => {
   });
 });
 
+describe('PractitionerPage: the prescription settings link (P10-55)', () => {
+  function signInAs({ permissions, own }: { permissions: string[]; own: string | null }) {
+    const session = sessionStore.get();
+    if (session.status === 'signed-in') {
+      sessionStore.set({ ...session, permissions, practitionerProfileId: own });
+    }
+  }
+  const link = () => screen.queryByRole('link', { name: 'Prescription settings' });
+
+  it.each([
+    ['a person who manages practitioners', ['directory.read', 'practitioners.manage'], null],
+    ['the doctor themselves, who may sign', ['directory.read', 'encounters.sign'], 'pr1'],
+  ])('offers it to %s', async (_who, permissions, own) => {
+    signInAs({ permissions, own });
+    serve();
+    render();
+    await heading();
+    expect(link()).toHaveAttribute('href', '/practitioners/pr1/prescriptions');
+  });
+
+  it.each([
+    ['a reader', ['directory.read'], null],
+    ['the doctor themselves without the sign permission', ['directory.read'], 'pr1'],
+    ['another doctor', ['directory.read', 'encounters.sign'], 'someone-else'],
+  ])('offers it to nobody else: not to %s', async (_who, permissions, own) => {
+    signInAs({ permissions, own });
+    serve();
+    render();
+    await heading();
+    expect(link()).toBeNull();
+  });
+});
+
 describe('PractitionerPage: the weekly schedule', () => {
   it('lists Monday to Sunday with 12-hour times and the branch, and "No hours" for empty days', async () => {
     serve();

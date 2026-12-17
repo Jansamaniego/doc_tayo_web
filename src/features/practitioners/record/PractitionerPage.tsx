@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from '@/design-system/components/state-views
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
 import { branchTimeZone, useBranches } from '@/features/clinic/api/branches.ts';
 import { useClinicTimeZone } from '@/features/staff/api/clinic-time-zone.ts';
+import { maySetUpPrescriptions } from '@/features/prescriptions/settings/settings-access.ts';
 import { AppButtonLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -48,6 +49,13 @@ function Profile({ practitioner }: { practitioner: Practitioner }) {
   const session = useSession();
   const mayManage =
     session.status === 'signed-in' && can(session.permissions, 'practitioners.manage');
+  const mayPrescribe =
+    session.status === 'signed-in' &&
+    maySetUpPrescriptions({
+      permissions: session.permissions,
+      ownProfileId: session.practitionerProfileId,
+      profileId: practitioner.id,
+    });
   const clinicZone = useClinicTimeZone();
   // Inactive branches too: an old schedule may still name one.
   const branches = useBranches({ status: 'all', pageSize: ALL_BRANCHES });
@@ -94,6 +102,16 @@ function Profile({ practitioner }: { practitioner: Practitioner }) {
           </DetailRow>
         </dl>
         {mayManage && <PractitionerActions practitioner={practitioner} />}
+        {mayPrescribe && (
+          <div>
+            <AppButtonLink
+              href={`/practitioners/${practitioner.id}/prescriptions`}
+              variant="secondary"
+            >
+              {t`Prescription settings`}
+            </AppButtonLink>
+          </div>
+        )}
       </div>
 
       <Section title={t`Weekly schedule`}>

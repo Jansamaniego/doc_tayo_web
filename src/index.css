@@ -58,20 +58,67 @@
   }
 }
 
-/* Printing: named pages per paper size, so each template picks its own (plan.md Q15). */
+/* Printing: one named page per paper size, so each template picks its own (plan.md Q15). The page
+   margin is 0 and every printed page is a box of the paper's size with the margin as its padding
+   (see PrintPage). That also leaves Chrome no room for its own URL and date lines. The box is 1 mm
+   short of the paper so rounding never makes an empty page. */
 @page a4 {
   size: A4;
-  margin: 15mm;
+  margin: 0;
+}
+@page a5 {
+  size: A5;
+  margin: 0;
+}
+@page letter {
+  size: 8.5in 11in;
+  margin: 0;
 }
 @page half-letter {
   size: 5.5in 8.5in;
-  margin: 12mm;
+  margin: 0;
 }
-.print-a4 {
+html:has(.print-a4) {
   page: a4;
 }
-.print-half-letter {
+html:has(.print-a5) {
+  page: a5;
+}
+html:has(.print-letter) {
+  page: letter;
+}
+html:has(.print-half-letter) {
   page: half-letter;
+}
+/* Clipped to the page, so the slanted DRAFT mark never spills past it. */
+.print-sheet {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  break-inside: avoid;
+}
+.print-sheet + .print-sheet {
+  break-before: page;
+}
+.print-a4 {
+  width: 210mm;
+  height: 296mm;
+  padding: 12mm;
+}
+.print-a5 {
+  width: 148mm;
+  height: 209mm;
+  padding: 10mm;
+}
+.print-letter {
+  width: 8.5in;
+  height: calc(11in - 1mm);
+  padding: 12mm;
+}
+.print-half-letter {
+  width: 5.5in;
+  height: calc(8.5in - 1mm);
+  padding: 10mm;
 }
 @media print {
   body {

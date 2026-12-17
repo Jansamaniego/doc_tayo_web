@@ -7,6 +7,7 @@ import { ErrorState, LoadingState } from '@/design-system/components/state-views
 import { useBranchTimeZone } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { formatDate } from '@/lib/datetime/index.ts';
+import { PrescriptionView } from '@/features/prescriptions/editor/PrescriptionView.tsx';
 
 import { useEncounter, type Encounter } from '../api/encounters.ts';
 import { isConsultationNotFound } from '../record/ConsultationNotFound.tsx';
@@ -52,6 +53,9 @@ function Parts({
         <VitalSigns encounter={record} timeZone={timeZone} />
         <Notes encounter={record} />
         <Diagnoses encounter={record} />
+        {record.prescription && (
+          <PrescriptionView prescription={record.prescription} timeZone={timeZone} />
+        )}
         <Amendments encounter={record} timeZone={timeZone} />
       </PastVisit>
     </div>

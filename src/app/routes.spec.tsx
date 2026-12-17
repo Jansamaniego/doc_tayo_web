@@ -1288,6 +1288,27 @@ describe('practitioner pages', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ['a reader', { permissions: ['directory.read', 'branches.read'], practitionerProfileId: null }],
+    [
+      'another doctor',
+      { permissions: ['directory.read', 'encounters.sign'], practitionerProfileId: 'pr9' },
+    ],
+  ])(
+    'shows %s "no access" for prescription settings, asking for nothing',
+    async (_who, session) => {
+      signedIn(session);
+      renderAt('/practitioners/pr1/prescriptions');
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: "You don't have access to this page",
+        }),
+      ).toBeInTheDocument();
+      expect(requests).toEqual([]);
+    },
+  );
+
   it.each(['/practitioners/new', '/practitioners/pr1/edit', '/practitioners/pr1/schedule'])(
     'shows "no access" for %s without practitioners.manage',
     async (path) => {
@@ -1791,6 +1812,46 @@ describe('consultations (Phase 10.1)', () => {
       await screen.findByRole('heading', { level: 1, name: "You don't have access to this page" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Consultations' })).not.toBeInTheDocument();
+    expect(requests).toEqual([]);
+  });
+
+  it.each([
+    [
+      'a receptionist',
+      ['tenant.read', 'appointments.read', 'appointments.manage', 'patients.read'],
+    ],
+    ['an owner', ['tenant.read', 'members.read', 'appointments.read', 'patients.read']],
+  ])(
+    'shows %s "no access" for a prescription to print, asking for nothing',
+    async (_who, permissions) => {
+      signedIn({ permissions });
+      renderAt(`/consultations/${EN}/prescription`);
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: "You don't have access to this page",
+        }),
+      ).toBeInTheDocument();
+      expect(requests).toEqual([]);
+    },
+  );
+
+  it('opens the print view for someone who may read consultations, reading only the prescription', async () => {
+    signedIn({ permissions: ['tenant.read', 'appointments.read', 'encounters.read'] });
+    const printed: string[] = [];
+    server.use(
+      http.get(`${API}/encounters/${EN}/prescription/print`, ({ request }) => {
+        printed.push(request.url);
+        return HttpResponse.json(
+          { error: { status: 404, code: 'NOT_FOUND', message: 'No', requestId: 'r' } },
+          { status: 404 },
+        );
+      }),
+    );
+    renderAt(`/consultations/${EN}/prescription`);
+    expect(await screen.findByText('There is no prescription to print.')).toBeInTheDocument();
+    expect(printed).toHaveLength(1);
+    // The consultation itself is another logged read: not made for a print view.
     expect(requests).toEqual([]);
   });
 

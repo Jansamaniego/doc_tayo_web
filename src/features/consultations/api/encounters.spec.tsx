@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createQueryClient } from '@/app/query-client.ts';
 import { sessionStore } from '@/api/session/session-store.ts';
-import { encounterAnswer } from '@/test/encounters.ts';
+import { encounterAnswer, prescriptionAnswer } from '@/test/encounters.ts';
 import { server } from '@/test/msw/server.ts';
 
 import {
@@ -19,8 +19,10 @@ import {
   usePatientEncounters,
   useRecordVitalSigns,
   useRemoveDiagnosis,
+  useRemovePrescription,
   useRemoveVitalSigns,
   useSaveEncounter,
+  useSavePrescription,
   useSignEncounter,
   useVoidEncounter,
 } from './encounters.ts';
@@ -504,5 +506,63 @@ describe('the lists', () => {
       pageSize: '20',
       includeVoided: 'true',
     });
+  });
+});
+
+describe('the prescription writes', () => {
+  it('saves the whole list and removes it in the opened clinic; each answer replaces the record', async () => {
+    const reads = serveRecord();
+    const sent: { method: string; body: unknown; tenant: string | null }[] = [];
+    server.use(
+      http.put(`${API}/encounters/${ID}/prescription`, async ({ request }) => {
+        sent.push({
+          method: 'PUT',
+          body: await request.json(),
+          tenant: request.headers.get('x-expected-tenant-id'),
+        });
+        return HttpResponse.json({
+          data: encounterAnswer({ id: ID, version: 2, prescription: prescriptionAnswer() }),
+        });
+      }),
+      http.delete(`${API}/encounters/${ID}/prescription`, ({ request }) => {
+        sent.push({
+          method: 'DELETE',
+          body: undefined,
+          tenant: request.headers.get('x-expected-tenant-id'),
+        });
+        return HttpResponse.json({ data: encounterAnswer({ id: ID, version: 3 }) });
+      }),
+    );
+    const { result } = renderHook(
+      () => ({
+        record: useEncounter(ID),
+        save: useSavePrescription(),
+        remove: useRemovePrescription(),
+      }),
+      { wrapper: wrapperFor(appClient()) },
+    );
+    await waitFor(() => {
+      expect(result.current.record.data).toBeDefined();
+    });
+    const where = { encounterId: ID, tenantId: 'clinic-a' };
+    const body = {
+      items: [{ genericName: 'Amoxicillin', instructions: 'One capsule three times a day' }],
+      notes: 'Back in a week',
+    };
+    await act(() => result.current.save.mutateAsync({ ...where, body }));
+    await waitFor(() => {
+      expect(result.current.record.data?.prescription?.items).toHaveLength(1);
+    });
+    expect(result.current.record.data?.version).toBe(2);
+    await act(() => result.current.remove.mutateAsync(where));
+    await waitFor(() => {
+      expect(result.current.record.data?.version).toBe(3);
+    });
+    expect(result.current.record.data?.prescription).toBeNull();
+    expect(sent).toEqual([
+      { method: 'PUT', body, tenant: 'clinic-a' },
+      { method: 'DELETE', body: undefined, tenant: 'clinic-a' },
+    ]);
+    expect(reads()).toBe(1);
   });
 });

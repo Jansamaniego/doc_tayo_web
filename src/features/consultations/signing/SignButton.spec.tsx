@@ -16,7 +16,8 @@ import {
   signInAsItsPractitioner,
   signInWith,
 } from '@/test/consultation-page.tsx';
-import { encounterAnswer } from '@/test/encounters.ts';
+import { encounterAnswer, prescriptionAnswer } from '@/test/encounters.ts';
+import { templateAnswer } from '@/test/prescription-print.ts';
 import { server } from '@/test/msw/server.ts';
 
 const record = (over: Record<string, unknown> = {}) =>
@@ -177,6 +178,140 @@ describe('SignButton: the consultation’s own practitioner signs', () => {
     renderConsultationPage();
     await screen.findByText('Main');
     expect(screen.queryByRole('button', { name: 'Sign consultation' })).toBeNull();
+  });
+});
+
+describe('SignButton: a prescription that cannot be signed yet (P10-61, P10-62)', () => {
+  const PRC_REFUSED =
+    'This prescription needs the PRC licence number on the practitioner profile. Nothing was signed.';
+  const SIGNATURE_REFUSED =
+    'Store a signature, or choose to sign by hand in the prescription settings. Nothing was signed.';
+  const withPrescription = () => record({ prescription: prescriptionAnswer() });
+  const confirmSigning = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await signButton());
+    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Sign' }));
+  };
+  function serveReadiness({ ready = true }: { ready?: boolean } = {}) {
+    server.use(
+      http.get(`${API}/practitioners/pr1/prescription-template`, () =>
+        HttpResponse.json({ data: templateAnswer({ hasActiveSignature: ready }) }),
+      ),
+      http.get(`${API}/practitioners/pr1`, () =>
+        HttpResponse.json({
+          data: {
+            id: 'pr1',
+            displayName: 'Dr. Dan Doctor, MD',
+            prcLicenseNumber: ready ? '0000001' : null,
+            schedule: [],
+          },
+        }),
+      ),
+    );
+  }
+
+  it('says nothing was signed when the PRC number is missing, and leaves a draft with the same version', async () => {
+    const reads = serveConsultation(withPrescription());
+    const sent = serveWrites(() => apiRefusal({ status: 422, code: 'PRESCRIBER_DETAILS_MISSING' }));
+    serveReadiness();
+    const user = userEvent.setup();
+    renderConsultationPage();
+    await confirmSigning(user);
+    expect(await screen.findByText(PRC_REFUSED)).toBeInTheDocument();
+    expect(screen.getByText('Ask a clinic admin to add it.')).toBeInTheDocument();
+    expect(await signButton()).toBeInTheDocument();
+    // Nothing was signed, so the consultation is not read again.
+    expect(reads()).toBe(1);
+    expect(sent.map((write) => write.what)).toEqual(['sign']);
+  });
+
+  it('links to the profile for someone who manages practitioners', async () => {
+    signInWith([...DOCTOR, 'practitioners.manage']);
+    sessionStore.set({
+      ...(sessionStore.get() as Extract<
+        ReturnType<typeof sessionStore.get>,
+        { status: 'signed-in' }
+      >),
+      practitionerProfileId: 'pr1',
+      membershipId: 'm1',
+    });
+    serveConsultation(withPrescription());
+    serveWrites(() => apiRefusal({ status: 422, code: 'PRESCRIBER_DETAILS_MISSING' }));
+    serveReadiness();
+    const user = userEvent.setup();
+    renderConsultationPage();
+    await confirmSigning(user);
+    await screen.findByText(PRC_REFUSED);
+    expect(screen.getByRole('link', { name: 'Edit practitioner profile' })).toHaveAttribute(
+      'href',
+      '/practitioners/pr1/edit',
+    );
+  });
+
+  it('says nothing was signed when no signature is stored, with the way to fix it', async () => {
+    serveConsultation(withPrescription());
+    serveWrites(() => apiRefusal({ status: 422, code: 'SIGNATURE_MISSING' }));
+    serveReadiness();
+    const user = userEvent.setup();
+    renderConsultationPage();
+    await confirmSigning(user);
+    expect(await screen.findByText(SIGNATURE_REFUSED)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Prescription settings' })).toHaveAttribute(
+      'href',
+      '/practitioners/pr1/prescriptions',
+    );
+  });
+
+  it('signs on the same version once it is fixed', async () => {
+    serveConsultation(withPrescription());
+    let refuse = true;
+    const sent = serveWrites(() =>
+      refuse
+        ? apiRefusal({ status: 422, code: 'SIGNATURE_MISSING' })
+        : HttpResponse.json({ data: signed({ version: 2 }) }),
+    );
+    serveReadiness();
+    const user = userEvent.setup();
+    renderConsultationPage();
+    await confirmSigning(user);
+    await screen.findByText(SIGNATURE_REFUSED);
+    refuse = false;
+    await confirmSigning(user);
+    await waitFor(() => {
+      expect(
+        sent.filter((write) => write.what === 'sign').map((write) => write.body.version),
+      ).toEqual([1, 1]);
+    });
+    await waitFor(() => {
+      expect(screen.queryByText(SIGNATURE_REFUSED)).toBeNull();
+    });
+  });
+
+  it('warns above the button before anything is tried, and the button stays usable', async () => {
+    serveConsultation(withPrescription());
+    serveWrites();
+    serveReadiness({ ready: false });
+    renderConsultationPage();
+    expect(
+      await screen.findByText(
+        'Store a signature, or choose to sign by hand in the prescription settings.',
+      ),
+    ).toBeInTheDocument();
+    expect(await signButton()).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('does not read the template or the profile for a consultation with no prescription', async () => {
+    serveConsultation(record());
+    serveWrites();
+    let reads = 0;
+    server.use(
+      http.get(`${API}/practitioners/pr1/prescription-template`, () => {
+        reads += 1;
+        return HttpResponse.json({ data: templateAnswer() });
+      }),
+    );
+    renderConsultationPage();
+    await signButton();
+    expect(reads).toBe(0);
   });
 });
 

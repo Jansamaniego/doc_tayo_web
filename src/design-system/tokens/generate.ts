@@ -80,6 +80,15 @@ export function generateTokens(root: TokensFile): { css: string; ts: string } {
     );
   }
 
+  add('', '  /* Print: type in points, for printed documents (a prescription) */');
+  for (const [name, style] of Object.entries(root.print.text)) {
+    add(
+      `  --text-print-${name}: ${style.size};`,
+      `  --text-print-${name}--line-height: ${style.lineHeight};`,
+      `  --text-print-${name}--font-weight: ${style.weight};`,
+    );
+  }
+
   add('', '  /* Shape */', '  --radius-*: initial;');
   for (const [name, value] of resolved(root, 'radius', root.radius))
     add(`  --radius-${name}: ${value};`);
@@ -120,6 +129,7 @@ export function generateTokens(root: TokensFile): { css: string; ts: string } {
     tvColor: Object.fromEntries(tvColors),
     text: root.text,
     tvText: root.tv.text,
+    printText: root.print.text,
     radius: Object.fromEntries(resolved(root, 'radius', root.radius)),
     shadow: Object.fromEntries(resolved(root, 'shadow', root.shadow)),
     size: root.size,

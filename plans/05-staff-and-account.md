@@ -193,7 +193,8 @@ src/features/auth/
   verify-email-form.tsx (+ spec)
 src/features/clinic/
   api/            tenant.ts (useClinicProfile, useUpdateClinicProfile), branches.ts (useBranches, useBranch, useCreateBranch, useUpdateBranch)
-  profile/        ClinicProfilePage, ClinicProfileForm, contact-phone.ts (+ spec)
+  profile/        ClinicProfilePage, ClinicProfileForm
+  contact-phone.ts (+ spec)   moved here from profile/ in 10.15: the branch form uses it too
   branches/       BranchesPage, NewBranchPage, BranchPage, BranchForm, BranchStatusPill
   ClinicTabs.tsx  the Profile / Branches tab bar (route links; Phase 8.1 added the Services tab)
 src/design-system/patterns/detail-row.tsx  one "label: value" row of a details list (shared, see As Built 5.6)
@@ -421,7 +422,7 @@ Not verified or not done: the flow against the real API in a browser (suspend or
 
 Built as planned (P5-14 to P5-19, the screens of §5.6, the tests of M6 and the e2e of M7 for this sub-phase), with these differences, which the plan body above already describes or which are recorded here:
 
-- **Files:** `clinic/api/tenant.ts`, `clinic/api/branches.ts`, `clinic/ClinicTabs.tsx`, `clinic/profile/` (`ClinicProfilePage`, `ClinicProfileForm`, `contact-phone.ts`), `clinic/branches/` (`BranchesPage`, `NewBranchPage`, `BranchPage`, `BranchForm`, `BranchStatusPill`), the routes under `routes/_app/_clinic/clinic*`, the **Clinic** item in the shell (hospital icon, `requires: 'tenant.read'`, current for every path under `/clinic`), and `timeZoneOptions()` in `lib/datetime` (also used by `NewClinicForm` now).
+- **Files:** `clinic/api/tenant.ts`, `clinic/api/branches.ts`, `clinic/ClinicTabs.tsx`, `clinic/profile/` (`ClinicProfilePage`, `ClinicProfileForm`), `clinic/contact-phone.ts`, `clinic/branches/` (`BranchesPage`, `NewBranchPage`, `BranchPage`, `BranchForm`, `BranchStatusPill`), the routes under `routes/_app/_clinic/clinic*`, the **Clinic** item in the shell (hospital icon, `requires: 'tenant.read'`, current for every path under `/clinic`), and `timeZoneOptions()` in `lib/datetime` (also used by `NewClinicForm` now).
 - **`useClinicProfile` moved** to `features/clinic/api/tenant.ts` with the same query key (`[tenantId, 'tenant']`) and cache time; `useClinicTimeZone` (Staff dates) now reads from it, so Staff and Clinic share one cached `GET /tenant`.
 - **`BranchForm` is shared by "add" and "edit".** It checks the lengths and the required name, then hands trimmed values to the page, which builds the request (create: empty optional fields left out and `isActive: true` sent, because the contract marks it required; edit: only the changes, `null` for an emptied field or to go back to the clinic's zone). `CONFLICT_UNIQUE` is shown on the name by the form. The branch time-zone picker's first choice is "Clinic's time zone ({zone})" (empty).
 - **Time-zone confirmation** is a `ConfirmDialog` with the title "Change the time zone?" and the button "Change time zone"; it names the clinic's new name when the name changed in the same save.

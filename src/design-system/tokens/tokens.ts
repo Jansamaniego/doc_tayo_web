@@ -149,6 +149,33 @@ export const tokens = {
     "label": "clamp(1.25rem, 6vh, 5rem)",
     "meta": "clamp(1rem, 4.5vh, 4rem)"
   },
+  "printText": {
+    "title": {
+      "size": "11pt",
+      "lineHeight": "1.3",
+      "weight": "700"
+    },
+    "medicine": {
+      "size": "10pt",
+      "lineHeight": "1.35",
+      "weight": "400"
+    },
+    "body": {
+      "size": "9.5pt",
+      "lineHeight": "1.35",
+      "weight": "400"
+    },
+    "small": {
+      "size": "8pt",
+      "lineHeight": "1.35",
+      "weight": "400"
+    },
+    "watermark": {
+      "size": "28pt",
+      "lineHeight": "1.1",
+      "weight": "700"
+    }
+  },
   "radius": {
     "sm": "0.375rem",
     "md": "0.625rem",

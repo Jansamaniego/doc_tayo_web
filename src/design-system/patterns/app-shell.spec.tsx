@@ -52,6 +52,21 @@ function renderShell(props: Partial<Parameters<typeof AppShell>[0]> = {}) {
   );
 }
 
+describe('AppShell on paper', () => {
+  it.each(['desktop', 'tablet', 'mobile'] as const)(
+    'prints the page alone, without the shell’s padding, width limit or minimum height (%s)',
+    (layout) => {
+      const { container } = renderShell({ layout });
+      const main = screen.getByRole('main');
+      expect(main.className).toContain('print:p-0');
+      expect(main.className).toContain('print:max-w-none');
+      expect(main.className).toContain('print:pb-0');
+      expect(container.firstElementChild?.className).toContain('print:min-h-0');
+      expect(container.firstElementChild?.className).toContain('print:block');
+    },
+  );
+});
+
 describe('AppShell on desktop (side navigation)', () => {
   it('has the landmarks: a main navigation and the main content', () => {
     renderShell();

@@ -31,6 +31,7 @@ export function NewBranchPage({
       ...(values.addressLine !== '' && { addressLine: values.addressLine }),
       ...(values.city !== '' && { city: values.city }),
       ...(values.province !== '' && { province: values.province }),
+      ...(values.contactPhone !== '' && { contactPhone: values.contactPhone }),
       ...(values.timezone !== '' && { timezone: values.timezone }),
     });
     notify.success(t`${created.name} added.`);

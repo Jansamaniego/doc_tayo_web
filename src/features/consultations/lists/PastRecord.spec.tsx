@@ -14,7 +14,7 @@ import {
   serveConsultation,
   signInWith,
 } from '@/test/consultation-page.tsx';
-import { encounterAnswer } from '@/test/encounters.ts';
+import { encounterAnswer, prescriptionAnswer } from '@/test/encounters.ts';
 import { server } from '@/test/msw/server.ts';
 import { currentRow, historyRow, pastRecord, serveHistory } from '@/test/past-consultations.ts';
 
@@ -248,5 +248,31 @@ describe('PastRecord beside today’s note', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Pain on swallowing.')).not.toBeInTheDocument();
     expect(screen.queryByText('Sore throat')).not.toBeInTheDocument();
+  });
+
+  it('shows the past consultation’s prescription read-only, with its number', async () => {
+    serveConsultation();
+    serveHistory();
+    servePast(() =>
+      HttpResponse.json({
+        data: pastRecord({
+          prescription: prescriptionAnswer({
+            prescriptionNumber: 'RX-000007',
+            issuedAt: '2026-11-03T02:00:00.000Z',
+          }),
+        }),
+      }),
+    );
+    const user = userEvent.setup();
+    renderConsultationPage();
+    await openList(user);
+    await user.click(screen.getByRole('button', { name: VIEW }));
+    await heading();
+    const shown = region('Prescription, Nov 3, 2026');
+    expect(shown.getByText('Amoxicillin')).toBeInTheDocument();
+    expect(shown.getByText('RX-000007')).toBeInTheDocument();
+    expect(shown.getByText('Issued Nov 3, 2026 at 10:00 AM')).toBeInTheDocument();
+    expect(shown.queryByRole('textbox')).toBeNull();
+    expect(shown.queryByRole('button')).toBeNull();
   });
 });
