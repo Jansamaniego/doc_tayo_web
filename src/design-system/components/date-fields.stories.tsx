@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
-import { DateField, DatePicker, DateRangePicker, TimeField } from './date-fields.tsx';
+import {
+  DateField,
+  DatePicker,
+  DateRangePicker,
+  PartialDateField,
+  TimeField,
+} from './date-fields.tsx';
 
 const meta: Meta = { title: 'Components/Date and time' };
 export default meta;
@@ -49,6 +55,40 @@ export const DateWithLimits: Story = {
       />
     );
   },
+};
+export const PartialYearOnly: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('2012');
+    return (
+      <PartialDateField
+        legend="Onset"
+        hint="As much as the patient remembers: a year, or a month and year."
+        optional
+        today="2026-12-18"
+        value={value}
+        onChange={setValue}
+      />
+    );
+  },
+};
+export const PartialFull: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('2018-03-05');
+    return (
+      <PartialDateField legend="Started on" today="2026-12-18" value={value} onChange={setValue} />
+    );
+  },
+};
+export const PartialWithError: Story = {
+  render: () => (
+    <PartialDateField
+      legend="Resolved on"
+      today="2026-12-18"
+      value=""
+      onChange={() => undefined}
+      error="It cannot be before the onset."
+    />
+  ),
 };
 export const Time: Story = {
   render: function Render() {

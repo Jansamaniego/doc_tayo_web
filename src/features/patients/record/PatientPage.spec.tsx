@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { sessionStore } from '@/api/session/session-store.ts';
+import { serveSummary } from '@/test/clinical-summary.ts';
 import { server } from '@/test/msw/server.ts';
 import { renderWithProviders } from '@/test/render.tsx';
 
@@ -28,7 +29,6 @@ const patient = (over: Record<string, unknown> = {}) => ({
   province: 'Metro Manila',
   guardianName: null,
   guardianPhone: null,
-  allergies: 'Penicillin\nShellfish',
   notes: 'Prefers morning appointments',
   archivedAt: null,
   archiveReason: null,
@@ -130,20 +130,17 @@ describe('PatientPage', () => {
     expect(section('Patient summary')).toHaveTextContent('Not recorded');
   });
 
-  it('shows allergies first among the sections, keeping their lines, and says "None recorded" when empty', async () => {
+  it('shows the front desk no allergies, only that clinical information is for doctors and nurses', async () => {
     serve();
-    const view = render();
-    await heading();
-    const allergies = section('Allergies');
-    expect(allergies.textContent).toContain('Penicillin\nShellfish');
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-    expect(titles[0]).toBe('Allergies');
-    view.unmount();
-
-    serve({ allergies: null });
     render();
     await heading();
-    expect(section('Allergies')).toHaveTextContent('None recorded');
+    expect(screen.queryByRole('region', { name: 'Allergies' })).not.toBeInTheDocument();
+    expect(screen.queryByText('None recorded')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Allergies and other clinical information are visible to doctors and nurses.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('labels the notes as not medical', async () => {
@@ -571,6 +568,7 @@ describe('PatientPage: booking a visit', () => {
 describe('PatientPage: consultations', () => {
   it('has a Consultations section for clinical staff, which reads nothing until asked', async () => {
     // An unexpected request (the logged history) fails the test.
+    serveSummary();
     sessionStore.set({
       status: 'signed-in',
       user: { id: 'me', email: 'me@example.com', fullName: 'Me Myself' },
@@ -586,6 +584,34 @@ describe('PatientPage: consultations', () => {
     await heading();
     expect(section('Consultations')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show consultations' })).toBeInTheDocument();
+  });
+
+  it('shows clinical staff the clinical summary first, read once when the page opens', async () => {
+    sessionStore.set({
+      status: 'signed-in',
+      user: { id: 'me', email: 'me@example.com', fullName: 'Me Myself' },
+      memberships: [],
+      activeTenantId: 'clinic-a',
+      permissions: ['tenant.read', 'patients.read', 'encounters.read'],
+      platformRole: 'none',
+      practitionerProfileId: null,
+      membershipId: null,
+    });
+    serve();
+    const summaryReads = serveSummary();
+    const { container } = render();
+    await heading();
+    expect(await screen.findByText('Allergies not yet asked')).toBeInTheDocument();
+    expect(screen.queryByText('None recorded')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'Allergies and other clinical information are visible to doctors and nurses.',
+      ),
+    ).not.toBeInTheDocument();
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(titles[0]).toBe('Clinical summary');
+    expect(summaryReads()).toBe(1);
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it('has none for the front desk', async () => {

@@ -30,7 +30,6 @@ const patient = (over: Record<string, unknown> = {}) => ({
   province: null,
   guardianName: null,
   guardianPhone: null,
-  allergies: null,
   notes: null,
   archivedAt: null,
   archiveReason: null,

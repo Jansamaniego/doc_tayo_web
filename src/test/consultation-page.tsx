@@ -4,6 +4,7 @@ import { createQueryClient } from '@/app/query-client.ts';
 import { sessionStore } from '@/api/session/session-store.ts';
 import { ConsultationPage } from '@/features/consultations/record/ConsultationPage.tsx';
 
+import { serveSummary } from './clinical-summary.ts';
 import { encounterAnswer } from './encounters.ts';
 import { server } from './msw/server.ts';
 import { renderWithProviders } from './render.tsx';
@@ -53,9 +54,9 @@ export function signInAsItsPractitioner() {
 }
 
 /**
- * Serves the consultation (each read is counted: every one is logged by the server), its patient,
- * its branch (Main, in the clinic's zone) and the clinic (Manila). `records` answers the reads in
- * turn, the last one again for any read after it.
+ * Serves the consultation (each read is counted: every one is logged by the server), its patient's
+ * clinical summary (nothing recorded), its branch (Main, in the clinic's zone) and the clinic
+ * (Manila). `records` answers the reads in turn, the last one again for any read after it.
  */
 export function serveConsultation(...records: ReturnType<typeof encounterAnswer>[]): () => number {
   const answers = records.length > 0 ? records : [encounterAnswer({ id: ENCOUNTER_ID })];
@@ -66,25 +67,12 @@ export function serveConsultation(...records: ReturnType<typeof encounterAnswer>
       reads += 1;
       return HttpResponse.json({ data: record });
     }),
-    http.get(`${API}/patients/p1`, () =>
-      HttpResponse.json({
-        data: {
-          id: 'p1',
-          patientNumber: 'P-000001',
-          firstName: 'Juan',
-          middleName: null,
-          lastName: 'Dela Cruz',
-          suffix: null,
-          allergies: 'Penicillin',
-          archivedAt: null,
-        },
-      }),
-    ),
     http.get(`${API}/branches/${MAIN}`, () =>
       HttpResponse.json({ data: { id: MAIN, name: 'Main', timezone: null, isActive: true } }),
     ),
     http.get(`${API}/tenant`, () => HttpResponse.json({ data: { timezone: 'Asia/Manila' } })),
   );
+  serveSummary();
   return () => reads;
 }
 

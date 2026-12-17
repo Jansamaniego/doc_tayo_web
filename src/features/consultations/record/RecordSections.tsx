@@ -2,7 +2,6 @@ import { useLingui } from '@lingui/react/macro';
 import { createContext, useContext, useId, type ReactNode } from 'react';
 
 import { StatusPill } from '@/design-system/components/badge.tsx';
-import { usePatient } from '@/features/patients/api/patients.ts';
 import { formatDate, formatTime, isSameDayInZone } from '@/lib/datetime/index.ts';
 
 import type { Encounter } from '../api/encounters.ts';
@@ -51,23 +50,6 @@ export function useMoment(timeZone: string): (iso: string) => string {
     const time = formatTime({ iso, timeZone });
     return t`${day} at ${time}`;
   };
-}
-
-/** Allergies first: they are checked before anything else (not a medical record, not logged). */
-export function Allergies({ patientId }: { patientId: string }) {
-  const { t } = useLingui();
-  const patient = usePatient(patientId);
-  return (
-    <Section title={t`Allergies`}>
-      <p className="whitespace-pre-wrap break-words text-body-lg font-semibold">
-        {patient.data
-          ? (patient.data.allergies ?? t`None recorded`)
-          : patient.isError
-            ? t`The allergies could not be loaded. Check the patient record.`
-            : t`Loading…`}
-      </p>
-    </Section>
-  );
 }
 
 /** Clinical text as written: line breaks kept, nothing interpreted. */

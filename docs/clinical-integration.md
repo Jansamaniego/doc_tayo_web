@@ -8,8 +8,12 @@ For the people (or AI agent) building the DocTayo web app. It covers the clinica
 | [5.2 Practitioners and directory](#52-practitioners-and-directory) | Doctor and staff pickers, doctor profiles and weekly schedules | **Available** |
 | [5.2 Services catalog](#52-services-catalog) | Service picker, price list settings | **Available** |
 | [5.3 Appointments](appointments-integration.md) | Frontend Phase 9: day and week views, booking, walk-ins, check-in, cancel, no-show | **Available** |
+| [5.4a Clinical summary](clinical-summary-integration.md) | Frontend Phase 10: the patient's allergies (with "not assessed" / "no known allergies"), problem list, medications and history, on the patient page and beside the consultation | **Available** (since 2026-12-15; removed `allergies` from the patient) |
 | [5.4 Consultations](consultations-integration.md) | Frontend Phase 10: start a consultation, intake and vital signs, SOAP notes with autosave, diagnoses, sign, amend, void, a patient's history | **Available** |
-| 5.5 Prescriptions and ICD-10 search | Frontend Phase 10 (prescriptions) | Not available yet |
+| [5.5a Prescriptions](consultations-integration.md#f-the-prescription) | Frontend Phase 10: writing the prescription in a consultation; it is numbered and issued at signing | **Available** |
+| [5.5b Printing prescriptions](consultations-integration.md#g-printing-a-prescription) | Frontend Phase 10: printing a prescription, each doctor's header and footer template, the branch phone | **Available** |
+| [5.5c Stored signatures](consultations-integration.md#i-the-doctors-signature) | Frontend Phase 10: the doctor's signature settings (draw or upload), signed printouts | **Available** |
+| [5.5 ICD-10 code search](consultations-integration.md#j-icd-10-code-search) | Frontend Phase 10: the diagnosis code typeahead (ICD-10-CM) | **Available** (each server loads the code list once: `npm run icd10:load`) |
 
 **Test accounts** (after `npm run db:seed:dev`, password `dev-password-change-me-123`): in Sunrise Clinic, `reception@sunrise.test`, `doctor@sunrise.test`, `nurse@sunrise.test` and `owner@sunrise.test` can all read and manage patients (only the doctor and the nurse can open consultations); `multi@doctayo.test` sees a different patient list in each clinic after switching. The seed registers 8 patients in Sunrise (accents, a child with a guardian, a likely duplicate pair with the same phone, one archived) and 2 in Lakeside.
 
@@ -34,7 +38,7 @@ For the people (or AI agent) building the DocTayo web app. It covers the clinica
 
 ### The patient
 
-`id`, `patientNumber` (`P-000123`, unique **within the clinic**, shown to staff and printed on slips), `firstName`, `middleName`, `lastName`, `suffix`, `sex` (`female`, `male`, `unknown`), `birthDate` (`YYYY-MM-DD`, a date and never a time: do not run it through a time zone), `phone` (always `+639171234567`-style), `email`, `addressLine`, `city`, `province`, `guardianName`, `guardianPhone`, `allergies`, `notes` (non-clinical, for the front desk), `archivedAt`, `archiveReason`, `version`, `createdAt`, `updatedAt`. A patient response never contains clinical records (those come with 5.4) and never the ids of the staff who created or changed it.
+`id`, `patientNumber` (`P-000123`, unique **within the clinic**, shown to staff and printed on slips), `firstName`, `middleName`, `lastName`, `suffix`, `sex` (`female`, `male`, `unknown`), `birthDate` (`YYYY-MM-DD`, a date and never a time: do not run it through a time zone), `phone` (always `+639171234567`-style), `email`, `addressLine`, `city`, `province`, `guardianName`, `guardianPhone`, `notes` (non-clinical, for the front desk), `archivedAt`, `archiveReason`, `version`, `createdAt`, `updatedAt`. A patient response never contains clinical records (consultations, 5.4; the clinical summary with the allergies, [5.4a](#54a-clinical-summary)) and never the ids of the staff who created or changed it. **`allergies` was removed from the patient in 5.4a** (2026-12-15): it is no longer in responses, and a body that still sends it is `400 VALIDATION_FAILED` with `UNKNOWN_FIELD` on `allergies`. Allergies are recorded in the clinical summary, by clinical roles only.
 
 Only `firstName` and `lastName` are required. Leave an optional field out, or send `null` or blank text, for "no value". `sex` defaults to `unknown`.
 
@@ -152,6 +156,10 @@ Who sees what: `services.read` (all five default roles) lists and views; `servic
 ## 5.3 Appointments
 
 **Detailed in [appointments-integration.md](appointments-integration.md)**: the day and week views, booking and walk-ins, check-in, cancel and no-show, rescheduling, a patient's visits, every error and what to show, and the seeded appointments. In short: all five default roles hold `appointments.read` and `appointments.manage`; dates are days in the branch's time zone; booking sends an `Idempotency-Key` and every change sends `version`; the database refuses double booking (`409 APPOINTMENT_OVERLAP`); the visit reason is the purpose of the visit, never symptoms.
+
+## 5.4a Clinical summary
+
+**Detailed in [clinical-summary-integration.md](clinical-summary-integration.md)**: the breaking removal of `allergies` from the patient (do this first), reading the summary, the three allergy states, recording allergies, conditions, medications and history, status changes and "entered in error", every error and what to show, and the seeded summaries. In short: clinical roles only (`encounters.read` to read, `encounters.intake` to record what a patient reports, `encounters.document` for conditions and every status change); every read is logged; entries are never edited or deleted.
 
 ## 5.4 Consultations
 

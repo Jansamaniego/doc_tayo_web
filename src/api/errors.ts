@@ -57,6 +57,10 @@ const ERROR_CODES: Record<ErrorCode, true> = {
   RECORD_FINALIZED: true,
   NOT_ENCOUNTER_PRACTITIONER: true,
   ENCOUNTER_INCOMPLETE: true,
+  // Backend 5.5 (prescriptions): in the synced contract, no screen yet.
+  NOT_PROFILE_OWNER: true,
+  SIGNATURE_MISSING: true,
+  PRESCRIBER_DETAILS_MISSING: true,
 };
 
 const FIELD_ERROR_CODES: Record<FieldErrorCode, true> = {

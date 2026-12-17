@@ -10,6 +10,7 @@ import { ErrorState, LoadingState } from '@/design-system/components/state-views
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
 import { useBranch, useBranchTimeZone, type Branch } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
+import { ClinicalSummary } from '@/features/clinical-summary/ClinicalSummary.tsx';
 import { birthDateWithAge } from '@/features/patients/birth-date.ts';
 import { patientFullName } from '@/features/patients/patient-name.ts';
 import { formatDate, formatTime, todayInZone } from '@/lib/datetime/index.ts';
@@ -32,7 +33,6 @@ import { ChangedElsewhere } from './ChangedElsewhere.tsx';
 import { ConsultationNotFound, isConsultationNotFound } from './ConsultationNotFound.tsx';
 import { NotSavedBox } from './NotSavedBox.tsx';
 import {
-  Allergies,
   Amendments,
   ChiefComplaint,
   Diagnoses,
@@ -61,7 +61,6 @@ function Record({
   const session = useSession();
   const { patient, practitioner, status, startedAt } = encounter;
   const permissions = session.status === 'signed-in' ? session.permissions : [];
-  const mayReadPatient = can(permissions, 'patients.read');
   // What a person may change is a field for them while a draft; the rest is text (P10-11).
   const draft = encounter.status === 'draft';
   const intake = draft && can(permissions, 'encounters.intake');
@@ -127,7 +126,11 @@ function Record({
         {signedOn && <p className="font-semibold">{t`Signed by ${signedBy} on ${signedOn}`}</p>}
         {timeZone !== clinicZone && <p>{t`Times are in ${timeZone}.`}</p>}
       </section>
-      {mayReadPatient && <Allergies patientId={patient.id} />}
+      <ClinicalSummary
+        patientId={patient.id}
+        patientName={patientFullName(patient)}
+        timeZone={timeZone}
+      />
       <PastConsultations patientId={patient.id} encounterId={encounter.id} />
       {intake ? (
         <AutosavedField

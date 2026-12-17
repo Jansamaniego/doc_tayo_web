@@ -125,7 +125,8 @@ describe('RegisterPatientPage: the form', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Female' }));
     await birth('May', '1', '1990');
     await fill(/^Phone/, '0917 123 4567');
-    await fill(/^Allergies/, 'Penicillin');
+    // Allergies are no longer a patient field (backend 5.4a).
+    expect(screen.queryByLabelText(/^Allergies/)).not.toBeInTheDocument();
     await submit();
     await waitFor(() => {
       expect(onRegistered).toHaveBeenCalledWith(expect.objectContaining({ id: 'p9' }));
@@ -137,7 +138,6 @@ describe('RegisterPatientPage: the form', () => {
       sex: 'female',
       birthDate: '1990-05-01',
       phone: '0917 123 4567',
-      allergies: 'Penicillin',
     });
     expect(sent[0]?.key).toMatch(/^[0-9a-f-]{36}$/);
     expect(sent[0]?.tenant).toBe('clinic-a');
@@ -161,7 +161,6 @@ describe('RegisterPatientPage: the form', () => {
     [/^City/, 120],
     [/^Province/, 120],
     [/^Guardian name/, 160],
-    [/^Allergies/, 2000],
     [/^Front desk notes/, 2000],
   ] as const)('accepts %s at %d characters and refuses one more', async (label, limit) => {
     const { sent } = setup();

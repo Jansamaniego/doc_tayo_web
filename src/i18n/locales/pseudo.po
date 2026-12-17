@@ -441,6 +441,10 @@ msgstr ""
 msgid "A reason can have at most 500 characters."
 msgstr ""
 
+#: src/api/error-messages.ts
+msgid "A stored signature is needed to sign with this prescription. Store one, or choose to sign by hand."
+msgstr ""
+
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "A week can have at most {most} blocks of hours. This one has {count}."
 msgstr ""
@@ -480,6 +484,7 @@ msgstr ""
 #: src/features/appointments/view/use-view-choice.ts
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinic/branches/BranchStatusPill.tsx
+#: src/features/clinical-summary/sections/ConditionSection.tsx
 #: src/features/patients/list/PatientsPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/services/list/ServicesPage.tsx
@@ -516,6 +521,10 @@ msgstr ""
 msgid "Add a service"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Add allergy"
+msgstr ""
+
 #: src/features/consultations/signing/AmendDialog.tsx
 msgid "Add amendment"
 msgstr ""
@@ -548,13 +557,25 @@ msgstr ""
 msgid "Add branch"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Add condition"
+msgstr ""
+
 #: src/features/consultations/note/DiagnosesEditor.tsx
 #: src/features/consultations/note/DiagnosisDialog.tsx
 msgid "Add diagnosis"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Add history"
+msgstr ""
+
 #: src/features/practitioners/schedule/DayHours.tsx
 msgid "Add hours on {day}"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Add medication"
 msgstr ""
 
 #: src/features/practitioners/form/NewPractitionerPage.tsx
@@ -634,10 +655,28 @@ msgstr ""
 msgid "All users"
 msgstr ""
 
-#: src/features/consultations/record/RecordSections.tsx
-#: src/features/patients/form/use-patient-form.ts
-#: src/features/patients/record/PatientPage.tsx
+#: src/features/clinical-summary/sections/AllergySection.tsx
 msgid "Allergies"
+msgstr ""
+
+#: src/features/patients/record/PatientPage.tsx
+msgid "Allergies and other clinical information are visible to doctors and nurses."
+msgstr ""
+
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Allergies not yet asked"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Allergy recorded."
+msgstr ""
+
+#: src/features/clinical-summary/summary-errors.ts
+msgid "Already on the list: {existing}."
+msgstr ""
+
+#: src/features/clinical-summary/summary-errors.ts
+msgid "Already on the list."
 msgstr ""
 
 #: src/design-system/components/date-fields.tsx
@@ -659,6 +698,10 @@ msgstr ""
 
 #: src/features/services/form/ServiceForm.tsx
 msgid "Amount"
+msgstr ""
+
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+msgid "An allergy is on the list. Take it off the list before confirming no known allergies."
 msgstr ""
 
 #: src/features/consultations/signing/AmendDialog.tsx
@@ -785,6 +828,14 @@ msgstr ""
 msgid "Arrived {start}"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "As much as the patient remembers."
+msgstr ""
+
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Ask the patient and record what they say."
+msgstr ""
+
 #: src/design-system/patterns/permission.tsx
 msgid "Ask your clinic admin if you need it."
 msgstr ""
@@ -803,8 +854,21 @@ msgstr ""
 msgid "Assessment"
 msgstr ""
 
+#. placeholder {0}: field.max
+#: src/features/clinical-summary/record/EntryDialog.tsx
+msgid "At most {0} characters."
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "At most {MAX_REASON} characters."
+msgstr ""
+
 #: src/features/auth/forgot-password-form.tsx
 msgid "Back to sign in"
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Back to the summary"
 msgstr ""
 
 #: src/features/consultations/record/ConsultationPage.tsx
@@ -887,6 +951,10 @@ msgstr ""
 msgid "Branches"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Brand name"
+msgstr ""
+
 #: src/design-system/patterns/page-header.tsx
 msgid "Breadcrumb"
 msgstr ""
@@ -908,6 +976,8 @@ msgstr ""
 #: src/features/appointments/form/EditForm.tsx
 #: src/features/clinic/branches/BranchForm.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
+#: src/features/clinical-summary/record/EntryDialog.tsx
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
 #: src/features/consultations/intake/VitalSignsDialog.tsx
 #: src/features/consultations/note/DiagnosisDialog.tsx
 #: src/features/consultations/note/HandOver.tsx
@@ -953,6 +1023,10 @@ msgstr ""
 #: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/appointments/actions/CancelDialog.tsx
 msgid "Cancelling…"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Category"
 msgstr ""
 
 #: src/features/account/AccountPage.tsx
@@ -1004,6 +1078,11 @@ msgstr ""
 msgid "Check the spelling, or try the patient number or phone number."
 msgstr ""
 
+#: src/features/clinical-summary/record/EntryDialog.tsx
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Check this date."
+msgstr ""
+
 #: src/features/home/HomePage.tsx
 msgid "Check your clinic details"
 msgstr ""
@@ -1046,6 +1125,10 @@ msgstr ""
 msgid "Choose a branch"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Choose a category."
+msgstr ""
+
 #: src/features/auth/auth-pages.tsx
 #: src/features/auth/select-clinic.tsx
 msgid "Choose a clinic"
@@ -1061,6 +1144,10 @@ msgstr ""
 
 #: src/design-system/components/date-fields.tsx
 msgid "Choose a date on or before {limit}."
+msgstr ""
+
+#: src/design-system/components/date-fields.tsx
+msgid "Choose a date that is not in the future."
 msgstr ""
 
 #: src/features/practitioners/record/WorkingHours.tsx
@@ -1118,6 +1205,10 @@ msgstr ""
 
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Choose the end time."
+msgstr ""
+
+#: src/design-system/components/date-fields.tsx
+msgid "Choose the month of this day, or leave the day empty."
 msgstr ""
 
 #: src/features/appointments/form/appointment-form-values.ts
@@ -1215,6 +1306,14 @@ msgstr ""
 msgid "Clinic's time zone ({clinicTimeZone})"
 msgstr ""
 
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "Clinical summary"
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Clinical summary updated."
+msgstr ""
+
 #: src/features/admin/clinics/ClinicsListPage.tsx
 #: src/features/admin/overview/OverviewBlocks.tsx
 #: src/features/admin/users/UserDetailPage.tsx
@@ -1242,8 +1341,28 @@ msgstr ""
 msgid "Completed"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Condition recorded."
+msgstr ""
+
+#: src/features/clinical-summary/sections/ConditionSection.tsx
+msgid "Conditions"
+msgstr ""
+
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+msgid "Confirm"
+msgstr ""
+
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+msgid "Confirm again"
+msgstr ""
+
 #: src/features/auth/verify-email-form.tsx
 msgid "Confirm new email address"
+msgstr ""
+
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+msgid "Confirm that {patientName} has no known allergies?"
 msgstr ""
 
 #: src/features/auth/auth-pages.tsx
@@ -1363,6 +1482,7 @@ msgid "Creating…"
 msgstr ""
 
 #: src/design-system/components/stepper.tsx
+#: src/features/clinical-summary/sections/MedicationSection.tsx
 msgid "Current"
 msgstr ""
 
@@ -1373,6 +1493,7 @@ msgstr ""
 #: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/their-changes.ts
 #: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Date"
 msgstr ""
 
@@ -1430,6 +1551,7 @@ msgstr ""
 msgid "Describe the diagnosis."
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
 #: src/features/consultations/note/DiagnosisDialog.tsx
 #: src/features/services/form/ServiceForm.tsx
 #: src/features/services/record/ServicePage.tsx
@@ -1608,6 +1730,10 @@ msgstr ""
 msgid "Enter a code such as J06.9 or A90."
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Enter a code such as J45.909 or C4A.0."
+msgstr ""
+
 #: src/features/patients/form/use-patient-form.ts
 msgid "Enter a mobile number, or start a landline or foreign number with + and the country code."
 msgstr ""
@@ -1640,6 +1766,10 @@ msgstr ""
 
 #: src/features/consultations/vital-sign-rules.ts
 msgid "Enter a whole number."
+msgstr ""
+
+#: src/design-system/components/date-fields.tsx
+msgid "Enter a year from {MIN_PARTIAL_YEAR}."
 msgstr ""
 
 #: src/design-system/components/text-fields.tsx
@@ -1676,12 +1806,20 @@ msgstr ""
 msgid "Enter the date."
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Enter the description."
+msgstr ""
+
 #: src/features/appointments/form/appointment-form-values.ts
 msgid "Enter the end time."
 msgstr ""
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "Enter the first name."
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Enter the generic name."
 msgstr ""
 
 #: src/features/patients/form/use-patient-form.ts
@@ -1716,6 +1854,10 @@ msgstr ""
 msgid "Enter the start time."
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Enter the substance."
+msgstr ""
+
 #: src/design-system/tv/tv-pairing.tsx
 msgid "Enter this code in DocTayo → Settings → Displays:"
 msgstr ""
@@ -1745,6 +1887,16 @@ msgstr ""
 #: src/features/account/change-email-form.tsx
 #: src/features/auth/login-form.tsx
 msgid "Enter your password."
+msgstr ""
+
+#: src/features/clinical-summary/ClinicalSummary.tsx
+#: src/features/clinical-summary/sections/EntryParts.tsx
+msgid "Entered in error"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Environment"
 msgstr ""
 
 #: src/design-system/components/alert.tsx
@@ -1780,6 +1932,11 @@ msgstr ""
 msgid "Expires"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/HistorySection.tsx
+msgid "Family"
+msgstr ""
+
 #: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/PatientFields.tsx
 #: src/features/patients/form/VersionConflictNotice.tsx
@@ -1793,6 +1950,16 @@ msgstr ""
 
 #: src/features/services/form/ServiceForm.tsx
 msgid "Fixed price"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Food"
+msgstr ""
+
+#. placeholder {0}: request.name
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "for {0}"
 msgstr ""
 
 #: src/features/appointments/actions/AppointmentButtons.tsx
@@ -1812,8 +1979,24 @@ msgstr ""
 msgid "For example Follow-up or Wound dressing"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "For example: 500 mg"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "For example: Metformin"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "For example: Mother"
+msgstr ""
+
 #: src/features/consultations/signing/AmendDialog.tsx
 msgid "For example: Patient corrected the history"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "For example: Penicillin"
 msgstr ""
 
 #: src/features/consultations/signing/VoidDialog.tsx
@@ -1849,6 +2032,10 @@ msgstr ""
 #: src/features/patients/form/use-patient-form.ts
 #: src/features/patients/record/PatientPage.tsx
 msgid "Front desk notes (not medical)"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Generic name"
 msgstr ""
 
 #: src/features/home/HomePage.tsx
@@ -1924,6 +2111,10 @@ msgstr ""
 msgid "Here is where your day at the clinic will start."
 msgstr ""
 
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "Hide conditions, medications and history"
+msgstr ""
+
 #: src/design-system/components/text-fields.tsx
 msgid "Hide password"
 msgstr ""
@@ -1937,7 +2128,12 @@ msgid "Hide record"
 msgstr ""
 
 #: src/features/appointments/PatientVisits.tsx
+#: src/features/clinical-summary/sections/HistorySection.tsx
 msgid "History"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "History recorded."
 msgstr ""
 
 #: src/features/shell/AuthenticatedShell.tsx
@@ -1948,6 +2144,11 @@ msgstr ""
 msgid "Home · {clinicName}"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/HistorySection.tsx
+msgid "Hospital stay"
+msgstr ""
+
 #: src/design-system/components/date-fields.tsx
 msgid "Hour"
 msgstr ""
@@ -1956,12 +2157,21 @@ msgstr ""
 msgid "How it is printed, for example Dra. Ana Cruz, MD"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
 #: src/features/consultations/note/DiagnosisDialog.tsx
 msgid "ICD-10 code"
 msgstr ""
 
 #: src/features/account/change-email-form.tsx
 msgid "If {sentTo} can be used, we sent a link to it. Open it within 30 minutes. Your email does not change until you do."
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "If it comes back, add it again as a new condition."
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "If it is started again, add it again."
 msgstr ""
 
 #: src/features/auth/forgot-password-form.tsx
@@ -1986,6 +2196,10 @@ msgstr ""
 #: src/design-system/components/alert.tsx
 #: src/design-system/components/toast.tsx
 msgid "Information"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Instructions"
 msgstr ""
 
 #: src/features/auth/select-clinic.tsx
@@ -2030,8 +2244,24 @@ msgstr ""
 msgid "It can no longer change. Copy what you typed to keep it, for example for an amendment."
 msgstr ""
 
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "It cannot be before the onset ({start})."
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "It cannot be before the start ({start})."
+msgstr ""
+
 #: src/features/consultations/note/DiagnosesEditor.tsx
 msgid "It is removed from this consultation."
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "It stays in the record, marked as no longer applying. If it applies again, add it again."
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "It stays in the record, struck through, and leaves the lists. Enter it again correctly if needed."
 msgstr ""
 
 #: src/features/staff/members/EditMemberForm.tsx
@@ -2151,6 +2381,10 @@ msgstr ""
 msgid "Loading the clinic…"
 msgstr ""
 
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "Loading the clinical summary…"
+msgstr ""
+
 #: src/features/consultations/lists/PastRecord.tsx
 #: src/features/consultations/record/ConsultationPage.tsx
 msgid "Loading the consultation…"
@@ -2210,7 +2444,6 @@ msgstr ""
 #: src/features/admin/overview/CountTile.tsx
 #: src/features/appointments/view/ViewFilters.tsx
 #: src/features/consultations/lists/AppointmentConsultation.tsx
-#: src/features/consultations/record/RecordSections.tsx
 #: src/features/consultations/start/StartConsultationPage.tsx
 msgid "Loading…"
 msgstr ""
@@ -2242,12 +2475,41 @@ msgstr ""
 msgid "Mark {askedName} as a no-show?"
 msgstr ""
 
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Mark {name} as entered in error?"
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Mark {name} as no longer applying?"
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Mark {name} as resolved?"
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Mark {name} as stopped?"
+msgstr ""
+
 #: src/features/appointments/actions/use-status-actions.tsx
 msgid "Mark as no-show"
 msgstr ""
 
 #: src/features/consultations/intake/VitalSignsDialog.tsx
 msgid "Measurements"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Medication"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Medication recorded."
+msgstr ""
+
+#: src/features/clinical-summary/sections/MedicationSection.tsx
+msgid "Medications"
 msgstr ""
 
 #: src/design-system/patterns/app-shell.tsx
@@ -2262,8 +2524,18 @@ msgstr ""
 msgid "midnight"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Mild"
+msgstr ""
+
 #: src/design-system/components/date-fields.tsx
 msgid "Minute"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Moderate"
 msgstr ""
 
 #: src/design-system/components/date-fields.tsx
@@ -2276,6 +2548,10 @@ msgstr ""
 
 #: src/design-system/patterns/page-header.tsx
 msgid "More actions"
+msgstr ""
+
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Moved from the old allergies field. Check it with the patient, then mark it entered in error and record it properly."
 msgstr ""
 
 #: src/design-system/patterns/user-menu.tsx
@@ -2303,6 +2579,10 @@ msgstr ""
 
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "Needs attention"
+msgstr ""
+
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Needs review"
 msgstr ""
 
 #: src/features/admin/clinics/ClinicsListPage.tsx
@@ -2382,6 +2662,10 @@ msgstr ""
 msgid "No code"
 msgstr ""
 
+#: src/features/clinical-summary/sections/ConditionSection.tsx
+msgid "No conditions recorded"
+msgstr ""
+
 #: src/features/consultations/lists/PatientConsultations.tsx
 msgid "No consultations yet"
 msgstr ""
@@ -2412,6 +2696,10 @@ msgstr ""
 msgid "No guardian recorded"
 msgstr ""
 
+#: src/features/clinical-summary/sections/HistorySection.tsx
+msgid "No history recorded"
+msgstr ""
+
 #: src/features/practitioners/record/WeeklySchedule.tsx
 #: src/features/practitioners/schedule/DayHours.tsx
 msgid "No hours"
@@ -2421,9 +2709,30 @@ msgstr ""
 msgid "No inactive branches"
 msgstr ""
 
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+msgid "No known allergies"
+msgstr ""
+
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "No known allergies (confirmed {confirmed})"
+msgstr ""
+
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+msgid "No known allergies confirmed."
+msgstr ""
+
 #: src/design-system/patterns/clinic-switcher.tsx
 #: src/features/auth/select-clinic.tsx
 msgid "No longer active"
+msgstr ""
+
+#: src/features/clinical-summary/ClinicalSummary.tsx
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "No longer applies"
+msgstr ""
+
+#: src/features/clinical-summary/sections/MedicationSection.tsx
+msgid "No medications recorded"
 msgstr ""
 
 #: src/design-system/tv/tv-display.tsx
@@ -2556,7 +2865,6 @@ msgstr ""
 msgid "None of the fields below changed, but the record did (for example it was archived or restored). Check it, then press Save again."
 msgstr ""
 
-#: src/features/consultations/record/RecordSections.tsx
 #: src/features/patients/record/PatientPage.tsx
 msgid "None recorded"
 msgstr ""
@@ -2582,6 +2890,10 @@ msgstr ""
 #: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Not given"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Not known"
 msgstr ""
 
 #: src/features/consultations/lists/use-consultation-history.tsx
@@ -2626,6 +2938,10 @@ msgstr ""
 #: src/design-system/components/stepper.tsx
 #: src/design-system/components/text-fields.tsx
 msgid "Not yet"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Notes"
 msgstr ""
 
 #: src/features/consultations/record/ChangedElsewhere.tsx
@@ -2734,6 +3050,14 @@ msgstr ""
 msgid "Only the practitioner of this consultation can sign it."
 msgstr ""
 
+#: src/api/error-messages.ts
+msgid "Only the practitioner themselves, or someone who manages practitioners, can do this."
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Onset"
+msgstr ""
+
 #: src/features/consultations/lists/AppointmentConsultation.tsx
 msgid "Open consultation"
 msgstr ""
@@ -2781,8 +3105,18 @@ msgstr ""
 msgid "Optional"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Optional. Checked for format only, for example J45.909."
+msgstr ""
+
 #: src/features/consultations/note/DiagnosisDialog.tsx
 msgid "Optional. Code search comes later."
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/AllergySection.tsx
+#: src/features/clinical-summary/sections/HistorySection.tsx
+msgid "Other"
 msgstr ""
 
 #: src/features/appointments/form/PractitionerPicker.tsx
@@ -3045,6 +3379,14 @@ msgstr ""
 msgid "Purpose of visit"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Reaction"
+msgstr ""
+
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Reaction: {reaction}"
+msgstr ""
+
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 #: src/features/admin/users/UserDetailPage.tsx
 #: src/features/clinic/branches/BranchPage.tsx
@@ -3064,12 +3406,14 @@ msgid "Reactivate {name}?"
 msgstr ""
 
 #: src/features/appointments/actions/CancelDialog.tsx
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
 #: src/features/consultations/signing/AmendDialog.tsx
 #: src/features/consultations/signing/VoidDialog.tsx
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "Reason"
 msgstr ""
 
+#: src/features/clinical-summary/sections/EntryParts.tsx
 #: src/features/consultations/record/RecordSections.tsx
 msgid "Reason: {reason}"
 msgstr ""
@@ -3081,6 +3425,10 @@ msgstr ""
 #: src/features/consultations/intake/VitalSignsDialog.tsx
 #: src/features/consultations/intake/VitalSignsIntake.tsx
 msgid "Record vital signs"
+msgstr ""
+
+#: src/features/clinical-summary/sections/EntryParts.tsx
+msgid "Recorded by {name}, {day}"
 msgstr ""
 
 #: src/design-system/components/state-views.tsx
@@ -3103,6 +3451,14 @@ msgstr ""
 
 #: src/features/patients/form/RegisterPatientPage.tsx
 msgid "Register patient"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Relative"
+msgstr ""
+
+#: src/features/clinical-summary/sections/HistorySection.tsx
+msgid "Relative: {relative}"
 msgstr ""
 
 #: src/features/consultations/intake/VitalSignsIntake.tsx
@@ -3139,6 +3495,19 @@ msgstr ""
 #. placeholder {0}: row.email
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "Resend invitation to {0}"
+msgstr ""
+
+#: src/features/clinical-summary/ClinicalSummary.tsx
+#: src/features/clinical-summary/sections/ConditionSection.tsx
+msgid "Resolved"
+msgstr ""
+
+#: src/features/clinical-summary/sections/ConditionSection.tsx
+msgid "Resolved {resolvedOn}"
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Resolved on"
 msgstr ""
 
 #: src/features/patients/record/PatientActions.tsx
@@ -3194,12 +3563,17 @@ msgstr ""
 
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
 #: src/features/staff/members/EditMemberForm.tsx
 msgid "Save"
 msgstr ""
 
 #: src/features/consultations/record/AutosavedField.tsx
 msgid "Save again"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Save allergy"
 msgstr ""
 
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
@@ -3213,12 +3587,24 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Save condition"
+msgstr ""
+
 #: src/features/consultations/note/DiagnosisDialog.tsx
 msgid "Save diagnosis"
 msgstr ""
 
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Save empty week"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Save history"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Save medication"
 msgstr ""
 
 #: src/features/account/profile-name-form.tsx
@@ -3251,6 +3637,9 @@ msgstr ""
 #: src/features/auth/reset-password-form.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
+#: src/features/clinical-summary/record/EntryDialog.tsx
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
 #: src/features/consultations/intake/VitalSignsDialog.tsx
 #: src/features/consultations/note/DiagnosisDialog.tsx
 #: src/features/consultations/record/AutosavedField.tsx
@@ -3279,6 +3668,10 @@ msgstr ""
 
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "Say why this patient is archived."
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Say why."
 msgstr ""
 
 #: src/features/appointments/StatusLabel.tsx
@@ -3381,6 +3774,19 @@ msgstr ""
 msgid "Set when the clinic was created; it cannot be changed."
 msgstr ""
 
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Severe"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Severity"
+msgstr ""
+
+#: src/features/clinical-summary/sections/AllergySection.tsx
+msgid "Severity not known"
+msgstr ""
+
 #: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/use-patient-form.ts
 #: src/features/patients/record/PatientPage.tsx
@@ -3403,8 +3809,16 @@ msgstr ""
 msgid "Show archived"
 msgstr ""
 
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "Show conditions, medications and history ({count})"
+msgstr ""
+
 #: src/features/consultations/lists/PatientConsultations.tsx
 msgid "Show consultations"
+msgstr ""
+
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "Show entries entered in error"
 msgstr ""
 
 #: src/features/services/list/ServicesPage.tsx
@@ -3508,8 +3922,18 @@ msgstr ""
 msgid "Similar name and the same birth date"
 msgstr ""
 
+#: src/features/clinical-summary/sections/AllergySection.tsx
+#: src/features/clinical-summary/sections/ConditionSection.tsx
+msgid "Since {onset}"
+msgstr ""
+
 #: src/app/RootLayout.tsx
 msgid "Skip to main content"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/HistorySection.tsx
+msgid "Social"
 msgstr ""
 
 #: src/api/error-messages.ts
@@ -3621,6 +4045,14 @@ msgstr ""
 msgid "Started"
 msgstr ""
 
+#: src/features/clinical-summary/sections/MedicationSection.tsx
+msgid "Started {startedOn}"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Started on"
+msgstr ""
+
 #: src/features/consultations/start/StartConsultationPage.tsx
 msgid "Starting…"
 msgstr ""
@@ -3668,10 +4100,31 @@ msgstr ""
 msgid "Still saving. Please wait a moment."
 msgstr ""
 
+#: src/features/clinical-summary/ClinicalSummary.tsx
+#: src/features/clinical-summary/sections/MedicationSection.tsx
+msgid "Stopped"
+msgstr ""
+
+#: src/features/clinical-summary/sections/MedicationSection.tsx
+msgid "Stopped {stoppedOn}"
+msgstr ""
+
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Stopped on"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Strength"
+msgstr ""
+
 #: src/features/consultations/note/SoapNotes.tsx
 #: src/features/consultations/record/ChangedElsewhere.tsx
 #: src/features/consultations/record/RecordSections.tsx
 msgid "Subjective"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+msgid "Substance"
 msgstr ""
 
 #: src/design-system/components/alert.tsx
@@ -3681,6 +4134,11 @@ msgstr ""
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "Suffix"
+msgstr ""
+
+#: src/features/clinical-summary/record/use-entry-forms.ts
+#: src/features/clinical-summary/sections/HistorySection.tsx
+msgid "Surgery"
 msgstr ""
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
@@ -3758,10 +4216,6 @@ msgstr ""
 msgid "The address may be wrong, or the page may have moved."
 msgstr ""
 
-#: src/features/consultations/record/RecordSections.tsx
-msgid "The allergies could not be loaded. Check the patient record."
-msgstr ""
-
 #: src/features/appointments/actions/use-status-actions.tsx
 msgid "The appointment for {name} is cancelled."
 msgstr ""
@@ -3772,6 +4226,10 @@ msgstr ""
 
 #: src/features/staff/members/member-errors.ts
 msgid "The clinic must keep at least one active owner."
+msgstr ""
+
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "The clinical summary could not be loaded."
 msgstr ""
 
 #: src/features/consultations/lists/PastConsultations.tsx
@@ -3830,6 +4288,10 @@ msgstr ""
 
 #: src/features/consultations/note/HandOver.tsx
 msgid "The practitioner you choose will be the only one who can sign this consultation."
+msgstr ""
+
+#: src/api/error-messages.ts
+msgid "The practitioner’s profile lacks details a prescription must show, such as the PRC licence number. Complete the profile, then sign again."
 msgstr ""
 
 #: src/features/consultations/signing/VoidDialog.tsx
@@ -3995,6 +4457,10 @@ msgstr ""
 msgid "This consultation is signed or voided and can no longer change. Add an amendment instead."
 msgstr ""
 
+#: src/features/clinical-summary/summary-errors.ts
+msgid "This entry changed meanwhile. Check it, then try again."
+msgstr ""
+
 #: src/api/error-messages.ts
 msgid "This field is not accepted."
 msgstr ""
@@ -4070,6 +4536,10 @@ msgstr ""
 msgid "This patient record is archived. Restore it before booking a visit."
 msgstr ""
 
+#: src/features/clinical-summary/summary-errors.ts
+msgid "This patient record is archived. Restore it before changing it."
+msgstr ""
+
 #: src/features/patients/record/PatientActions.tsx
 msgid "This patient was already archived or restored by someone else."
 msgstr ""
@@ -4110,6 +4580,10 @@ msgstr ""
 
 #: src/features/practitioners/record/PractitionerPage.tsx
 msgid "This practitioner is inactive."
+msgstr ""
+
+#: src/features/clinical-summary/record/NoKnownAllergies.tsx
+msgid "This records that the patient was asked and has no known allergies."
 msgstr ""
 
 #: src/api/error-messages.ts
@@ -4438,6 +4912,10 @@ msgstr ""
 msgid "We could not find this consultation"
 msgstr ""
 
+#: src/features/clinical-summary/summary-errors.ts
+msgid "We could not find this entry."
+msgstr ""
+
 #: src/app/NotFoundPage.tsx
 msgid "We could not find this page"
 msgstr ""
@@ -4555,6 +5033,10 @@ msgstr ""
 msgid "Which visits"
 msgstr ""
 
+#: src/features/clinical-summary/status/StatusChangeDialog.tsx
+msgid "Why is this entered in error?"
+msgstr ""
+
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 msgid "With the country code, for example +639171234567. Spaces and dashes are fine."
 msgstr ""
@@ -4581,6 +5063,10 @@ msgstr ""
 
 #: src/features/admin/users/UserDetailPage.tsx
 msgid "You cannot change the status of your own account."
+msgstr ""
+
+#: src/features/clinical-summary/summary-errors.ts
+msgid "You cannot change this part of the clinical summary."
 msgstr ""
 
 #: src/features/consultations/record/AutosavedField.tsx

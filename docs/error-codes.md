@@ -65,6 +65,8 @@ Every non-2xx response uses one shape:
 
 **Phase 5.3 codes (appointments).** `APPOINTMENT_OVERLAP`: the practitioner already has an appointment that overlaps the requested time (the database refuses it, also when two people book at the same moment); offer another time. `PATIENT_ARCHIVED`: booking or rescheduling for an archived patient; restore the patient first. `NOT_A_PRACTITIONER`: the chosen member has no active practitioner profile or is not an active member. A transition that the appointment's state does not allow is `CONFLICT`.
 
+**Reused by the clinical summary (sub-phase 5.4a, no new code).** `PATIENT_ARCHIVED` also refuses every clinical summary write for an archived patient, there with its own message: "This patient record is archived. Restore it before changing it." `CONFLICT_UNIQUE` answers a second active allergy to the same substance or a second active condition with the same description (any letter case). `CONFLICT` answers a lifecycle change from the wrong status (an entry entered in error never changes again), "no known allergies" while an allergy is active, and a section that already holds 200 entries. `VALIDATION_FAILED` with `OUT_OF_RANGE` on `resolvedOn` / `stoppedOn` when the date is before the start, and on a partial date before 1900 or in the future.
+
 | Code | HTTP | Default message |
 |---|---|---|
 | `APPOINTMENT_OVERLAP` | 409 | The doctor already has an appointment at that time. Please choose another time. |
@@ -78,6 +80,24 @@ Every non-2xx response uses one shape:
 | `RECORD_FINALIZED` | 409 | This consultation is signed or voided and can no longer change. Add an amendment instead. |
 | `NOT_ENCOUNTER_PRACTITIONER` | 403 | Only the doctor of this consultation can sign it. |
 | `ENCOUNTER_INCOMPLETE` | 422 | Add an assessment or a diagnosis before signing. |
+
+**Phase 5.5a codes (prescriptions).** `PRESCRIBER_DETAILS_MISSING`: signing a consultation that has a prescription while the doctor's practitioner profile lacks a detail a prescription must show; today the PRC licence number. `details` names each missing profile field (`prcLicenseNumber`, code `REQUIRED`); a clinic admin completes the profile (`PATCH /practitioners/:profileId`) and the doctor signs again. A change to the prescription of a signed or voided consultation is `RECORD_FINALIZED`, as for the rest of the record.
+
+| Code | HTTP | Default message |
+|---|---|---|
+| `PRESCRIBER_DETAILS_MISSING` | 422 | The doctor's profile lacks details a prescription must show. Complete the profile before signing. |
+
+**Phase 5.5b codes (prescription templates).** `NOT_PROFILE_OWNER`: reading, saving or previewing a doctor's prescription template by someone who is neither that doctor (with `encounters.sign`) nor a holder of `practitioners.manage`. From 5.5c it also covers the stored signature.
+
+| Code | HTTP | Default message |
+|---|---|---|
+| `NOT_PROFILE_OWNER` | 403 | Only the doctor themselves, or someone who manages practitioners, can do this for a doctor's profile. |
+
+**Phase 5.5c codes (stored signatures).** `SIGNATURE_MISSING`: signing a consultation with a prescription while the doctor's template places the stored signature (`embedSignature`, the default) and the doctor has none: the doctor stores one (`PUT /practitioners/:profileId/signature`), or the template switches to a hand signature. Nothing is signed. `NOT_PROFILE_OWNER` also answers reading, storing or removing someone else's signature (removing is allowed with `practitioners.manage`). A wrong current password on the upload is `VALIDATION_FAILED` with `PASSWORD_INCORRECT` on `currentPassword`.
+
+| Code | HTTP | Default message |
+|---|---|---|
+| `SIGNATURE_MISSING` | 422 | The doctor's template places a stored signature, and none is stored. Store one, or choose to sign by hand, before signing. |
 
 ## Reserved codes
 

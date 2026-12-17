@@ -7,8 +7,10 @@ import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
 import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { useMediaQuery } from '@/design-system/components/use-media-query.ts';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
 import { PatientVisits } from '@/features/appointments/PatientVisits.tsx';
+import { ClinicalSummary } from '@/features/clinical-summary/ClinicalSummary.tsx';
 import { PatientConsultations } from '@/features/consultations/lists/PatientConsultations.tsx';
 import { useClinicTimeZone } from '@/features/staff/api/clinic-time-zone.ts';
 import { todayInZone } from '@/lib/datetime/index.ts';
@@ -90,6 +92,10 @@ function PatientRecord({ patient }: { patient: Patient }) {
   const session = useSession();
   const mayManage = session.status === 'signed-in' && can(session.permissions, 'patients.manage');
   const mayBook = session.status === 'signed-in' && can(session.permissions, 'appointments.manage');
+  // Allergies are clinical data since backend 5.4a: only clinical roles see them.
+  const clinical = session.status === 'signed-in' && can(session.permissions, 'encounters.read');
+  // On a wide screen the whole summary is open; on a phone only the allergies (Q46).
+  const wide = useMediaQuery('(min-width: 48em)');
   const hasGuardian = guardianName !== null || guardianPhone !== null;
   const minor = birthDate !== null && today !== undefined && isMinor({ birthDate, today });
   const phone = (value: string | null) => (value ? displayPhone(value) : notRecorded);
@@ -119,12 +125,21 @@ function PatientRecord({ patient }: { patient: Patient }) {
         )}
       </section>
 
-      {/* Allergies come first: staff check them before anything else. */}
-      <Section title={t`Allergies`}>
-        <p className="whitespace-pre-wrap break-words text-body-lg font-semibold">
-          {patient.allergies ?? t`None recorded`}
+      {/* The clinical summary comes first, allergies at its top: clinicians check them before
+          anything else. It is read when the page opens (Q43); that read is logged. */}
+      {clinical ? (
+        <ClinicalSummary
+          patientId={patient.id}
+          patientName={patientFullName(patient)}
+          timeZone={timeZone}
+          startOpen={wide}
+          readOnly={patient.archivedAt !== null}
+        />
+      ) : (
+        <p className="text-ink-secondary">
+          {t`Allergies and other clinical information are visible to doctors and nurses.`}
         </p>
-      </Section>
+      )}
 
       <Section title={t`Contact`}>
         <dl className="flex flex-col gap-3">

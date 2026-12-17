@@ -7,6 +7,7 @@ import { axe } from 'vitest-axe';
 
 import { createQueryClient } from '@/app/query-client.ts';
 import { sessionStore } from '@/api/session/session-store.ts';
+import { serveSummary } from '@/test/clinical-summary.ts';
 import { encounterAnswer } from '@/test/encounters.ts';
 import { server } from '@/test/msw/server.ts';
 import { renderWithProviders } from '@/test/render.tsx';
@@ -92,27 +93,17 @@ function serve({
       reads += 1;
       return answer ? answer() : HttpResponse.json({ data: record });
     }),
-    http.get(`${API}/patients/p1`, () =>
-      HttpResponse.json({
-        data: {
-          id: 'p1',
-          patientNumber: 'P-000001',
-          firstName: 'Juan',
-          middleName: null,
-          lastName: 'Dela Cruz',
-          suffix: null,
-          allergies: 'Penicillin',
-          archivedAt: null,
-        },
-      }),
-    ),
+    // No patient record is read: allergies left it (backend 5.4a); an unexpected request fails.
     http.get(`${API}/branches/${MAIN}`, () =>
       HttpResponse.json({ data: { id: MAIN, name: 'Main', timezone, isActive: true } }),
     ),
     http.get(`${API}/tenant`, () => HttpResponse.json({ data: { timezone: 'Asia/Manila' } })),
   );
+  summaryReads = serveSummary();
   return () => reads;
 }
+/** Reads of the patient's clinical summary, also logged (set by `serve`). */
+let summaryReads = (): number => 0;
 
 const render = () =>
   renderWithProviders(<ConsultationPage encounterId={ID} />, {
@@ -156,7 +147,10 @@ describe('ConsultationPage: a draft', () => {
     expect(detail('Practitioner')).toBe('Dr. Dan Doctor, MD');
     expect(detail('Started')).toBe('Mon, Dec 7, 2026 at 9:05 AM');
     expect(detail('Status')).toBe('In progress');
-    expect(await screen.findByText('Penicillin')).toBeInTheDocument();
+    // The clinical summary sits first, allergies at its top (plans/10-consultations.md P10-37).
+    expect(await screen.findByText('Allergies not yet asked')).toBeInTheDocument();
+    const sections = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(sections.slice(0, 2)).toEqual(['Juan Dela Cruz', 'Clinical summary']);
     expect(region('Chief complaint').getByText('Not recorded')).toBeInTheDocument();
     expect(region('Vital signs').getByText('No vital signs recorded')).toBeInTheDocument();
     for (const note of ['Subjective', 'Objective', 'Assessment', 'Plan']) {
@@ -165,7 +159,9 @@ describe('ConsultationPage: a draft', () => {
     expect(region('Diagnoses').getByText('No diagnoses yet')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Amendments' })).not.toBeInTheDocument();
     expect(screen.queryByText(/Times are in/)).not.toBeInTheDocument();
+    // Two logged reads on opening: the record and the clinical summary.
     expect(reads()).toBe(1);
+    expect(summaryReads()).toBe(1);
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -202,12 +198,25 @@ describe('ConsultationPage: a draft', () => {
     expect(screen.getByText('Times are in Pacific/Honolulu.')).toBeInTheDocument();
   });
 
-  it('shows no allergies section to someone who may not read patients', async () => {
+  it('shows the clinical summary to anyone who may read it, never "None recorded"', async () => {
     signIn(['encounters.read']);
     serve();
     render();
     await ready();
-    expect(screen.queryByRole('region', { name: 'Allergies' })).not.toBeInTheDocument();
+    expect(await screen.findByText('Allergies not yet asked')).toBeInTheDocument();
+    expect(screen.queryByText('None recorded')).not.toBeInTheDocument();
+  });
+
+  it('is read once, with the summary, and neither again on focus', async () => {
+    const reads = serve();
+    render();
+    await screen.findByText('Allergies not yet asked');
+    act(() => {
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect([reads(), summaryReads()]).toEqual([1, 1]);
   });
 });
 

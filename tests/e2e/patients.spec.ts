@@ -115,7 +115,7 @@ test.describe('the front desk', () => {
     await expect(row('Dela Cruz, Juan')).toBeVisible();
   });
 
-  test('opens a patient from the list: number, allergies, contact and notes, no name in the title', async () => {
+  test('opens a patient from the list: number, contact and notes, no allergies, no name in the title', async () => {
     await page.goto('/patients');
     await page.getByRole('link', { name: 'Dela Cruz, Juan' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Juan Dela Cruz' })).toBeVisible();
@@ -127,7 +127,11 @@ test.describe('the front desk', () => {
     await expect(summary).toContainText('Mar 14, 1985');
     await expect(summary).toContainText('years');
     await expect(page.getByRole('region', { name: 'Contact' })).toContainText('+63 917 123 4567');
-    await expect(page.getByRole('region', { name: 'Allergies' })).toBeVisible();
+    // Allergies are clinical data since backend 5.4a: the front desk sees none.
+    await expect(page.getByRole('region', { name: 'Allergies' })).toHaveCount(0);
+    await expect(
+      page.getByText('Allergies and other clinical information are visible to doctors and nurses.'),
+    ).toBeVisible();
     await expect(
       page.getByRole('region', { name: 'Front desk notes (not medical)' }),
     ).toContainText('Prefers Tagalog.');

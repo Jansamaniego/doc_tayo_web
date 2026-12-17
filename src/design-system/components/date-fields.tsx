@@ -6,6 +6,7 @@ import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/style.css';
 
 import { cn } from '@/lib/cn.ts';
+import { MIN_PARTIAL_YEAR, parsePartialDate, partialDateOf } from '@/lib/datetime/partial-date.ts';
 import {
   comparePlainDates,
   formatPlainDate,
@@ -238,6 +239,152 @@ export function DateField({
             )}
           </Part>
           {trailing}
+        </div>
+      )}
+    </PartsGroup>
+  );
+}
+
+export interface PartialDateFieldProps extends PartsChrome {
+  /** `YYYY`, `YYYY-MM`, `YYYY-MM-DD`, or '' while empty, incomplete or refused. */
+  value: string;
+  onChange: (value: string) => void;
+  /** Today in the clinic's zone (`YYYY-MM-DD`): a later date is refused. */
+  today: string;
+  /** True while something is typed that is not a date it accepts (`value` is '' then). */
+  onIncompleteChange?: ((incomplete: boolean) => void) | undefined;
+  /** Put on the year, so that a link in a form's error summary can focus the field. */
+  name?: string | undefined;
+}
+
+interface PartialParts {
+  year: string;
+  month: string;
+  day: string;
+}
+
+function partialPartsOf(value: string): PartialParts {
+  const parsed = parsePartialDate(value);
+  return {
+    year: parsed ? String(parsed.year) : '',
+    month: parsed?.month === undefined ? '' : String(parsed.month),
+    day: parsed?.day === undefined ? '' : String(parsed.day),
+  };
+}
+
+/**
+ * What a patient remembers of a date: a year, then an optional month (by name) and day. It gives only
+ * what was entered (`2018`, `2018-03`, `2018-03-05`); no time zone, never a date and time. Never
+ * erases what was typed.
+ */
+export function PartialDateField({
+  legend,
+  hint,
+  error,
+  optional,
+  disabled,
+  value,
+  onChange,
+  today,
+  onIncompleteChange,
+  name,
+}: PartialDateFieldProps) {
+  const { t } = useLingui();
+  const [parts, setParts] = useState<PartialParts>(() => partialPartsOf(value));
+  const [seenValue, setSeenValue] = useState(value);
+  if (value !== seenValue) {
+    setSeenValue(value);
+    const own = partialDateOf({ ...parts, today });
+    if (value !== '' && !('value' in own && own.value === value)) setParts(partialPartsOf(value));
+  }
+
+  function update(next: PartialParts): void {
+    setParts(next);
+    const outcome = partialDateOf({ ...next, today });
+    onChange('value' in outcome ? outcome.value : '');
+    onIncompleteChange?.('problem' in outcome);
+  }
+
+  const outcome = partialDateOf({ ...parts, today });
+  const problem = 'problem' in outcome ? outcome.problem : undefined;
+  // A year still being typed is not wrong yet.
+  const messages: Record<Exclude<typeof problem, undefined | 'year'>, string> = {
+    'day-without-month': t`Choose the month of this day, or leave the day empty.`,
+    'not-a-date': t`That date does not exist.`,
+    'too-early': t`Enter a year from ${MIN_PARTIAL_YEAR}.`,
+    'in-the-future': t`Choose a date that is not in the future.`,
+  };
+  const internal = problem && problem !== 'year' ? messages[problem] : undefined;
+
+  return (
+    <PartsGroup legend={legend} hint={hint} error={internal ?? error} optional={optional}>
+      {(describedBy, invalid) => (
+        <div className="flex flex-wrap items-end gap-3">
+          <Part label={t`Year`}>
+            {(id) => (
+              <input
+                id={id}
+                name={name}
+                disabled={disabled}
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={4}
+                value={parts.year}
+                onChange={(event) => {
+                  update({ ...parts, year: digits(event.target.value) });
+                }}
+                className={cn(
+                  controlClass({ invalid: !!invalid }),
+                  'w-28 text-center tabular-nums',
+                )}
+              />
+            )}
+          </Part>
+          <Part label={t`Month`}>
+            {(id) => (
+              <select
+                id={id}
+                disabled={disabled}
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
+                value={parts.month}
+                onChange={(event) => {
+                  update({ ...parts, month: event.target.value });
+                }}
+                className={cn(controlClass({ invalid: !!invalid }), 'w-44')}
+              >
+                <option value="" />
+                {MONTHS.map((month, index) => (
+                  <option key={month} value={String(index + 1)}>
+                    {month}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Part>
+          <Part label={t`Day`}>
+            {(id) => (
+              <input
+                id={id}
+                disabled={disabled}
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={2}
+                value={parts.day}
+                onChange={(event) => {
+                  update({ ...parts, day: digits(event.target.value) });
+                }}
+                className={cn(
+                  controlClass({ invalid: !!invalid }),
+                  'w-20 text-center tabular-nums',
+                )}
+              />
+            )}
+          </Part>
         </div>
       )}
     </PartsGroup>

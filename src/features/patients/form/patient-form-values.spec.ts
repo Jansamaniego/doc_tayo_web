@@ -20,14 +20,12 @@ describe('toCreateRequest (what registration sends)', () => {
         middleName: '   ',
         phone: ' 0917 123 4567 ',
         city: '',
-        allergies: '  Penicillin\nShellfish  ',
       }),
     ).toEqual({
       firstName: 'Ana',
       lastName: 'Cruz',
       sex: 'unknown',
       phone: '0917 123 4567',
-      allergies: 'Penicillin\nShellfish',
     });
   });
 
@@ -46,7 +44,6 @@ describe('toCreateRequest (what registration sends)', () => {
       province: 'Metro Manila',
       guardianName: 'Carmen',
       guardianPhone: '09181112222',
-      allergies: 'None known',
       notes: 'Prefers mornings',
     };
     expect(toCreateRequest(full)).toEqual(full);
@@ -69,7 +66,6 @@ const record = {
   province: null,
   guardianName: null,
   guardianPhone: null,
-  allergies: null,
   notes: null,
   archivedAt: null,
   archiveReason: null,
@@ -77,6 +73,16 @@ const record = {
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
+
+describe('allergies (no longer a patient field: backend 5.4a)', () => {
+  it('is neither a form value nor ever sent, as the API refuses it even blank', () => {
+    expect(Object.keys(EMPTY_PATIENT)).not.toContain('allergies');
+    expect(
+      Object.keys(toCreateRequest({ ...EMPTY_PATIENT, firstName: 'Ana', lastName: 'Cruz' })),
+    ).not.toContain('allergies');
+    expect(Object.keys(toFormValues(record))).not.toContain('allergies');
+  });
+});
 
 describe('toFormValues (what the edit form starts with)', () => {
   it('turns "no value" into blank text and keeps the rest', () => {

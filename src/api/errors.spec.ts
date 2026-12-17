@@ -49,6 +49,9 @@ describe('parseErrorResponse', () => {
     ['RECORD_FINALIZED', 409],
     ['NOT_ENCOUNTER_PRACTITIONER', 403],
     ['ENCOUNTER_INCOMPLETE', 422],
+    ['NOT_PROFILE_OWNER', 403],
+    ['SIGNATURE_MISSING', 422],
+    ['PRESCRIBER_DETAILS_MISSING', 422],
   ])('knows the appointment and consultation code %s', async (code, status) => {
     const error = await parseErrorResponse(
       json(status, { error: { status, code, message: 'x', requestId: 'r' } }),

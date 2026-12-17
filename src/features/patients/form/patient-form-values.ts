@@ -16,7 +16,6 @@ export interface PatientValues {
   province: string;
   guardianName: string;
   guardianPhone: string;
-  allergies: string;
   notes: string;
 }
 
@@ -34,7 +33,6 @@ export const EMPTY_PATIENT: PatientValues = {
   province: '',
   guardianName: '',
   guardianPhone: '',
-  allergies: '',
   notes: '',
 };
 
@@ -49,7 +47,6 @@ export const MAX_LENGTHS = {
   city: 120,
   province: 120,
   guardianName: 160,
-  allergies: 2000,
   notes: 2000,
 } as const;
 

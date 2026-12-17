@@ -1881,6 +1881,410 @@
         ]
       }
     },
+    "/api/v1/practitioners/{profileId}/prescription-template": {
+      "get": {
+        "description": "What is printed around the items besides the required details. The defaults, with `version: 0`, until it is first saved. The doctor's own (with `encounters.sign`), or any doctor's with `practitioners.manage`; otherwise 403 NOT_PROFILE_OWNER.",
+        "operationId": "PrescriptionTemplateController_get_v1",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionTemplateEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_PROFILE_OWNER: The doctor's own (with `encounters.sign`), or any doctor's with `practitioners.manage`; otherwise 403 NOT_PROFILE_OWNER. Also FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A doctor's prescription template",
+        "tags": [
+          "practitioners"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "description": "The whole template with the `version` you read (`0` creates it). Prescriptions already issued keep what they were issued with. The doctor's own (with `encounters.sign`), or any doctor's with `practitioners.manage`; otherwise 403 NOT_PROFILE_OWNER.",
+        "operationId": "PrescriptionTemplateController_save_v1",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrescriptionTemplateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionTemplateEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_PROFILE_OWNER: The doctor's own (with `encounters.sign`), or any doctor's with `practitioners.manage`; otherwise 403 NOT_PROFILE_OWNER. Also FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT: saved by someone else since you read it (reload).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save a doctor's prescription template",
+        "tags": [
+          "practitioners"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/practitioners/{profileId}/signature": {
+      "get": {
+        "description": "The signature in use, inline, or `null`. Only the doctor's own profile; anyone else, managers included, gets 403 NOT_PROFILE_OWNER.",
+        "operationId": "PractitionerSignatureController_get_v1",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_PROFILE_OWNER, FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "My stored signature",
+        "tags": [
+          "practitioners"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "description": "A PNG of the handwritten signature, with the doctor's password again. It replaces the one in use; prescriptions already issued keep the signature they were issued with. Only the doctor's own profile; anyone else, managers included, gets 403 NOT_PROFILE_OWNER. Five attempts per user every 15 minutes.",
+        "operationId": "PractitionerSignatureController_replace_v1",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceSignatureDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: PASSWORD_INCORRECT on currentPassword; INVALID_FORMAT (not a PNG), TOO_LONG (over 200 KB) or OUT_OF_RANGE (size) on imageBase64.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_PROFILE_OWNER, FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: another upload for this profile ran at the same time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "NOT_A_PRACTITIONER: the profile is inactive.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED (Retry-After).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Store or replace my signature",
+        "tags": [
+          "practitioners"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "The doctor's own (with `encounters.sign`), or any doctor's with `practitioners.manage` (a doctor leaves, a device is lost); otherwise 403 NOT_PROFILE_OWNER. Prescriptions already issued keep it. Until a new one is stored, signing a prescription whose template places the signature is refused (SIGNATURE_MISSING).",
+        "operationId": "PractitionerSignatureController_remove_v1",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedSignatureEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_PROFILE_OWNER, FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's profile). Also when no signature is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove a doctor's signature",
+        "tags": [
+          "practitioners"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/services": {
       "get": {
         "description": "By name. Active ones only unless `includeInactive=true`.",
@@ -3312,7 +3716,7 @@
     },
     "/api/v1/encounters/{encounterId}/sign": {
       "post": {
-        "description": "Only its own practitioner, with an assessment or a diagnosis. Completes a checked-in appointment. Irreversible: afterwards only amendments can be added.",
+        "description": "Only its own practitioner, with an assessment or a diagnosis. Issues the prescription, if there is one (its number and a copy of the doctor, clinic and patient details as they are now). Completes a checked-in appointment. Irreversible: afterwards only amendments can be added.",
         "operationId": "EncountersController_sign_v1",
         "parameters": [
           {
@@ -3387,7 +3791,7 @@
             }
           },
           "422": {
-            "description": "ENCOUNTER_INCOMPLETE.",
+            "description": "ENCOUNTER_INCOMPLETE. PRESCRIBER_DETAILS_MISSING: there is a prescription and the doctor's profile lacks a detail it must show (`details` names the profile field).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4067,6 +4471,326 @@
         ]
       }
     },
+    "/api/v1/encounters/{encounterId}/prescription/print": {
+      "get": {
+        "description": "Signed consultation: the issued prescription, exactly as it was issued (number, doctor, clinic and patient details, template lines). Draft: a preview from the current details, with no number and no signature (`isDraft`). Logged as a read of the medical record; if the log cannot be written the request fails.",
+        "operationId": "EncounterPrescriptionController_print_v1",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionPrintDocumentEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's consultation). Also when the consultation has no prescription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT: the consultation is voided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The prescription, ready to print",
+        "tags": [
+          "encounters"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/encounters/{encounterId}/prescription": {
+      "put": {
+        "description": "The whole list (1-30 items, generic name and directions required) and the notes; replaces what was saved before. Only while a draft. Answers with the whole consultation; its `version` has moved on. The prescription is numbered and issued when the consultation is signed.",
+        "operationId": "EncounterPrescriptionController_save_v1",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrescriptionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's consultation).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "RECORD_FINALIZED: the consultation is signed or voided; its prescription can no longer change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save the prescription",
+        "tags": [
+          "encounters"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "description": "Only while a draft. Answers with the whole consultation; its `version` has moved on. The prescription is numbered and issued when the consultation is signed.",
+        "operationId": "EncounterPrescriptionController_remove_v1",
+        "parameters": [
+          {
+            "name": "encounterId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EncounterEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's consultation). Also when the consultation has no prescription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "RECORD_FINALIZED: the consultation is signed or voided; its prescription can no longer change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Remove the prescription",
+        "tags": [
+          "encounters"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/practitioners/{profileId}/prescription-template/preview": {
+      "get": {
+        "description": "A specimen (`isSpecimen`) with the current template, the branch's address and phone, and an invented patient and items; never a signature. Not logged: it holds no patient data. The doctor's own (with `encounters.sign`), or any doctor's with `practitioners.manage`; otherwise 403 NOT_PROFILE_OWNER.",
+        "operationId": "PrescriptionTemplatePreviewController_preview_v1",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": true,
+            "in": "query",
+            "description": "The branch whose address, phone and the doctor’s hours to show.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrescriptionPrintDocumentEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "NOT_PROFILE_OWNER: The doctor's own (with `encounters.sign`), or any doctor's with `practitioners.manage`; otherwise 403 NOT_PROFILE_OWNER. Also FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: the profile or the branch (also another clinic's).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preview a doctor's prescription at a branch",
+        "tags": [
+          "practitioners"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/patients/{patientId}/encounters": {
       "get": {
         "description": "Newest first, with the chief complaint and every diagnosis. Voided consultations only with `includeVoided=true`. Also for an archived patient. Every read is logged; if it cannot be logged the read fails.",
@@ -4168,6 +4892,1360 @@
         "summary": "A patient's consultation history",
         "tags": [
           "encounters"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/clinical-summary": {
+      "get": {
+        "description": "Allergies (with the allergy state), conditions, medications and past, family and social history in one answer, not paginated. Entries marked entered in error only with `includeEnteredInError=true`. Also for an archived patient. Every read is logged; if it cannot be logged the read fails.",
+        "operationId": "ClinicalSummaryController_get_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeEnteredInError",
+            "required": false,
+            "in": "query",
+            "description": "Also list entries marked entered in error (hidden by default).",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalSummaryEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's patient).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "INTERNAL_ERROR, also when the read could not be logged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A patient's clinical summary",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/allergies": {
+      "post": {
+        "description": "Ends any \"no known allergies\" confirmation. A nurse may record one.",
+        "operationId": "AllergiesController_record_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional unique value (a UUID is ideal, 1 to 255 printable ASCII characters). Send the same key when retrying this request after a timeout or a double tap: it is carried out once and the first answer is repeated for 24 hours. The same key with a different body is refused (422 IDEMPOTENCY_KEY_REUSED); while the first request is still running a retry is refused (409 IDEMPOTENCY_KEY_IN_USE, see Retry-After). Only successful requests are remembered.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAllergyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's patient).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the section already holds 200 entries. CONFLICT_UNIQUE when an active allergy to the same substance (any letter case) exists.\n\nIDEMPOTENCY_KEY_IN_USE: the first request with this key is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED: this key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record an allergy",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/allergies/no-known": {
+      "post": {
+        "description": "A clinician asked and the patient has none. Refused while an allergy is active. Confirming again moves the time.",
+        "operationId": "AllergiesController_confirmNoKnown_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyStateEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's patient).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT while an allergy is active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm the patient has no known allergies",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/allergies/{entryId}/inactivate": {
+      "post": {
+        "description": "For an allergy that no longer applies; the reason is kept.",
+        "operationId": "AllergiesController_inactivate_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWithReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such patient, or the entry belongs to another patient or clinic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the entry is not in a status this change starts from (an entry entered in error never changes again); VERSION_CONFLICT when someone saved first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Take an allergy off the active list",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/allergies/{entryId}/entered-in-error": {
+      "post": {
+        "description": "Entries are never edited or deleted: mark the mistake and enter it again.",
+        "operationId": "AllergiesController_markEnteredInError_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWithReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such patient, or the entry belongs to another patient or clinic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the entry is not in a status this change starts from (an entry entered in error never changes again); VERSION_CONFLICT when someone saved first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark an allergy entered in error",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/conditions": {
+      "post": {
+        "description": "A doctor only. A condition that returns is a new entry.",
+        "operationId": "ConditionsController_record_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional unique value (a UUID is ideal, 1 to 255 printable ASCII characters). Send the same key when retrying this request after a timeout or a double tap: it is carried out once and the first answer is repeated for 24 hours. The same key with a different body is refused (422 IDEMPOTENCY_KEY_REUSED); while the first request is still running a retry is refused (409 IDEMPOTENCY_KEY_IN_USE, see Retry-After). Only successful requests are remembered.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordConditionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's patient).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the section already holds 200 entries. CONFLICT_UNIQUE when an active condition with the same description (any letter case) exists.\n\nIDEMPOTENCY_KEY_IN_USE: the first request with this key is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED: this key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a condition to the problem list",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/conditions/{entryId}/resolve": {
+      "post": {
+        "description": "`resolvedOn` is optional and may not be before the onset (compared at the coarser precision: `2020` is not before `2020-05`); otherwise 400 OUT_OF_RANGE.",
+        "operationId": "ConditionsController_resolve_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveConditionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such patient, or the entry belongs to another patient or clinic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the entry is not in a status this change starts from (an entry entered in error never changes again); VERSION_CONFLICT when someone saved first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a condition resolved",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/conditions/{entryId}/entered-in-error": {
+      "post": {
+        "description": "Entries are never edited or deleted: mark the mistake and enter it again.",
+        "operationId": "ConditionsController_markEnteredInError_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWithReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such patient, or the entry belongs to another patient or clinic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the entry is not in a status this change starts from (an entry entered in error never changes again); VERSION_CONFLICT when someone saved first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a condition entered in error",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/medications": {
+      "post": {
+        "description": "Including what another doctor prescribed. A nurse may record one. The same drug may be listed twice (two strengths).",
+        "operationId": "MedicationsController_record_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional unique value (a UUID is ideal, 1 to 255 printable ASCII characters). Send the same key when retrying this request after a timeout or a double tap: it is carried out once and the first answer is repeated for 24 hours. The same key with a different body is refused (422 IDEMPOTENCY_KEY_REUSED); while the first request is still running a retry is refused (409 IDEMPOTENCY_KEY_IN_USE, see Retry-After). Only successful requests are remembered.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordMedicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's patient).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the section already holds 200 entries.\n\nIDEMPOTENCY_KEY_IN_USE: the first request with this key is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED: this key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record a medication the patient takes",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/medications/{entryId}/stop": {
+      "post": {
+        "description": "`stoppedOn` is optional and may not be before `startedOn` (compared at the coarser precision); otherwise 400 OUT_OF_RANGE.",
+        "operationId": "MedicationsController_stop_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StopMedicationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such patient, or the entry belongs to another patient or clinic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the entry is not in a status this change starts from (an entry entered in error never changes again); VERSION_CONFLICT when someone saved first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a medication stopped",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/medications/{entryId}/entered-in-error": {
+      "post": {
+        "description": "Entries are never edited or deleted: mark the mistake and enter it again.",
+        "operationId": "MedicationsController_markEnteredInError_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWithReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such patient, or the entry belongs to another patient or clinic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the entry is not in a status this change starts from (an entry entered in error never changes again); VERSION_CONFLICT when someone saved first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a medication entered in error",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/history-entries": {
+      "post": {
+        "description": "Surgeries, hospital stays, family and social history, including what happened before the patient came to this clinic. `relative` only for family history. A nurse may record one.",
+        "operationId": "HistoryEntriesController_record_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional unique value (a UUID is ideal, 1 to 255 printable ASCII characters). Send the same key when retrying this request after a timeout or a double tap: it is carried out once and the first answer is repeated for 24 hours. The same key with a different body is refused (422 IDEMPOTENCY_KEY_REUSED); while the first request is still running a retry is refused (409 IDEMPOTENCY_KEY_IN_USE, see Retry-After). Only successful requests are remembered.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordHistoryEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEntryEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND (also for another clinic's patient).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the section already holds 200 entries.\n\nIDEMPOTENCY_KEY_IN_USE: the first request with this key is still running.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "IDEMPOTENCY_KEY_REUSED: this key was already used with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Record past, family or social history",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/history-entries/{entryId}/entered-in-error": {
+      "post": {
+        "description": "Entries are never edited or deleted: mark the mistake and enter it again.",
+        "operationId": "HistoryEntriesController_markEnteredInError_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWithReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEntryEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (the clinical summary is for clinical roles only), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: no such patient, or the entry belongs to another patient or clinic.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PATIENT_ARCHIVED; CONFLICT when the entry is not in a status this change starts from (an entry entered in error never changes again); VERSION_CONFLICT when someone saved first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mark a history entry entered in error",
+        "tags": [
+          "clinical summary"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/icd10-codes": {
+      "get": {
+        "description": "The ICD-10-CM list (the US clinical modification of ICD-10), for the diagnosis box. Up to 20 matches; an empty list when nothing matches or no list is loaded.",
+        "operationId": "Icd10CodesController_searchIcd10Codes_v1",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "The start of a code, with or without its dot (`j06`, `J069`), or words of a description (`dengue`, `upper respiratory`; typing errors tolerated).",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 100,
+              "example": "j06",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Icd10CodeListEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED: REQUIRED, TOO_SHORT (under 2 characters) or TOO_LONG (over 100) on q.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Search ICD-10 codes",
+        "tags": [
+          "reference"
         ],
         "security": [
           {
@@ -6493,6 +8571,10 @@
             "type": "string",
             "nullable": true
           },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
           "timezone": {
             "type": "string",
             "nullable": true
@@ -6515,6 +8597,7 @@
           "addressLine",
           "city",
           "province",
+          "contactPhone",
           "timezone",
           "isActive",
           "createdAt",
@@ -6581,6 +8664,12 @@
             "type": "string",
             "maxLength": 120
           },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+63281234567",
+            "description": "E.164. Printed on this branch's prescriptions instead of the clinic's phone; `null` clears it."
+          },
           "timezone": {
             "type": "string",
             "example": "Asia/Manila",
@@ -6627,6 +8716,12 @@
             "type": "string",
             "nullable": true,
             "maxLength": 120
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "example": "+63281234567",
+            "description": "E.164. Printed on this branch's prescriptions instead of the clinic's phone; `null` clears it."
           },
           "timezone": {
             "type": "string",
@@ -6706,10 +8801,6 @@
             "type": "string",
             "nullable": true
           },
-          "allergies": {
-            "type": "string",
-            "nullable": true
-          },
           "notes": {
             "type": "string",
             "nullable": true
@@ -6752,7 +8843,6 @@
           "province",
           "guardianName",
           "guardianPhone",
-          "allergies",
           "notes",
           "archivedAt",
           "archiveReason",
@@ -6888,11 +8978,6 @@
             "type": "string",
             "nullable": true
           },
-          "allergies": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 2000
-          },
           "notes": {
             "type": "string",
             "nullable": true,
@@ -6987,11 +9072,6 @@
           "guardianPhone": {
             "type": "string",
             "nullable": true
-          },
-          "allergies": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 2000
           },
           "notes": {
             "type": "string",
@@ -7350,6 +9430,214 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "PrescriptionTemplateResponse": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "headerLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "footerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "showClinicHours": {
+            "type": "boolean"
+          },
+          "embedSignature": {
+            "type": "boolean"
+          },
+          "paperSize": {
+            "type": "string",
+            "enum": [
+              "half_letter",
+              "a5",
+              "letter",
+              "a4"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "description": "`0` while the doctor has no saved template (the defaults are shown)."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "hasActiveSignature": {
+            "type": "boolean",
+            "description": "Whether the doctor has stored a signature (5.5c). With `embedSignature` and none stored, signing a prescription is refused (SIGNATURE_MISSING)."
+          }
+        },
+        "required": [
+          "profileId",
+          "headerLines",
+          "footerNote",
+          "showClinicHours",
+          "embedSignature",
+          "paperSize",
+          "version",
+          "updatedAt",
+          "hasActiveSignature"
+        ]
+      },
+      "PrescriptionTemplateEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PrescriptionTemplateResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SavePrescriptionTemplateDto": {
+        "type": "object",
+        "properties": {
+          "headerLines": {
+            "maxItems": 3,
+            "example": [
+              "Diplomate, Philippine Academy of Family Physicians"
+            ],
+            "description": "Printed under the doctor's name and specialization: sub-specialty, affiliations. Each line 1-120 characters.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "footerNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "example": "Please bring this prescription on your next visit."
+          },
+          "showClinicHours": {
+            "type": "boolean",
+            "description": "Print the doctor's weekly hours at the consultation's branch, from their schedule."
+          },
+          "embedSignature": {
+            "type": "boolean",
+            "description": "Place the doctor's stored signature on signed prescriptions (from sub-phase 5.5c); `false` leaves a line to sign by hand."
+          },
+          "paperSize": {
+            "type": "string",
+            "enum": [
+              "half_letter",
+              "a5",
+              "letter",
+              "a4"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The version you read; `0` creates the template. A stale one is 409 VERSION_CONFLICT."
+          }
+        },
+        "required": [
+          "headerLines",
+          "showClinicHours",
+          "embedSignature",
+          "paperSize",
+          "version"
+        ]
+      },
+      "SignatureResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "imageDataUrl": {
+            "type": "string",
+            "example": "data:image/png;base64,iVBORw0KGgo...",
+            "description": "The image inline, for an `<img src>`."
+          },
+          "contentType": {
+            "type": "string",
+            "example": "image/png"
+          },
+          "widthPx": {
+            "type": "number"
+          },
+          "heightPx": {
+            "type": "number"
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "imageDataUrl",
+          "contentType",
+          "widthPx",
+          "heightPx",
+          "uploadedAt"
+        ]
+      },
+      "SignatureEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignatureResponse"
+              }
+            ],
+            "description": "`null` when the doctor has no signature stored."
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ReplaceSignatureDto": {
+        "type": "object",
+        "properties": {
+          "imageBase64": {
+            "type": "string",
+            "maxLength": 273100,
+            "description": "A PNG of the doctor's handwritten signature, base64 or a `data:image/png;base64,` URL (what `canvas.toDataURL()` gives). At most 200 KB; 100-2 000 px wide, 30-1 000 px high; a transparent background prints best."
+          },
+          "currentPassword": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "The doctor's own password, again: a stored signature is placed on prescriptions."
+          }
+        },
+        "required": [
+          "imageBase64",
+          "currentPassword"
+        ]
+      },
+      "RemovedSignatureEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              null
+            ],
+            "description": "Always `null`: the signature is no longer in use."
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "ServiceResponse": {
@@ -7957,6 +10245,90 @@
           "fullName"
         ]
       },
+      "PrescriptionItemResponse": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "genericName": {
+            "type": "string"
+          },
+          "brandName": {
+            "type": "string",
+            "nullable": true
+          },
+          "strength": {
+            "type": "string",
+            "nullable": true
+          },
+          "dosageForm": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string",
+            "nullable": true
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "position",
+          "genericName",
+          "brandName",
+          "strength",
+          "dosageForm",
+          "quantity",
+          "instructions",
+          "duration"
+        ]
+      },
+      "PrescriptionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemResponse"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "prescriptionNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "RX-000123",
+            "description": "Given when the consultation is signed; `null` while draft."
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The signing time; `null` while draft."
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "notes",
+          "prescriptionNumber",
+          "issuedAt"
+        ]
+      },
       "EncounterPatientResponse": {
         "type": "object",
         "properties": {
@@ -8192,6 +10564,15 @@
               "$ref": "#/components/schemas/AmendmentResponse"
             }
           },
+          "prescription": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrescriptionResponse"
+              }
+            ],
+            "description": "The prescription written in this consultation, or `null`. Numbered and issued when the consultation is signed."
+          },
           "startedAt": {
             "type": "string",
             "format": "date-time"
@@ -8220,7 +10601,7 @@
           },
           "version": {
             "type": "number",
-            "description": "Send it back with every save, sign and void. Adding or removing vital signs or diagnoses moves it on too."
+            "description": "Send it back with every save, sign and void. Adding or removing vital signs, diagnoses or the prescription moves it on too."
           },
           "createdAt": {
             "type": "string",
@@ -8246,6 +10627,7 @@
           "vitalSigns",
           "diagnoses",
           "amendments",
+          "prescription",
           "startedAt",
           "finalizedAt",
           "finalizedBy",
@@ -8432,7 +10814,7 @@
             "type": "string",
             "nullable": true,
             "example": "J06.9",
-            "description": "Optional until the ICD-10 lookup arrives (5.5); checked for format only. Sent in any case, stored in capitals."
+            "description": "Optional. Checked for format only, not against the code list (pick one with `GET /icd10-codes`). Sent in any case, stored in capitals."
           },
           "isPrimary": {
             "type": "boolean",
@@ -8455,13 +10837,323 @@
             "type": "string",
             "nullable": true,
             "example": "J06.9",
-            "description": "Optional until the ICD-10 lookup arrives (5.5); checked for format only. Sent in any case, stored in capitals."
+            "description": "Optional. Checked for format only, not against the code list (pick one with `GET /icd10-codes`). Sent in any case, stored in capitals."
           },
           "isPrimary": {
             "type": "boolean",
             "description": "Marking it primary moves the flag from the current primary."
           }
         }
+      },
+      "PrintHeaderResponse": {
+        "type": "object",
+        "properties": {
+          "clinicName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "branchAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true,
+            "description": "The branch's phone when it has one, else the clinic's."
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "prescriberName": {
+            "type": "string"
+          },
+          "specialization": {
+            "type": "string",
+            "nullable": true
+          },
+          "headerLines": {
+            "description": "From the doctor’s template.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "clinicHoursLines": {
+            "example": [
+              "Mon–Fri 9:00 AM–12:00 PM"
+            ],
+            "description": "The doctor’s hours at the branch, when the template shows them.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "clinicName",
+          "branchName",
+          "branchAddress",
+          "contactPhone",
+          "contactEmail",
+          "prescriberName",
+          "specialization",
+          "headerLines",
+          "clinicHoursLines"
+        ]
+      },
+      "PrintPatientResponse": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "ageYears": {
+            "type": "number",
+            "nullable": true
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "female",
+              "male",
+              "unknown"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-12-07",
+            "description": "The issue date, or today for a draft or a specimen, in the branch's zone."
+          }
+        },
+        "required": [
+          "fullName",
+          "ageYears",
+          "sex",
+          "address",
+          "date"
+        ]
+      },
+      "PrintSignatureResponse": {
+        "type": "object",
+        "properties": {
+          "imageDataUrl": {
+            "type": "string",
+            "example": "data:image/png;base64,iVBORw0KGgo..."
+          },
+          "widthPx": {
+            "type": "number"
+          },
+          "heightPx": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "imageDataUrl",
+          "widthPx",
+          "heightPx"
+        ]
+      },
+      "PrintFooterResponse": {
+        "type": "object",
+        "properties": {
+          "prescriberName": {
+            "type": "string"
+          },
+          "prcLicenseNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "ptrNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "footerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "signature": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PrintSignatureResponse"
+              }
+            ],
+            "description": "The stored signature the prescription was issued with (`signatureLine: embedded`); `null` otherwise. Never on a draft or a specimen."
+          },
+          "signatureLine": {
+            "type": "string",
+            "enum": [
+              "embedded",
+              "wet",
+              "none"
+            ],
+            "description": "`embedded`: print `signature` above the doctor's name. `wet`: print a line for the doctor to sign by hand (their template asks for it, or the prescription was issued before stored signatures). `none`: a draft or a specimen, never a valid prescription; print it marked as such."
+          }
+        },
+        "required": [
+          "prescriberName",
+          "prcLicenseNumber",
+          "ptrNumber",
+          "footerNote",
+          "signature",
+          "signatureLine"
+        ]
+      },
+      "PrescriptionPrintDocumentResponse": {
+        "type": "object",
+        "properties": {
+          "isDraft": {
+            "type": "boolean",
+            "description": "An unsigned consultation’s prescription."
+          },
+          "isSpecimen": {
+            "type": "boolean",
+            "description": "The template preview, with an invented patient."
+          },
+          "paperSize": {
+            "type": "string",
+            "enum": [
+              "half_letter",
+              "a5",
+              "letter",
+              "a4"
+            ]
+          },
+          "prescriptionNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "RX-000123"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "header": {
+            "$ref": "#/components/schemas/PrintHeaderResponse"
+          },
+          "patient": {
+            "$ref": "#/components/schemas/PrintPatientResponse"
+          },
+          "items": {
+            "description": "In print order: the generic name above the brand.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemResponse"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "footer": {
+            "$ref": "#/components/schemas/PrintFooterResponse"
+          }
+        },
+        "required": [
+          "isDraft",
+          "isSpecimen",
+          "paperSize",
+          "prescriptionNumber",
+          "issuedAt",
+          "header",
+          "patient",
+          "items",
+          "notes",
+          "footer"
+        ]
+      },
+      "PrescriptionPrintDocumentEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PrescriptionPrintDocumentResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PrescriptionItemDto": {
+        "type": "object",
+        "properties": {
+          "genericName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Amoxicillin",
+            "description": "Required (Generics Act); printed above the brand."
+          },
+          "brandName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "example": "Amoxil"
+          },
+          "strength": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50,
+            "example": "500 mg"
+          },
+          "dosageForm": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50,
+            "example": "capsule"
+          },
+          "quantity": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50,
+            "example": "#21"
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "One capsule three times a day",
+            "description": "The \"sig\": how to take it."
+          },
+          "duration": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "7 days"
+          }
+        },
+        "required": [
+          "genericName",
+          "instructions"
+        ]
+      },
+      "SavePrescriptionDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "minItems": 1,
+            "maxItems": 30,
+            "description": "In the order to print. Replaces the previous list; to have no prescription, remove it instead.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemDto"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000,
+            "description": "Printed below the items (e.g. a follow-up date). Saved as typed; blank or left out becomes `null`."
+          }
+        },
+        "required": [
+          "items"
+        ]
       },
       "EncounterHistoryBranchResponse": {
         "type": "object",
@@ -8573,6 +11265,752 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "RecordedByResponse": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "fullName"
+        ]
+      },
+      "AllergyResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was taken off the list or marked entered in error; null otherwise."
+          },
+          "version": {
+            "type": "number",
+            "description": "Send it back with a status change (optimistic locking)."
+          },
+          "recordedBy": {
+            "$ref": "#/components/schemas/RecordedByResponse"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "substance": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "medication",
+              "food",
+              "environment",
+              "other"
+            ]
+          },
+          "reaction": {
+            "type": "string",
+            "nullable": true
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "severe",
+              "moderate",
+              "mild",
+              "unknown"
+            ]
+          },
+          "onset": {
+            "type": "string",
+            "nullable": true,
+            "example": "2015"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "entered_in_error"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "statusReason",
+          "version",
+          "recordedBy",
+          "createdAt",
+          "updatedAt",
+          "substance",
+          "category",
+          "reaction",
+          "severity",
+          "onset",
+          "notes",
+          "status"
+        ]
+      },
+      "ConditionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was taken off the list or marked entered in error; null otherwise."
+          },
+          "version": {
+            "type": "number",
+            "description": "Send it back with a status change (optimistic locking)."
+          },
+          "recordedBy": {
+            "$ref": "#/components/schemas/RecordedByResponse"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icd10Code": {
+            "type": "string",
+            "nullable": true,
+            "example": "E11.9"
+          },
+          "onset": {
+            "type": "string",
+            "nullable": true,
+            "example": "2018-03"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "resolved",
+              "entered_in_error"
+            ]
+          },
+          "resolvedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-06"
+          }
+        },
+        "required": [
+          "id",
+          "statusReason",
+          "version",
+          "recordedBy",
+          "createdAt",
+          "updatedAt",
+          "description",
+          "icd10Code",
+          "onset",
+          "notes",
+          "status",
+          "resolvedOn"
+        ]
+      },
+      "MedicationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was taken off the list or marked entered in error; null otherwise."
+          },
+          "version": {
+            "type": "number",
+            "description": "Send it back with a status change (optimistic locking)."
+          },
+          "recordedBy": {
+            "$ref": "#/components/schemas/RecordedByResponse"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "genericName": {
+            "type": "string"
+          },
+          "brandName": {
+            "type": "string",
+            "nullable": true
+          },
+          "strength": {
+            "type": "string",
+            "nullable": true
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true
+          },
+          "startedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2018-04"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "current",
+              "stopped",
+              "entered_in_error"
+            ]
+          },
+          "stoppedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-06-30"
+          }
+        },
+        "required": [
+          "id",
+          "statusReason",
+          "version",
+          "recordedBy",
+          "createdAt",
+          "updatedAt",
+          "genericName",
+          "brandName",
+          "strength",
+          "instructions",
+          "startedOn",
+          "notes",
+          "status",
+          "stoppedOn"
+        ]
+      },
+      "HistoryEntryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why it was taken off the list or marked entered in error; null otherwise."
+          },
+          "version": {
+            "type": "number",
+            "description": "Send it back with a status change (optimistic locking)."
+          },
+          "recordedBy": {
+            "$ref": "#/components/schemas/RecordedByResponse"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "surgery",
+              "hospitalisation",
+              "family",
+              "social",
+              "other"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "relative": {
+            "type": "string",
+            "nullable": true,
+            "description": "Family history only."
+          },
+          "occurredOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2009-07-14"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "entered_in_error"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "statusReason",
+          "version",
+          "recordedBy",
+          "createdAt",
+          "updatedAt",
+          "category",
+          "description",
+          "relative",
+          "occurredOn",
+          "notes",
+          "status"
+        ]
+      },
+      "ClinicalSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allergyState": {
+            "type": "string",
+            "enum": [
+              "has_allergies",
+              "no_known_allergies",
+              "not_assessed"
+            ],
+            "description": "`not_assessed` until a clinician records an allergy or confirms there is none: an empty list is not \"no allergies\"."
+          },
+          "noKnownAllergiesAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "allergies": {
+            "description": "Active first, most severe first, then newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllergyResponse"
+            }
+          },
+          "conditions": {
+            "description": "Active first, then resolved; newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConditionResponse"
+            }
+          },
+          "medications": {
+            "description": "Current first, then stopped; newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicationResponse"
+            }
+          },
+          "history": {
+            "description": "By category (surgery, hospitalisation, family, social, other), then by date, newest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntryResponse"
+            }
+          }
+        },
+        "required": [
+          "patientId",
+          "allergyState",
+          "noKnownAllergiesAt",
+          "allergies",
+          "conditions",
+          "medications",
+          "history"
+        ]
+      },
+      "ClinicalSummaryEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ClinicalSummaryResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "RecordAllergyDto": {
+        "type": "object",
+        "properties": {
+          "substance": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Penicillin"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "medication",
+              "food",
+              "environment",
+              "other"
+            ]
+          },
+          "reaction": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "Hives and swelling of the lips"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "severe",
+              "moderate",
+              "mild",
+              "unknown"
+            ],
+            "default": "unknown"
+          },
+          "onset": {
+            "type": "string",
+            "nullable": true,
+            "example": "2015",
+            "description": "`YYYY`, `YYYY-MM` or `YYYY-MM-DD`: patients often remember only a year. From 1900, not in the future."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "substance",
+          "category"
+        ]
+      },
+      "AllergyEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AllergyResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AllergyStateResponse": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allergyState": {
+            "type": "string",
+            "enum": [
+              "has_allergies",
+              "no_known_allergies",
+              "not_assessed"
+            ],
+            "description": "`not_assessed` until a clinician records an allergy or confirms there is none: an empty list is not \"no allergies\"."
+          },
+          "noKnownAllergiesAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "patientId",
+          "allergyState",
+          "noKnownAllergiesAt"
+        ]
+      },
+      "AllergyStateEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AllergyStateResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ChangeWithReasonDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The version you read. A stale one is 409 VERSION_CONFLICT."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Entered for the wrong patient"
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
+      "RecordConditionDto": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Type 2 diabetes mellitus"
+          },
+          "icd10Code": {
+            "type": "string",
+            "nullable": true,
+            "example": "E11.9",
+            "description": "Optional. Checked for format only, as on diagnoses (pick one with `GET /icd10-codes`). Stored in capitals."
+          },
+          "onset": {
+            "type": "string",
+            "nullable": true,
+            "example": "2018-03",
+            "description": "`YYYY`, `YYYY-MM` or `YYYY-MM-DD`: patients often remember only a year. From 1900, not in the future."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "description"
+        ]
+      },
+      "ConditionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ConditionResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ResolveConditionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The version you read. A stale one is 409 VERSION_CONFLICT."
+          },
+          "resolvedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-06",
+            "description": "`YYYY`, `YYYY-MM` or `YYYY-MM-DD`: patients often remember only a year. From 1900, not in the future."
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "RecordMedicationDto": {
+        "type": "object",
+        "properties": {
+          "genericName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Metformin"
+          },
+          "brandName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "example": "Glucophage"
+          },
+          "strength": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50,
+            "example": "500 mg"
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500,
+            "example": "One tablet twice a day with meals"
+          },
+          "startedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2018-04",
+            "description": "`YYYY`, `YYYY-MM` or `YYYY-MM-DD`: patients often remember only a year. From 1900, not in the future."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "genericName"
+        ]
+      },
+      "MedicationEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MedicationResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "StopMedicationDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1,
+            "description": "The version you read. A stale one is 409 VERSION_CONFLICT."
+          },
+          "stoppedOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2025-06-30",
+            "description": "`YYYY`, `YYYY-MM` or `YYYY-MM-DD`: patients often remember only a year. From 1900, not in the future."
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "RecordHistoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "surgery",
+              "hospitalisation",
+              "family",
+              "social",
+              "other"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Appendectomy"
+          },
+          "relative": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "example": "Mother"
+          },
+          "occurredOn": {
+            "type": "string",
+            "nullable": true,
+            "example": "2009-07-14",
+            "description": "`YYYY`, `YYYY-MM` or `YYYY-MM-DD`: patients often remember only a year. From 1900, not in the future."
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "category",
+          "description"
+        ]
+      },
+      "HistoryEntryEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/HistoryEntryResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "Icd10CodeResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "J06.9",
+            "description": "With its dot, in capitals: send it as a diagnosis `icd10Code`."
+          },
+          "description": {
+            "type": "string",
+            "example": "Acute upper respiratory infection, unspecified"
+          },
+          "isComplete": {
+            "type": "boolean",
+            "description": "`false` for a heading that has more specific codes below it (`J06`); prefer a complete code."
+          }
+        },
+        "required": [
+          "code",
+          "description",
+          "isComplete"
+        ]
+      },
+      "Icd10CodeListEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "At most 20, best first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Icd10CodeResponse"
+            }
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "MeProfileData": {
@@ -9542,6 +12980,9 @@
           "RECORD_FINALIZED",
           "NOT_ENCOUNTER_PRACTITIONER",
           "ENCOUNTER_INCOMPLETE",
+          "NOT_PROFILE_OWNER",
+          "SIGNATURE_MISSING",
+          "PRESCRIBER_DETAILS_MISSING",
           "CONFLICT",
           "METHOD_NOT_ALLOWED",
           "RATE_LIMITED"

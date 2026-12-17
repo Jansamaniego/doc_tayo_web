@@ -48,7 +48,6 @@ const patient = (over: Record<string, unknown> = {}) => ({
   province: null,
   guardianName: null,
   guardianPhone: null,
-  allergies: null,
   notes: null,
   archivedAt: null,
   archiveReason: null,
@@ -130,6 +129,8 @@ describe('EditPatientPage: the form', () => {
     expect(screen.getByRole('radio', { name: 'Female' })).toBeChecked();
     expect(screen.getByLabelText('Year')).toHaveValue('1990');
     expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/patients/p1');
+    // Allergies are no longer a patient field (backend 5.4a).
+    expect(screen.queryByLabelText(/^Allergies/)).not.toBeInTheDocument();
     // Editing shows no "same person?" check.
     expect(
       screen.queryByRole('region', { name: 'Is this the same person?' }),

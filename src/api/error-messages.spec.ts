@@ -65,6 +65,15 @@ describe('error messages', () => {
     expect(text).not.toMatch(/doctor/i);
   });
 
+  it.each([
+    ['NOT_PROFILE_OWNER', /practitioner themselves/i],
+    ['SIGNATURE_MISSING', /signature/i],
+    ['PRESCRIBER_DETAILS_MISSING', /profile/i],
+  ])('explains the prescription code %s in its own words', (code, expected) => {
+    expect(errorCodes).toContain(code);
+    expect(messageForError(apiError(code))).toMatch(expected);
+  });
+
   it('has a message for the client-only NETWORK_ERROR', () => {
     expect(messageForError(apiError('NETWORK_ERROR')).toLowerCase()).toContain('connect');
   });

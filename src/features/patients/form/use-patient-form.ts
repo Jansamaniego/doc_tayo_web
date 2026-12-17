@@ -43,7 +43,6 @@ export function usePatientForm(initial: PatientValues) {
     province: t`Province`,
     guardianName: t`Guardian name`,
     guardianPhone: t`Guardian phone`,
-    allergies: t`Allergies`,
     notes: t`Front desk notes (not medical)`,
   };
 

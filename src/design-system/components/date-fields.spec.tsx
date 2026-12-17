@@ -6,7 +6,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render.tsx';
 
-import { DateField, DatePicker, DateRangePicker, TimeField } from './date-fields.tsx';
+import {
+  DateField,
+  DatePicker,
+  DateRangePicker,
+  PartialDateField,
+  TimeField,
+} from './date-fields.tsx';
 
 function DateHarness({
   initial = '',
@@ -357,5 +363,111 @@ describe('DateField in an error summary', () => {
       <DateField legend="Day of the visit" name="date" value="" onChange={() => undefined} />,
     );
     expect(screen.getByLabelText('Month')).toHaveAttribute('name', 'date');
+  });
+});
+
+function PartialHarness({
+  initial = '',
+  onChange = () => undefined,
+  onIncompleteChange,
+}: {
+  initial?: string;
+  onChange?: (value: string) => void;
+  onIncompleteChange?: (incomplete: boolean) => void;
+}) {
+  const [value, setValue] = useState(initial);
+  return (
+    <PartialDateField
+      legend="Onset"
+      hint="As much as the patient remembers."
+      optional
+      today="2026-12-18"
+      value={value}
+      onIncompleteChange={onIncompleteChange}
+      onChange={(next) => {
+        setValue(next);
+        onChange(next);
+      }}
+    />
+  );
+}
+
+describe('PartialDateField (a year, then an optional month and day)', () => {
+  it('is a group with a year, a month by name and a day, each labelled', async () => {
+    const { container } = renderWithProviders(<PartialHarness />);
+    const group = screen.getByRole('group', { name: /Onset/ });
+    expect(within(group).getByLabelText('Year')).toBeInTheDocument();
+    expect(within(group).getByLabelText('Month').tagName).toBe('SELECT');
+    expect(within(group).getByLabelText('Day')).toBeInTheDocument();
+    expect(within(group).getByLabelText('Year')).toHaveAccessibleDescription(
+      'As much as the patient remembers.',
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('shows the parts of an existing value', () => {
+    renderWithProviders(<PartialHarness initial="2018-03" />);
+    expect(screen.getByLabelText('Year')).toHaveValue('2018');
+    expect(screen.getByLabelText('Month')).toHaveValue('3');
+    expect(screen.getByLabelText('Day')).toHaveValue('');
+  });
+
+  it('gives only what was entered: a year, then a month, then a day', async () => {
+    const onChange = vi.fn();
+    renderWithProviders(<PartialHarness onChange={onChange} />);
+    await userEvent.type(screen.getByLabelText('Year'), '2018');
+    expect(onChange).toHaveBeenLastCalledWith('2018');
+    await userEvent.selectOptions(screen.getByLabelText('Month'), 'March');
+    expect(onChange).toHaveBeenLastCalledWith('2018-03');
+    await userEvent.type(screen.getByLabelText('Day'), '5');
+    expect(onChange).toHaveBeenLastCalledWith('2018-03-05');
+  });
+
+  it.each([
+    ['2018', '', '5', 'Choose the month of this day, or leave the day empty.'],
+    ['2023', 'February', '30', 'That date does not exist.'],
+    ['1899', '', '', 'Enter a year from 1900.'],
+    ['2027', '', '', 'Choose a date that is not in the future.'],
+  ])('refuses %s %s %s, keeping what was typed', async (year, month, day, message) => {
+    const onChange = vi.fn();
+    const onIncompleteChange = vi.fn();
+    const { container } = renderWithProviders(
+      <PartialHarness onChange={onChange} onIncompleteChange={onIncompleteChange} />,
+    );
+    await userEvent.type(screen.getByLabelText('Year'), year);
+    if (month) await userEvent.selectOptions(screen.getByLabelText('Month'), month);
+    if (day) await userEvent.type(screen.getByLabelText('Day'), day);
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(screen.getByLabelText('Year')).toHaveAccessibleDescription(new RegExp(message));
+    expect(screen.getByLabelText('Year')).toHaveValue(year);
+    expect(onChange).toHaveBeenLastCalledWith('');
+    expect(onIncompleteChange).toHaveBeenLastCalledWith(true);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('says nothing while the year is being typed, but counts it as incomplete', async () => {
+    const onIncompleteChange = vi.fn();
+    renderWithProviders(<PartialHarness onIncompleteChange={onIncompleteChange} />);
+    await userEvent.type(screen.getByLabelText('Year'), '20');
+    // Only the hint describes it: no message yet.
+    expect(screen.getByLabelText('Year')).toHaveAccessibleDescription(
+      'As much as the patient remembers.',
+    );
+    expect(onIncompleteChange).toHaveBeenLastCalledWith(true);
+    await userEvent.clear(screen.getByLabelText('Year'));
+    expect(onIncompleteChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('puts the name on the year, so an error summary can focus the field', () => {
+    renderWithProviders(
+      <PartialDateField
+        legend="Onset"
+        name="onset"
+        today="2026-12-18"
+        value=""
+        onChange={() => undefined}
+      />,
+    );
+    expect(screen.getByLabelText('Year')).toHaveAttribute('name', 'onset');
   });
 });

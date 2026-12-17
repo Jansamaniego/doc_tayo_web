@@ -12,6 +12,8 @@ export const accounts = {
   multiClinic: { email: 'multi@doctayo.test', password },
   // A practitioner (doctor) in Sunrise, once the backend seed has run since sub-phase 5.2.
   doctor: { email: 'doctor@sunrise.test', password },
+  // The nurse of Sunrise: reads consultations and does intake (no notes, no signing).
+  nurse: { email: 'nurse@sunrise.test', password },
   // A platform admin: no clinic, reaches only /admin/* (docs/platform-admin-integration.md §1).
   admin: { email: 'admin@doctayo.test', password },
 } as const;

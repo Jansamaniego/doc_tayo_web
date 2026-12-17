@@ -82,12 +82,6 @@ export function PatientFields({ model }: { model: PatientFormModel }) {
       </div>
       <div className={SECTION}>
         <TextArea
-          label={labels.allergies}
-          optional
-          error={errors.allergies?.message}
-          {...register('allergies')}
-        />
-        <TextArea
           label={labels.notes}
           optional
           error={errors.notes?.message}

@@ -12,6 +12,7 @@ import {
   FormErrorSummary,
   type SummaryEntry,
 } from '@/design-system/patterns/form-error-summary.tsx';
+import { isIcd10Code } from '@/lib/icd10.ts';
 import { SaveFailure, useOpenedClinic } from '@/lib/opened-clinic.tsx';
 
 import type { DiagnosisChanges } from '../api/encounters.ts';
@@ -21,8 +22,6 @@ import { WriteNotSent } from '../write-queue.ts';
 
 const FORM_ID = 'diagnosis-form';
 const MAX_DESCRIPTION = 500;
-/** The format the API checks until the code search arrives: a letter, two digits, then up to four more. */
-const ICD10 = /^[A-Za-z]\d{2}(\.?[A-Za-z0-9]{1,4})?$/;
 
 type Field = 'description' | 'icd10Code';
 
@@ -81,7 +80,7 @@ export function DiagnosisDialog({
         message: t`A description can have at most 500 characters.`,
       });
     }
-    if (typedCode !== '' && !ICD10.test(typedCode)) {
+    if (typedCode !== '' && !isIcd10Code(typedCode)) {
       problems.push({ field: 'icd10Code', message: t`Enter a code such as J06.9 or A90.` });
     }
     show(problems);

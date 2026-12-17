@@ -125,6 +125,17 @@ services catalog (run it again on an older database). `tests/e2e/service-managem
 deactivates and reactivates services in a new clinic, so it needs the same API setup as the platform admin spec
 below; it runs in Chromium only and leaves a new "E2E Services ..." clinic behind.
 
+**The consultation specs** (`tests/e2e/consultations.spec.ts`, `tests/e2e/consultation-writing.spec.ts`) need
+the same API setup as the platform admin spec below, and `npm run db:seed:dev` run **today** (the seeded
+consultations are made for the day it runs). `consultations.spec.ts` only reads Sunrise Clinic's seeded records
+as the receptionist, owner, nurse and doctor, and checks Lakeside from the other side. `consultation-writing.spec.ts`
+makes every change in a new clinic whose owner, doctor, nurse and patients it creates through the API (invitations
+are read from the API's emails). Run the two with one worker, because they share the API's limit of 30 session
+restores a minute per address (the specs pace themselves): `npx playwright test tests/e2e/consultations.spec.ts
+tests/e2e/consultation-writing.spec.ts --project=chromium --workers=1` (about 2 minutes). Invitations are limited
+to 5 acceptances per 15 minutes per address and a run uses 2, so restart the API before a third run. Chromium only;
+each run leaves a new "E2E Consultations ..." clinic behind.
+
 **The platform admin spec** (`tests/e2e/platform-admin.spec.ts`) creates a clinic and an owner, then reads
 the owner's setup link from the API's emails. So the API must run with `MAIL_TRANSPORT=file` (it writes to
 its `var/mail`; with Docker: `MAIL_TRANSPORT=file docker compose up -d api`, and the e2e container reads the
