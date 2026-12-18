@@ -24,6 +24,7 @@ export interface EncounterClinic {
   /** Checked-in walk-ins, one patient each. */
   patients: {
     id: string;
+    email: string;
     fullName: string;
     firstName: string;
     lastName: string;
@@ -181,11 +182,12 @@ export async function createEncounterClinic(request: APIRequestContext): Promise
     ['Juana', 'Pasyente'],
     ['Pedro', 'Pasyente'],
   ] as const) {
+    const email = `e2e-${firstName.toLowerCase()}-${stamp}@example.test`;
     const patient = await call<{ id: string }>({
       ...asOwner,
       method: 'POST',
       path: '/patients',
-      body: { firstName, lastName, sex: 'female', birthDate: '1990-05-17' },
+      body: { firstName, lastName, sex: 'female', birthDate: '1990-05-17', email },
     });
     // A walk-in arrives checked in.
     const appointment = await call<{ id: string }>({
@@ -202,6 +204,7 @@ export async function createEncounterClinic(request: APIRequestContext): Promise
     });
     patients.push({
       id: patient.id,
+      email,
       fullName: `${firstName} ${lastName}`,
       firstName,
       lastName,

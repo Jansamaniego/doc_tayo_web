@@ -1,6 +1,6 @@
 # 10.18 to 10.22: Sharing a signed prescription
 
-Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 to 10.22 are built** (2026-12-18, see "As Built"); M26 is not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
+Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 to 10.22 are built and M26 passed on Chromium** (2026-12-18, see "As Built"). It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
 
 Backend: **available** since 2026-12-17, sub-phases 5.5d-1 to 5.5d-3. The guide is [docs/prescription-sharing-integration.md](../docs/prescription-sharing-integration.md). Error codes are in [docs/error-codes.md](../docs/error-codes.md) ("Phase 5.5d codes"). The public routes are in [docs/authorization.md](../docs/authorization.md). Shapes are in `docs/openapi.json` (tags `encounters` and `public`).
 
@@ -66,7 +66,7 @@ Each is usable on its own. The order follows the guide's S1 to S5, with the cont
 | 10.20 Share link (built) | M23 | doctor, nurse | **Share link**: its state, **Copy link**, the expiry, **Revoke link**. |
 | 10.21 The public page (built) | M24 | anyone with the link | `/rx/$token`: the verified banner, the sheet, Download PDF, Print, one `404` message. The web server headers. |
 | 10.22 QR on the printout (built) | M25 | doctor, nurse | "Scan to verify" with a QR on the printed sheet when a link is active. |
-| End-to-end | M26 | | The real API, Chromium, a clinic the spec creates. |
+| End-to-end (passed) | M26 | | The real API, Chromium, a clinic the spec creates. |
 
 10.20 and 10.21 belong together: a link without its page leads nowhere. Build 10.21 right after 10.20.
 
@@ -257,3 +257,17 @@ Built as planned (PS-13, Q67, the tests of M25), with these differences:
 Verified (2026-12-18): the new specs failed first (no QR; numbers able to split); 189 Vitest files, 2899 specs pass (New York), and the Manila pass (101 files, 1439 specs); lint, format check, typecheck, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 268.9 kB gzip (268.8 before). In Chromium against a local dev server, through the public page with the API answered in the browser: 1, 4 and 6 medicines printed to PDF on one page on half letter, A5, letter and A4; a separate decoder read the on-screen QR back to the exact link; axe found nothing; no CSP violation.
 
 Not verified: the changed e2e print spec (no API was running), a scan of a real paper printout with a phone, Firefox, WebKit and screen readers.
+
+### M26: End-to-end (2026-12-18)
+
+`tests/e2e/prescription-sharing.spec.ts`, built as planned, with these differences:
+
+- **It found a bug in 10.21.** nginx did not send `no-referrer` or `noindex` for `/rx/`. `try_files $uri /index.html` redirects internally to `location = /index.html`, which answers with its own headers. The block is now `try_files /index.html =404;`. The config spec had required the wrong line; it now requires the right one. So the "nginx" lines of the 10.21 record were not true until this fix.
+- **The `/rx/` headers test** (plan step 3) is in the same spec and runs only when `E2E_NGINX_ORIGIN` names a running `web-prod` image.
+- **The new clinic's setup goes through the API** (PRC number, hand signature, consultation, prescription, signing). Email, share link, revoke, public page and QR go through the screens. The fixture's patients now have an email address.
+- **Signed by hand:** the clinic's template leaves a line, so no signature is stored.
+- `prescriptions.spec.ts` (M20) now matches its toast texts exactly: the screen-reader announcement repeats a toast's words, and one run matched both.
+
+Verified (2026-12-18), Chromium, against the real API on a throwaway database, freshly migrated and seeded, with `MAIL_TRANSPORT=file`: the sharing spec 6 of 6 (with the nginx image), `prescription-print.spec.ts` 4 of 4 (the first run since 10.22), `prescriptions.spec.ts` 8 of 8; 189 Vitest files, 2899 specs; lint, format check and typecheck.
+
+Not verified: the share sheet on a real phone, a scan of a real printout, a real mail server, Firefox, WebKit and screen readers. The other e2e specs were not run. The API had the backend's uncommitted reports work (Phase 6) in its build for the last runs.

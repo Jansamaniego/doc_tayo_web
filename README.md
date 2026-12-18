@@ -127,6 +127,8 @@ below; it runs in Chromium only and leaves a new "E2E Services ..." clinic behin
 
 **The prescription spec** (`tests/e2e/prescriptions.spec.ts`) needs the same setup as the consultation specs (the API with `MAIL_TRANSPORT=file`). It reads Sunrise Clinic only to check refusals and makes every change in a new clinic it creates (leaving an "E2E Consultations ..." clinic behind). It uses 2 of the 5 invitation acceptances an address gets in 15 minutes, so restart the API before a second run. Chromium only.
 
+**The sharing spec** (`tests/e2e/prescription-sharing.spec.ts`) needs the same setup as the prescription spec and `npm run db:seed:dev` run today, with `APP_PUBLIC_URL` set to the preview origin during the seed too (the seeded share link is built from it). It only reads Sunrise Clinic and leaves an "E2E Consultations ..." clinic behind. Its nginx test is skipped unless a production image is running: `docker compose up web-prod`, then `E2E_NGINX_ORIGIN=http://localhost:8080`. It signs in as the seeded doctor twice, so restart the API before running the other prescription specs. Chromium only.
+
 **The consultation specs** (`tests/e2e/consultations.spec.ts`, `tests/e2e/consultation-writing.spec.ts`) need
 the same API setup as the platform admin spec below, and `npm run db:seed:dev` run **today** (the seeded
 consultations are made for the day it runs). `consultations.spec.ts` only reads Sunrise Clinic's seeded records

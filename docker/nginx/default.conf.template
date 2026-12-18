@@ -39,7 +39,9 @@ server {
   # referrer, and search engines are asked not to index it. The shared snippet is left out because it
   # sends another Referrer-Policy; its other headers are repeated here.
   location /rx/ {
-    try_files $uri /index.html;
+    # As a middle argument the file is served here; as the last one nginx would redirect to
+    # `location = /index.html`, whose headers would replace these.
+    try_files /index.html =404;
     add_header Cache-Control "no-cache" always;
     add_header Content-Security-Policy-Report-Only $csp always;
     add_header Referrer-Policy "no-referrer" always;

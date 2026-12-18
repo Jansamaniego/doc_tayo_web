@@ -126,7 +126,7 @@ test('the doctor writes a two-medicine prescription, reorders it and saves', asy
   await expect(generic.nth(1)).toHaveValue('Paracetamol');
   await expectNoAxeViolations(doctor);
   await doctor.getByRole('button', { name: 'Save prescription' }).click();
-  await expect(doctor.getByText('Prescription saved.')).toBeVisible();
+  await expect(doctor.getByText('Prescription saved.', { exact: true })).toBeVisible();
 });
 
 test('signing warns, then is refused, for the missing PRC number; the owner adds it', async () => {
@@ -164,7 +164,7 @@ test('signing is refused for the missing signature; the doctor stores one and si
     .setInputFiles({ name: 'signature.png', mimeType: 'image/png', buffer: signaturePng() });
   await dialog.getByLabel('Current password').fill(PASSWORD);
   await dialog.getByRole('button', { name: 'Save signature' }).click();
-  await expect(doctor.getByText('Signature stored.')).toBeVisible();
+  await expect(doctor.getByText('Signature stored.', { exact: true })).toBeVisible();
 
   await go(doctor, consultationPath);
   await expect(doctor.getByText(/Store a signature, or choose to sign by hand/)).toHaveCount(0);
@@ -211,7 +211,7 @@ test('the doctor saves a header line and the hand line; the specimen and the bra
   await doctor.getByRole('textbox', { name: /^Header line 1/ }).fill('Pediatric Clinic E2E');
   await doctor.getByRole('radio', { name: 'Leave a line to sign by hand' }).check();
   await doctor.getByRole('button', { name: 'Save settings' }).click();
-  await expect(doctor.getByText('Prescription settings saved.')).toBeVisible();
+  await expect(doctor.getByText('Prescription settings saved.', { exact: true })).toBeVisible();
 
   await go(owner, `/clinic/branches/${clinic.branchId}`);
   await owner.getByRole('button', { name: 'Edit' }).click();
@@ -239,6 +239,6 @@ test('the owner removes the doctor’s signature without seeing it', async () =>
   await expect(owner.getByRole('img', { name: /signature/i })).toHaveCount(0);
   await owner.getByRole('button', { name: 'Remove signature' }).click();
   await owner.getByRole('alertdialog').getByRole('button', { name: 'Remove signature' }).click();
-  await expect(owner.getByText('Signature removed.')).toBeVisible();
+  await expect(owner.getByText('Signature removed.', { exact: true })).toBeVisible();
   expect(images).toEqual([]);
 });

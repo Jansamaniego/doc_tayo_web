@@ -115,7 +115,9 @@ describe('nginx (the production image and the EC2 fallback)', () => {
     const block = /location \/rx\/ \{([^}]*)\}/s.exec(template)?.[1] ?? '';
     expect(block, 'a location /rx/ block').not.toBe('');
     for (const text of [
-      'try_files $uri /index.html',
+      // Not the last argument, so no internal redirect: a redirect to /index.html would be answered
+      // with that location's headers instead of these.
+      'try_files /index.html =404;',
       'Cache-Control "no-cache"',
       'add_header Content-Security-Policy-Report-Only $csp always;',
       'add_header Referrer-Policy "no-referrer" always;',
