@@ -5,7 +5,7 @@ import { z } from '@/lib/zod.ts';
 const schemas = {
   /** "This is a shared computer": turns on the inactivity sign-out (plan.md §5.3.1). */
   sharedComputer: z.boolean(),
-  lastBranchId: z.string().nullable(),
+  lastBranchId: z.nullable(z.string()),
 };
 
 const defaults: Preferences = { sharedComputer: false, lastBranchId: null };

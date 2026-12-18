@@ -351,7 +351,7 @@ Rules carried over from `CLAUDE.md`:
 | 1 Foundation | **Built** (2026-11-20; every check passes locally; CI workflows written but not yet run on GitHub; WebKit e2e verified in the Docker e2e image). Deviations: plans/01-foundation.md, "As Built". |
 | 2 Design system | **Built** (2026-11-21); needs the product owner's approval and the manual checks listed in plans/02-design-system.md §14 |
 | 3 App shell and authentication | **In progress** (plans/03-app-shell-auth.md, "As Built") |
-| 4 Platform admin tabs | **Built** (2026-11-23), plus **M6, the platform overview at `/admin`, built** (2026-11-23); plans/04-platform-admin.md, "As Built"). Unit, component and Chromium e2e tests pass; Firefox and WebKit e2e not run (need Docker); startup bundle over budget |
+| 4 Platform admin tabs | **Built** (2026-11-23), plus **M6, the platform overview at `/admin`, built** (2026-11-23); plans/04-platform-admin.md, "As Built"). Unit, component and Chromium e2e tests pass; Firefox and WebKit e2e not run (need Docker); startup bundle over budget until 2026-12-18 (fixed, plans/02-design-system.md §16) |
 | 5 Staff, invitations, account and clinic settings | **Built** (2026-11-23 and 2026-11-24): 5.1 (read-only Staff tab), 5.2 (staff changes), 5.3 (invitations), 5.4 (account: name and email), 5.5 (reacting to changes made to you) and 5.6 (clinic profile and branches). The M7 end-to-end items marked "not done" in the plan's As Built and the Firefox and WebKit runs remain (plans/05-staff-and-account.md; sub-phases 5.1–5.6) |
 | 6 Patients | **Built** (2026-11-25): clinical foundations, list and search, patient page, registration, edit, archive and restore, and the end-to-end items on Chromium. Firefox and WebKit and the manual checks remain (plans/06-patients.md) |
 | 7 Practitioners and scheduling | **Built** (2026-11-25 and 2026-11-26): 7.0 to 7.4, practitioners, their weekly schedules and the staff directory (plans/07-appointments-and-scheduling.md). Services became Phase 8 and appointments Phase 9. Firefox and WebKit and the manual checks remain |
@@ -376,7 +376,7 @@ Rules carried over from `CLAUDE.md`:
   - Tokens handled only by `api/session/`.
   - Dependencies audited in CI.
 - **Performance (proposed budgets, enforced in CI from Phase 1):**
-  - The sign-in route's initial JS ≤ 170 KB gzip.
+  - The sign-in route's initial JS ≤ 170 KB gzip (`npm run size`; 169.3 kB on 2026-12-18 after it had failed since Phase 3, plans/02-design-system.md §16).
   - Each later route chunk ≤ 100 KB gzip.
   - LCP < 2.5 s on a mid-range Android phone on throttled 4G.
 - **Devices and browsers (Q9, decided):**

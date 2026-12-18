@@ -8,7 +8,7 @@ import { tokenStore } from './token-store.ts';
 
 const LOCK_NAME = 'dt-refresh';
 
-const envelope = z.object({ data: z.object({ accessToken: z.string().min(1) }) });
+const envelope = z.object({ data: z.object({ accessToken: z.string().check(z.minLength(1)) }) });
 
 export interface RefresherOptions {
   /** Scheme, host and port only. */

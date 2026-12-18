@@ -23,12 +23,11 @@ function isUrl(value: string): boolean {
 }
 
 const schema = z.object({
-  VITE_API_ORIGIN: z.string().refine(isApiOrigin),
+  VITE_API_ORIGIN: z.string().check(z.refine(isApiOrigin)),
   VITE_APP_ENV: z.enum(['development', 'staging', 'production']),
-  VITE_ERROR_REPORTING_DSN: z
-    .string()
-    .refine((value) => value === '' || isUrl(value))
-    .optional(),
+  VITE_ERROR_REPORTING_DSN: z.optional(
+    z.string().check(z.refine((value) => value === '' || isUrl(value))),
+  ),
 });
 
 /** Validates the raw environment. On failure it reports key names only, never the values. */

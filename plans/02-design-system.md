@@ -546,7 +546,7 @@ Built 2026-11-21. 53 Vitest files with 749 specs; 19 story files with 99 stories
 5. **TV sizes:** "Next" entries are 6vh (not 8vh), group labels 4.5vh, at most 3 numbers per group and 3 groups; physical constraints at 1080p. Read from 5 m on a 43" screen the entries are smaller than the 1 inch per 10 feet rule would like; **only "Now serving" (26vh) meets it**. The display is stories plus components; the `/display` route and live data wait for Phase 11.
 6. **TV keep-alive:** built and specced: the optional chime (two tones, at most 0.9 s, once per call), wake lock, pixel shift of the clock. **Not built:** the daily reload and the stale-data watchdog (they need Phase 11's live connection).
 7. **Switches are 44 px high** (the plan's 24 px box rule applies to checkboxes and radios, whose whole row is the 44 px target).
-8. **Bundle budget:** `size-limit` was replaced by `scripts/bundle-size.ts`, which reads Vite's build manifest: startup JavaScript (entry plus the App chunk and what they import) at most 170 kB gzip, and each lazy chunk at most 100 kB. **Startup is 164.7 kB (97% of the budget) and the `/` route adds 28 kB**, before any Phase 3 form. Zod (27 kB) and React are the big parts. Decide in Phase 3: trim (for example `zod/mini`) or raise the budget on purpose.
+8. **Bundle budget:** `size-limit` was replaced by `scripts/bundle-size.ts`, which reads Vite's build manifest: startup JavaScript (entry plus the App chunk and what they import) at most 170 kB gzip, and each lazy chunk at most 100 kB. **Startup is 164.7 kB (97% of the budget) and the `/` route adds 28 kB**, before any Phase 3 form. Zod (27 kB) and React are the big parts. It grew to 268.9 kB by Phase 10 and was brought back under budget on 2026-12-18 ("Startup budget" below).
 9. **The component gallery** (`/components-gallery`) renders every story in the real app for the browser tests. It exists only in development and e2e builds: a production build contains none of it (0 gallery or Storybook strings, checked). The stories are also tests: `stories.spec.tsx` runs axe and the one-primary-action rule over each.
 10. **Storybook is built in CI but not published anywhere yet**, and its toolbar only has Language and Text-stretch. **Not done:** custom viewport presets (phone, tablets, TV), a 200% zoom toggle, a reduced-motion toggle, and a colour-blindness toolbar (colour-blindness and greyscale are four stories on the Tokens page instead). Visual regression is not a baseline comparison: the e2e run saves reference screenshots (`test-results/`) that were reviewed by eye.
 11. **Extra pieces the work needed:** `lib/permissions.ts` (`can`), `lib/api-form-errors.ts` (`applyApiErrors`), `lib/use-unsaved-changes.ts` (browser-level only; the router guard is Phase 3), `lib/datetime/plain-date.ts`, `useReturnFocus`, `useMediaQuery`.
@@ -573,3 +573,22 @@ Built 2026-11-21. 53 Vitest files with 749 specs; 19 story files with 99 stories
 - `DateField` gained `onIncompleteChange`, true while something is typed that is not a real date.
 - `DatePicker`'s calendar day buttons are named with the number they show ("Wednesday, November 25, 2026"); the library's default ("November 25th") failed WCAG 2.5.3 on the first real page that used it (Phase 7.2).
 
+### Startup budget back under 170 kB (2026-12-18)
+
+`npm run size` had failed since Phase 3. Startup JavaScript went from **268.9 kB to 169.3 kB** gzip, in 10 files instead of 75. Measured from source maps, step by step:
+
+| Change | Startup after |
+| ------ | ------------- |
+| (before) | 268.9 kB |
+| A lazy page's preload list leaves out files every visitor loaded at startup (`vite.config.ts`, `resolveDependencies`). Preloading them again did nothing. | 254.6 kB |
+| The pseudo-locale catalogue (for tests and Storybook) is loaded when `activateLocale('pseudo')` is called, no longer at startup. `activateLocale` is now async. | 229.3 kB |
+| `src/lib/zod.ts` exports `zod/mini`: the same validation, a function-style API (`z.optional(z.string())`), and only what is used is bundled. Five files use it, none of them forms. | 212.9 kB |
+| Each route's small part (address, guards, the list of its page's files) is bundled into one `routes` chunk (a Rolldown `codeSplitting` group) instead of 52 files, so their repeated file names compress together. | 182.3 kB |
+| The toast region loads with `lazy()` right after the first screen. A toast sent before it arrives waits in the store. | 169.3 kB |
+
+- **Unchanged behaviour, checked in Chromium against the real API:** clicking through to a page fetches the same files as before, and the sign-in page now needs 40 script requests instead of 100. Hovering a menu link fetched nothing before or after: the router's `defaultPreload: 'intent'` did not fetch on hover in that test (not investigated).
+- **New specs:** `src/app/App.spec.tsx` (a toast sent during startup is still shown), `src/lib/zod.spec.ts` (no `new Function`, for the CSP), `src/routes/components-gallery.spec.ts` (the gallery's address), and a case in `src/i18n/i18n.spec.ts` (pseudo is not loaded until asked for; it failed first).
+- **The margin is small: 0.7 kB.** The English catalogue (20 kB at startup) holds every message in the app, so each new feature adds to it. More room needs one of these: English messages split per page (Lingui supports it, a larger change), the five startup schemas written without zod (6.6 kB), or a higher budget, decided on purpose.
+- `@hookform/resolvers` is in `package.json`, but nothing imports it (not changed here).
+
+Verified: 192 Vitest files, 2904 specs (New York) and the Manila pass (103 files, 1441 specs); lint, format check, typecheck, `i18n:extract`, `api:check`, `build`, `size` and `storybook:build` pass. Chromium e2e against the real API on a throwaway database: `smoke`, `design-system`, `prescriptions`, `prescription-sharing`, `clinic-settings` and `patients` (58 tests) pass. Not run: the other e2e specs, Firefox and WebKit, and a real phone on mobile data.

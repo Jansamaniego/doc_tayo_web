@@ -28,10 +28,10 @@ const Gallery =
 export const Route = createFileRoute('/components-gallery')({
   validateSearch: z.object({
     // The router turns "1" into a number, so every value is coerced back to text.
-    section: z.coerce.string().default('all'),
-    story: z.coerce.string().optional(),
-    stretch: z.coerce.string().optional(),
-    bare: z.coerce.string().optional(),
+    section: z._default(z.coerce.string(), 'all'),
+    story: z.optional(z.coerce.string()),
+    stretch: z.optional(z.coerce.string()),
+    bare: z.optional(z.coerce.string()),
   }),
   beforeLoad: () => {
     // TanStack Router's documented way to answer "not found": notFound() returns a special object.

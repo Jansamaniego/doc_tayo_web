@@ -2,18 +2,24 @@ import { I18nProvider } from '@lingui/react';
 import { useLingui } from '@lingui/react/macro';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
 import { getSession } from '@/api/session/index.ts';
 import { sessionStore, useSession } from '@/api/session/session-store.ts';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
-import { ToastRegion } from '@/design-system/components/toast.tsx';
 import { i18n } from '@/i18n/index.ts';
 
 import { createQueryClient } from './query-client.ts';
 import { startRefreshOnFocus } from './refresh-on-focus.ts';
 import { router } from './router.ts';
+
+// Not needed to show the first screen, so it is not part of the startup JavaScript (plan.md §11). A
+// confirmation sent before it arrives waits in the toast store and shows once it is there.
+const ToastRegion = lazy(async () => {
+  const { ToastRegion: Region } = await import('@/design-system/components/toast.tsx');
+  return { default: Region };
+});
 
 const queryClient = createQueryClient({
   onForbidden: () => {
@@ -101,7 +107,9 @@ export function App() {
           <RouterProvider router={router} />
           <SessionSync />
         </Boot>
-        <ToastRegion />
+        <Suspense fallback={null}>
+          <ToastRegion />
+        </Suspense>
       </QueryClientProvider>
     </I18nProvider>
   );

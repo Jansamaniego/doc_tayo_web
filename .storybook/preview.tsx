@@ -34,7 +34,8 @@ const preview: Preview = {
   initialGlobals: { locale: 'en', stretch: 'off' },
   decorators: [
     (Story, context) => {
-      activateLocale(context.globals.locale === 'pseudo' ? 'pseudo' : 'en');
+      // The pseudo catalogue arrives a moment later; the provider then renders the story again.
+      void activateLocale(context.globals.locale === 'pseudo' ? 'pseudo' : 'en');
       return (
         <I18nProvider i18n={i18n}>
           <div

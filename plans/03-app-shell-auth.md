@@ -107,4 +107,4 @@ Changed by Phase 4 (see plans/04-platform-admin.md): the `_app` layout needs onl
 
 Not done yet: branch selector (`GET /branches`), inactivity sign-out with warning and in-memory drafts, global error handling and offline banner, the e2e infrastructure (mail catcher, seeded second clinic) and the Phase 3 e2e specs. `tests/e2e/smoke.spec.ts` was updated for the sign-in page but **not run** (Docker e2e not run this session).
 
-**Known failure:** `npm run size` reports startup JavaScript at 179.3 kB of the 170 kB budget (it was 164.7 kB). The session boot code is now in the startup path. Either trim it or raise the budget in plan.md §11: not decided.
+**Known failure (fixed 2026-12-18):** `npm run size` reported startup JavaScript at 179.3 kB of the 170 kB budget (it was 164.7 kB), because the session boot code joined the startup path. It is back under budget: see plans/02-design-system.md §16, "Startup budget".

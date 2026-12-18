@@ -33,7 +33,7 @@ Checked in the code on 2026-12-18:
 - Public pages (`login.tsx`, `reset-password.tsx`) sit at the root of `src/routes/`, outside `_app`. Every page load first runs the session boot (`POST /auth/refresh`), even a public one.
 - The web server (`docker/nginx/default.conf.template`) sets a CSP with `img-src 'self' data:` but no `Referrer-Policy` and no `X-Robots-Tag`.
 - `VITE_ERROR_REPORTING_DSN` exists in `src/config/env.ts`, but nothing sends error reports yet.
-- Startup JavaScript is 266 kB gzip against a 170 kB budget (`npm run size` fails). Lazy chunks are limited to 100 kB each.
+- Startup JavaScript was 266 kB gzip against a 170 kB budget when this plan was written; it is under budget since 2026-12-18 (plans/02-design-system.md §16). Lazy chunks are limited to 100 kB each.
 - No QR library is installed.
 
 ## 3. Decisions (fixed by the guide or by our rules)
@@ -176,7 +176,7 @@ tests/e2e/prescription-sharing.spec.ts   (M26)
 
 - A delivery or bounce status for emails, server-side SMS or Viber, short links, several links per prescription, a different link lifetime, a digitally signed PDF (not in the API).
 - Sharing a draft (the API refuses it).
-- Bringing the startup JavaScript under its budget (a separate task; the public page's own chunk is kept small, but the startup bundle still loads first).
+- Bringing the startup JavaScript under its budget (a separate task, done on 2026-12-18: plans/02-design-system.md §16).
 
 ## 10. As Built
 
