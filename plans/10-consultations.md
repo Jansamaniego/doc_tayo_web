@@ -25,7 +25,7 @@ Status: **in progress**: 10.0 and 10.1 built (2026-11-29), 10.2 to 10.5 built (2
 | 10.15 Prescription settings (built) | M17 | the doctor themselves; owner, clinic admin (`practitioners.manage`) | Each doctor's template (header lines, footer note, hours, signature or hand line, paper) with a live specimen; the branch's phone on the branch form |
 | 10.16 The doctor's signature (built) | M18 | the doctor themselves (`encounters.sign`); removing also `practitioners.manage` | **My signature**: draw or upload, password again, replace, remove; an admin removes a departed doctor's without seeing it |
 | 10.17 Signing with a prescription (built) | M19 | doctor (`encounters.sign`) | The two new sign refusals lead to their fix; a warning before **Sign** when the signature or PRC number is missing |
-| 10.18 to 10.22 Sharing a signed prescription (approved 2026-12-18, 10.18 and 10.19 built; [10-prescription-sharing.md](10-prescription-sharing.md)) | M21 to M26 | doctor, nurse (`encounters.read`); the public page: anyone with the link | **Share…** and **Download PDF**, **Email to patient**, **Share link**, the public page `/rx/$token`, the QR on the printout |
+| 10.18 to 10.22 Sharing a signed prescription (approved 2026-12-18, 10.18 to 10.20 built; [10-prescription-sharing.md](10-prescription-sharing.md)) | M21 to M26 | doctor, nurse (`encounters.read`); the public page: anyone with the link | **Share…** and **Download PDF**, **Email to patient**, **Share link**, the public page `/rx/$token`, the QR on the printout |
 
 End-to-end runs for 10.0 to 10.7 are milestone M6; for the clinical summary (10.8 to 10.12), milestone M14 (planned); for prescriptions (10.13 to 10.17), milestone M20 (built); for sharing (10.18 to 10.22), milestone M26.
 

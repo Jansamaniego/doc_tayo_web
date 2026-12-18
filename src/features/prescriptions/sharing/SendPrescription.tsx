@@ -11,6 +11,7 @@ import { saveBlob } from '@/lib/download.ts';
 
 import { usePrescriptionPdf } from '../api/pdf.ts';
 import { EmailDialog } from './EmailDialog.tsx';
+import { ShareLinkDialog } from './ShareLinkDialog.tsx';
 import { ShareDialog } from './ShareDialog.tsx';
 
 /** Whether this browser's share sheet takes a PDF (Chrome and Edge on Android and Windows, Safari). */
@@ -22,18 +23,21 @@ function canShareFiles(): boolean {
 
 /**
  * Getting a signed prescription to the patient (plans/10-prescription-sharing.md, 10.18): **Share…**
- * through the device's share sheet where it takes files, **Download PDF** and **Email to patient**
- * (10.19) everywhere. The PDF is
+ * through the device's share sheet where it takes files, **Download PDF**, **Email to patient**
+ * (10.19) and **Share link** (10.20) everywhere. The PDF is
  * asked for on each press and never kept (PS-2). Shown only for an issued prescription (PS-1).
  */
 export function SendPrescription({
   encounterId,
   patientId,
   prescriptionNumber,
+  timeZone,
 }: {
   encounterId: string;
   patientId: string;
   prescriptionNumber: string;
+  /** The branch's zone, for the share link's expiry. */
+  timeZone: string;
 }) {
   const { t } = useLingui();
   const headingId = useId();
@@ -45,6 +49,7 @@ export function SendPrescription({
   const [failure, setFailure] = useState<ApiError | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [emailing, setEmailing] = useState(false);
+  const [linking, setLinking] = useState(false);
   const fileName = `${prescriptionNumber}.pdf`;
 
   async function fetchPdf(action: 'share' | 'download'): Promise<Blob | null> {
@@ -107,8 +112,26 @@ export function SendPrescription({
         >
           {t`Email to patient`}
         </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setLinking(true);
+          }}
+        >
+          {t`Share link`}
+        </Button>
       </div>
       {failure && <ErrorState message={messageForError(failure)} requestId={failure.requestId} />}
+      {linking && (
+        <ShareLinkDialog
+          encounterId={encounterId}
+          prescriptionNumber={prescriptionNumber}
+          timeZone={timeZone}
+          onClose={() => {
+            setLinking(false);
+          }}
+        />
+      )}
       {emailing && (
         <EmailDialog
           encounterId={encounterId}

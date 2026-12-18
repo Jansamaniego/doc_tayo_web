@@ -1,6 +1,6 @@
 # 10.18 to 10.22: Sharing a signed prescription
 
-Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 and 10.19 are built** (2026-12-18, see "As Built"); 10.20 to 10.22 and M26 are not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
+Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 to 10.20 are built** (2026-12-18, see "As Built"); 10.21, 10.22 and M26 are not. Until 10.21 is built, a copied link leads to the app's "not found" page. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
 
 Backend: **available** since 2026-12-17, sub-phases 5.5d-1 to 5.5d-3. The guide is [docs/prescription-sharing-integration.md](../docs/prescription-sharing-integration.md). Error codes are in [docs/error-codes.md](../docs/error-codes.md) ("Phase 5.5d codes"). The public routes are in [docs/authorization.md](../docs/authorization.md). Shapes are in `docs/openapi.json` (tags `encounters` and `public`).
 
@@ -63,7 +63,7 @@ Each is usable on its own. The order follows the guide's S1 to S5, with the cont
 | --------- | --------- | --- | ---------------- |
 | 10.18 Contract catch-up, share and download (built) | M21 | doctor, nurse | The two error messages, `verificationUrl` in the fixtures (the build is green again). **Share…** and **Download PDF** on a signed prescription. |
 | 10.19 Email to the patient (built) | M22 | doctor, nurse | **Email to patient**: a dialog with To (the patient's email filled in) and Message. |
-| 10.20 Share link | M23 | doctor, nurse | **Share link**: its state, **Copy link**, the expiry, **Revoke link**. |
+| 10.20 Share link (built) | M23 | doctor, nurse | **Share link**: its state, **Copy link**, the expiry, **Revoke link**. |
 | 10.21 The public page | M24 | anyone with the link | `/rx/$token`: the verified banner, the sheet, Download PDF, Print, one `404` message. The web server headers. |
 | 10.22 QR on the printout | M25 | doctor, nurse | "Scan to verify" with a QR on the printed sheet when a link is active. |
 | End-to-end | M26 | | The real API, Chromium, a clinic the spec creates. |
@@ -209,4 +209,19 @@ Built as planned (PS-5, PS-6, Q63, the tests of M22), with these differences:
 Verified (2026-12-18): the 11 new specs failed first (no **Email to patient**); 186 Vitest files, 2867 specs pass (New York), and the Manila pass (91 files, 1232 specs); lint, format check, typecheck, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 267.0 kB gzip (266.7 before). In Chromium against the local dev API and server, as `nurse@sunrise.test`, with the email request answered in the browser so nothing was queued: **To** was filled with Angela Reyes's real email, axe found nothing in the dialog, the request carried `to`, `message` and an idempotency key, the toast said "Sent to angela.reyes@patients.test.", and there was no CSP violation. At 360 px, **Send email** is not full width while **Cancel** is (the shared `ActionWithReason` wrapper, as in the signature dialog).
 
 Not verified: a real email (the dev API uses `MAIL_TRANSPORT=log`; M26 sends one through a file-mail API in a clinic it creates, and checks the attachment and that no medicine is named), Firefox, WebKit and screen readers.
+
+### 10.20 Share link (2026-12-18)
+
+Built as planned (PS-4, Q64, the tests of M23), with these differences:
+
+- **Copy and send are two buttons.** The plan had **Copy link** open the share sheet where there is one. A button named "Copy" that opens a sheet would surprise people, so **Copy link** always copies to the clipboard, and **Send link…** (only where `navigator.share` exists) hands the link to the share sheet with the title "Prescription {number}". Closing the sheet says nothing.
+- **The link is shown in the dialog**, in a read-only **Link** field with the hint "Anyone who has it can open the prescription without signing in." When copying fails (Safari can refuse it after the create request), the dialog says "The link could not be copied. Select it in the Link field and copy it."
+- **The dialog:** "Share link for {number}", with "Send it as text in any app. It works for 30 days, until you revoke it." No link: the plan's text and **Create and copy link**. A link: "Link active until {date}" in the branch's time zone (passed down from the consultation page), the field, **Copy link**, **Send link…** and **Revoke link**.
+- **Revoke** asks "Revoke this link?" with "Anyone who has this link will no longer be able to open the prescription. You can make a new link afterwards." Then "Link revoked." and the dialog offers **Create and copy link**. A `404` (already gone) reads the link again and shows no error.
+- **Reads:** one `GET` when the dialog opens, none before, `gcTime: 0`, so opening it again reads again. A failed read shows the error with **Try again**. `POST` and `DELETE` send the clinic the dialog was opened in. The `POST` has no idempotency key: the contract does not take one, and it answers the active link anyway.
+- **Files:** `prescriptions/api/share-link.ts`, `prescriptions/sharing/ShareLinkDialog.tsx` (+ spec), `SendPrescription.tsx` (the button; it now takes the branch's time zone), `PrescriptionSection.tsx`, and the message catalogues.
+
+Verified (2026-12-18): the 11 new specs failed first (no **Share link**); 187 Vitest files, 2878 specs pass (New York), and the Manila pass (92 files, 1243 specs); lint, format check, typecheck, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 267.9 kB gzip (267.0 before). In Chromium against the local dev API and server, as `nurse@sunrise.test`, with the real `GET` and the `POST` and `DELETE` answered in the browser (so the seed's links did not change): Angela Reyes's `RX-000003` had no link; **Create and copy link** put an `/rx/…` link on the clipboard and said "Link copied."; the expiry showed in the clinic's zone; the link was never in the page title or the address; Revoke asked, then offered a new link; axe found nothing in the dialog; no CSP violation. At 360 px the dialog title breaks "RX-000003" after its hyphen (dialog titles are plain strings in the design system).
+
+Not verified: a real link created and revoked (M26 does it in a clinic it creates), the share sheet on a real phone, Firefox, WebKit and screen readers.
 

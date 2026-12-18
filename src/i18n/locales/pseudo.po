@@ -792,6 +792,14 @@ msgstr ""
 msgid "Another admin must change your roles or status."
 msgstr ""
 
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Anyone who has it can open the prescription without signing in."
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Anyone who has this link will no longer be able to open the prescription. You can make a new link afterwards."
+msgstr ""
+
 #: src/design-system/components/inactivity-warning.tsx
 msgid "Anything you have not saved will be kept for you if you sign back in."
 msgstr ""
@@ -1529,6 +1537,10 @@ msgstr ""
 msgid "Copy hours"
 msgstr ""
 
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Copy link"
+msgstr ""
+
 #: src/features/patients/record/PatientPage.tsx
 msgid "Copy number"
 msgstr ""
@@ -1553,6 +1565,10 @@ msgstr ""
 msgid "Create account and accept"
 msgstr ""
 
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Create and copy link"
+msgstr ""
+
 #: src/features/admin/clinics/NewClinicForm.tsx
 msgid "Create clinic"
 msgstr ""
@@ -1571,6 +1587,7 @@ msgid "Created"
 msgstr ""
 
 #: src/features/admin/clinics/NewClinicForm.tsx
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
 msgid "Creating…"
 msgstr ""
 
@@ -2554,6 +2571,22 @@ msgstr ""
 msgid "letter paper (8.5 × 11 in)"
 msgstr ""
 
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Link"
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Link active until {until}"
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Link copied."
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Link revoked."
+msgstr ""
+
 #: src/design-system/tv/tv-display.tsx
 msgid "Live"
 msgstr ""
@@ -2636,6 +2669,10 @@ msgstr ""
 #: src/features/practitioners/record/PractitionerPage.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "Loading the hours…"
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Loading the link…"
 msgstr ""
 
 #: src/features/patients/form/EditPatientPage.tsx
@@ -3657,6 +3694,7 @@ msgid "Prescription"
 msgstr ""
 
 #: src/features/prescriptions/sharing/ShareDialog.tsx
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
 msgid "Prescription {prescriptionNumber}"
 msgstr ""
 
@@ -3979,9 +4017,17 @@ msgstr ""
 msgid "Revoke invitation to {0}"
 msgstr ""
 
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Revoke link"
+msgstr ""
+
 #. placeholder {0}: revoking.email
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "Revoke the invitation to {0}?"
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Revoke this link?"
 msgstr ""
 
 #: src/features/staff/invitations/InvitationsPage.tsx
@@ -4206,6 +4252,14 @@ msgstr ""
 msgid "Send it again."
 msgstr ""
 
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Send it as text in any app. It works for 30 days, until you revoke it."
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Send link…"
+msgstr ""
+
 #: src/features/auth/forgot-password-form.tsx
 msgid "Send me a link"
 msgstr ""
@@ -4287,6 +4341,14 @@ msgstr ""
 #: src/features/patients/form/use-patient-form.ts
 #: src/features/patients/record/PatientPage.tsx
 msgid "Sex"
+msgstr ""
+
+#: src/features/prescriptions/sharing/SendPrescription.tsx
+msgid "Share link"
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "Share link for {prescriptionNumber}"
 msgstr ""
 
 #: src/features/prescriptions/sharing/ShareDialog.tsx
@@ -4830,6 +4892,10 @@ msgstr ""
 msgid "The invitation to {0} was revoked."
 msgstr ""
 
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "The link could not be copied. Select it in the Link field and copy it."
+msgstr ""
+
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "The link in their email will stop working. You can invite them again later."
 msgstr ""
@@ -4936,6 +5002,10 @@ msgstr ""
 
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "There is no branch to show hours for."
+msgstr ""
+
+#: src/features/prescriptions/sharing/ShareLinkDialog.tsx
+msgid "There is no link yet. A link opens this prescription without signing in, for 30 days."
 msgstr ""
 
 #: src/features/prescriptions/print/PrescriptionPrintPage.tsx

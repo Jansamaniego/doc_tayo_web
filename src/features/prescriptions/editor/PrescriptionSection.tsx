@@ -48,6 +48,7 @@ export function PrescriptionSection({
           encounterId={encounter.id}
           patientId={encounter.patient.id}
           prescriptionNumber={prescriptionNumber}
+          timeZone={timeZone}
         />
       )}
     </PrescriptionView>
