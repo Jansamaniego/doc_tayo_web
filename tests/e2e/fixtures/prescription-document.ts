@@ -12,14 +12,17 @@ export type PaperSize = 'half_letter' | 'a5' | 'letter' | 'a4';
 export function printDocument({
   medicines,
   paperSize,
+  verificationUrl = null,
 }: {
   medicines: number;
   paperSize: PaperSize;
+  /** The active share link, drawn as a QR in the footer. */
+  verificationUrl?: string | null;
 }) {
   return {
     isDraft: false,
     isSpecimen: false,
-    verificationUrl: null as string | null,
+    verificationUrl,
     paperSize,
     prescriptionNumber: 'RX-000321',
     issuedAt: '2026-12-17T02:15:00.000Z',

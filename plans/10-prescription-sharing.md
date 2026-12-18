@@ -1,6 +1,6 @@
 # 10.18 to 10.22: Sharing a signed prescription
 
-Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 to 10.21 are built** (2026-12-18, see "As Built"); 10.22 and M26 are not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
+Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 to 10.22 are built** (2026-12-18, see "As Built"); M26 is not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
 
 Backend: **available** since 2026-12-17, sub-phases 5.5d-1 to 5.5d-3. The guide is [docs/prescription-sharing-integration.md](../docs/prescription-sharing-integration.md). Error codes are in [docs/error-codes.md](../docs/error-codes.md) ("Phase 5.5d codes"). The public routes are in [docs/authorization.md](../docs/authorization.md). Shapes are in `docs/openapi.json` (tags `encounters` and `public`).
 
@@ -52,7 +52,7 @@ Checked in the code on 2026-12-18:
 | PS-10 | **The public page leaks nothing.** While it is shown, it adds `<meta name="referrer" content="no-referrer">` and `<meta name="robots" content="noindex">`. The web server sends `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` for `/rx/`. No third-party content (the CSP already blocks it). The answer lives only in page state (`gcTime: 0`, no retry on `404`, no refetch on focus). | The token is in the URL. |
 | PS-11 | **Error reports never carry an `/rx/` address.** Nothing reports errors today. When a reporter is added, it must drop or mask `/rx/…` to `/rx/[token]`. This rule goes in `AGENTS.md`. | The guide. |
 | PS-12 | **The public route is its own lazy chunk**, under the 100 kB budget. It reuses the print sheet code and nothing from the staff screens. | It must load on a cheap phone over mobile data. |
-| PS-13 | **The QR is drawn in the browser as SVG** (fits `img-src 'self' data:`, no runtime styles), in the sheet's footer with "Scan to verify" and the host name. It appears only when `verificationUrl` is set. The QR library is loaded only by the print page and the public page. | The guide, part D. |
+| PS-13 | **The QR is drawn in the browser as SVG** (fits `img-src 'self' data:`, no runtime styles), in the sheet's footer with "Scan to verify" and the host name. It appears only when `verificationUrl` is set. The QR library is in the sheet's lazy chunk, never in the startup JavaScript. | The guide, part D. |
 | PS-14 | **Printing stays in the browser** (P10-54, 10.14a). The API's PDF is for sharing and downloading only. | Drafts need the browser sheet anyway, and 10.14a was just tuned. The guide's decision 4. |
 
 ## 4. Sub-phases
@@ -65,7 +65,7 @@ Each is usable on its own. The order follows the guide's S1 to S5, with the cont
 | 10.19 Email to the patient (built) | M22 | doctor, nurse | **Email to patient**: a dialog with To (the patient's email filled in) and Message. |
 | 10.20 Share link (built) | M23 | doctor, nurse | **Share link**: its state, **Copy link**, the expiry, **Revoke link**. |
 | 10.21 The public page (built) | M24 | anyone with the link | `/rx/$token`: the verified banner, the sheet, Download PDF, Print, one `404` message. The web server headers. |
-| 10.22 QR on the printout | M25 | doctor, nurse | "Scan to verify" with a QR on the printed sheet when a link is active. |
+| 10.22 QR on the printout (built) | M25 | doctor, nurse | "Scan to verify" with a QR on the printed sheet when a link is active. |
 | End-to-end | M26 | | The real API, Chromium, a clinic the spec creates. |
 
 10.20 and 10.21 belong together: a link without its page leads nowhere. Build 10.21 right after 10.20.
@@ -116,9 +116,9 @@ Each is usable on its own. The order follows the guide's S1 to S5, with the cont
 
 ### 10.22 QR on the printout
 
-- `prescriptions/print/VerificationQr.tsx`: draws `verificationUrl` as an SVG QR, about 20 mm, error correction M, "Scan to verify" and the host name below. Lazy-loads the QR library (Q67).
+- `prescriptions/print/VerificationQr.tsx`: draws `verificationUrl` as an SVG QR, about 20 mm, error correction M, "Scan to verify" and the host name below. The library (`qrcode`, Q67) comes with the sheet's lazy chunk.
 - `SheetPage.tsx`: the QR in the footer when `verificationUrl` is set. The page measuring of 10.14a includes it, so the one-page rule holds.
-- **Tests (M25):** no QR when `verificationUrl` is `null` (drafts, specimens); a QR whose SVG encodes the URL; the caption and host; the sheet still fits one page with the QR (`paginate.spec.ts`). The e2e print spec checks one page with the QR in Chromium.
+- **Tests (M25):** no QR when `verificationUrl` is `null` (drafts, specimens); a QR whose SVG encodes the URL; the caption and host; The e2e print spec checks one page with the QR in Chromium (jsdom has no layout, so a unit test cannot).
 
 ### M26: End-to-end (real API)
 
@@ -152,7 +152,7 @@ tests/e2e/prescription-sharing.spec.ts   (M26)
 - No PDF, email or link request the person did not ask for.
 - The share link never appears outside its dialog and the clipboard or share sheet.
 - `/rx/$token` works signed out, says one thing for every refusal, and sends no referrer.
-- A printed prescription with an active link has its QR and still prints on one page.
+- A printed prescription with an active link has its QR, and 1, 4 or 6 medicines still print on one page.
 - Everything passes axe at 1280 and 360 px.
 
 ## 7. Backend dependencies
@@ -241,3 +241,19 @@ Built as planned (PS-8 to PS-12, Q65, Q66, the tests of M24), with these differe
 Verified (2026-12-18): the new specs failed first (no route, no page, headers still sent, no helper, no nginx block); 188 Vitest files, 2893 specs pass (New York), and the Manila pass, now with `src/app` and `src/features/prescription-public` (100 files, 1433 specs); lint, format check, typecheck, `i18n:extract` and `build` pass. The page is its own lazy chunk of 1.9 kB gzip. `size` still fails: startup JavaScript 268.8 kB gzip (267.9 before). In Chromium against a local dev server, signed out, with the API answered in the browser (a made-up prescription): the banner, sheet and expiry show at 1280 and 360 px with no sideways page scroll and no app menus; axe found nothing; no CSP violation; the title is "Prescription"; both meta tags are in `<head>`; the public request had no `Authorization` and no tenant header; print media shows only the sheet.
 
 Not verified: the real public API (M26 opens a real link), the nginx headers over HTTP (only the config is checked), Firefox, WebKit and screen readers.
+
+### 10.22 QR on the printout (2026-12-18)
+
+Built as planned (PS-13, Q67, the tests of M25), with these differences:
+
+- **No separate lazy load.** `qrcode` (1.5.4) is a normal import of `VerificationQr.tsx`, so it arrives with the sheet's lazy chunk (12.2 kB gzip in all). A second lazy load would draw the code after the page had been measured, and a quick **Print** could leave it out.
+- **The app draws the SVG itself** from the library's squares (one path), because `dangerouslySetInnerHTML` is not allowed. It is 20 mm with a quiet zone of 2 squares, "Scan to verify" and the host name, at the left of the footer. The link is in the code only, never in the page's text.
+- **It is never drawn on a draft or a specimen**, even if the answer had a link, or for an address that is not a URL.
+- **Beside the QR the PRC and PTR numbers are on their own lines**, so neither splits from its label. Without a QR the footer is as before.
+- **The footer is taller, so a little less fits.** On half letter and A5, 7 of the test medicines took one page without the QR and take two with it. 1, 4 and 6 still take one page on all four papers.
+- **The e2e print spec** now answers its made-up documents with a link, and waits for the QR before counting pages.
+- **Files:** `prescriptions/print/VerificationQr.tsx` (+ spec), `SheetPage.tsx`, `tests/e2e/prescription-print.spec.ts`, its fixture, `package.json`, the message catalogues.
+
+Verified (2026-12-18): the new specs failed first (no QR; numbers able to split); 189 Vitest files, 2899 specs pass (New York), and the Manila pass (101 files, 1439 specs); lint, format check, typecheck, `i18n:extract` and `build` pass. `size` still fails: startup JavaScript 268.9 kB gzip (268.8 before). In Chromium against a local dev server, through the public page with the API answered in the browser: 1, 4 and 6 medicines printed to PDF on one page on half letter, A5, letter and A4; a separate decoder read the on-screen QR back to the exact link; axe found nothing; no CSP violation.
+
+Not verified: the changed e2e print spec (no API was running), a scan of a real paper printout with a phone, Firefox, WebKit and screen readers.

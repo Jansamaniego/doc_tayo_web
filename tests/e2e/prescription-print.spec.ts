@@ -25,6 +25,8 @@ const PAPER_POINTS: Record<PaperSize, [number, number]> = {
 };
 const PRINT_PATH = '**/api/v1/encounters/*/prescription/print';
 const MADE_UP_ID = '00000000-0000-4000-8000-000000000001';
+// The footer is tallest with the QR of a share link, so the one-page rule is checked with it.
+const LINK = `https://app.doctayo.example/rx/${'A1b2C3d4'.repeat(5)}xyz`;
 
 /** Prints the page as the browser's print dialog would: the page counts and their sizes. */
 async function printed(page: Page): Promise<{ count: number; sizes: [number, number][] }> {
@@ -115,7 +117,7 @@ test('a made-up prescription of 1, 4 or 6 medicines is one page on every paper, 
   let paperSize: PaperSize = 'half_letter';
   await page.route(PRINT_PATH, (route) =>
     route.fulfill({
-      json: { data: printDocument({ medicines, paperSize }) },
+      json: { data: printDocument({ medicines, paperSize, verificationUrl: LINK }) },
       headers: { 'cache-control': 'no-store' },
     }),
   );
@@ -126,6 +128,11 @@ test('a made-up prescription of 1, 4 or 6 medicines is one page on every paper, 
       await go(page, `/consultations/${MADE_UP_ID}/prescription`);
       await expect(page.getByRole('region', { name: 'Prescription sheet' })).toBeVisible();
       await expect(page.getByText(/^Prints on 1 page of /)).toBeVisible();
+      await expect(
+        page
+          .getByRole('region', { name: 'Prescription sheet' })
+          .getByRole('img', { name: 'QR code to verify this prescription' }),
+      ).toBeVisible();
       const result = await printed(page);
       expect(result.count, `${String(count)} medicines on ${paper}`).toBe(1);
       expectPaper(result, paper);

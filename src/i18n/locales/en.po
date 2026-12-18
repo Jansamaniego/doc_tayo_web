@@ -3839,6 +3839,10 @@ msgstr "PTR number"
 msgid "Purpose of visit"
 msgstr "Purpose of visit"
 
+#: src/features/prescriptions/print/VerificationQr.tsx
+msgid "QR code to verify this prescription"
+msgstr "QR code to verify this prescription"
+
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Quantity"
 msgstr "Quantity"
@@ -4199,6 +4203,10 @@ msgstr "Say why this patient is archived."
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
 msgid "Say why."
 msgstr "Say why."
+
+#: src/features/prescriptions/print/VerificationQr.tsx
+msgid "Scan to verify"
+msgstr "Scan to verify"
 
 #: src/features/appointments/StatusLabel.tsx
 msgid "Scheduled"

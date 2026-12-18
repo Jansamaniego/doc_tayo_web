@@ -6,6 +6,7 @@ import { PrintPage } from '@/design-system/patterns/print-page.tsx';
 import { formatPlainDate } from '@/lib/datetime/plain-date.ts';
 
 import type { PrescriptionPrint } from '../api/print.ts';
+import { VerificationQr } from './VerificationQr.tsx';
 
 export const PAPER = {
   half_letter: 'half-letter',
@@ -135,6 +136,8 @@ export function SheetPage({
   ]
     .filter((part) => part !== null)
     .join(' · ');
+  // Never on a draft or a specimen, whatever the answer says.
+  const link = notIssued ? null : document.verificationUrl;
   const pageLabel = page ? t`Page ${page.number} of ${page.count}` : undefined;
 
   return (
@@ -172,6 +175,7 @@ export function SheetPage({
       }
       footer={
         <div className="flex items-end justify-between gap-4 border-t border-divider pt-1.5 text-print-small">
+          {link !== null && <VerificationQr url={link} />}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {footer.footerNote !== null && <p className="break-words">{footer.footerNote}</p>}
             {page && <p>{pageLabel}</p>}
@@ -193,10 +197,13 @@ export function SheetPage({
               </div>
             )}
             <p className="font-semibold">{signer}</p>
-            <p>
-              {prc !== null && <span>{t`PRC No. ${prc}`}</span>}
-              {prc !== null && ptr !== null && <span aria-hidden="true">{' · '}</span>}
-              {ptr !== null && <span>{t`PTR No. ${ptr}`}</span>}
+            {/* Beside the QR there is room for one number a line. */}
+            <p className={link !== null ? 'flex flex-col items-end' : undefined}>
+              {prc !== null && <span className="whitespace-nowrap">{t`PRC No. ${prc}`}</span>}
+              {link === null && prc !== null && ptr !== null && (
+                <span aria-hidden="true">{' · '}</span>
+              )}
+              {ptr !== null && <span className="whitespace-nowrap">{t`PTR No. ${ptr}`}</span>}
             </p>
           </div>
         </div>

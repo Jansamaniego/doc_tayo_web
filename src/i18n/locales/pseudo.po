@@ -3839,6 +3839,10 @@ msgstr ""
 msgid "Purpose of visit"
 msgstr ""
 
+#: src/features/prescriptions/print/VerificationQr.tsx
+msgid "QR code to verify this prescription"
+msgstr ""
+
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Quantity"
 msgstr ""
@@ -4198,6 +4202,10 @@ msgstr ""
 
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
 msgid "Say why."
+msgstr ""
+
+#: src/features/prescriptions/print/VerificationQr.tsx
+msgid "Scan to verify"
 msgstr ""
 
 #: src/features/appointments/StatusLabel.tsx
