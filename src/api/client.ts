@@ -47,6 +47,11 @@ function isAuthRoute(request: Request): boolean {
   return new URL(request.url).pathname.startsWith('/api/v1/auth/');
 }
 
+/** A route opened with a token in its path (a shared prescription): it takes no session and no clinic. */
+function isPublicRoute(request: Request): boolean {
+  return new URL(request.url).pathname.startsWith('/api/v1/public/');
+}
+
 function sessionExpired(): ApiError {
   return new ApiError({
     status: 401,
@@ -110,11 +115,13 @@ export function createApiClient({
     onRequest({ request }) {
       const headers = new Headers(request.headers);
       headers.set('X-Request-Id', newRequestId());
+      // A public route gets neither: whoever opens a shared link may be signed in to another clinic.
+      const signedRequest = !isPublicRoute(request);
       const token = getAccessToken();
-      if (token) headers.set('Authorization', `Bearer ${token}`);
+      if (token && signedRequest) headers.set('Authorization', `Bearer ${token}`);
       const tenantId = getActiveTenantId?.();
       // Never sent empty; a request that already names a clinic (a form's) keeps it.
-      if (tenantId && !headers.has(EXPECTED_TENANT_HEADER)) {
+      if (tenantId && signedRequest && !headers.has(EXPECTED_TENANT_HEADER)) {
         headers.set(EXPECTED_TENANT_HEADER, tenantId);
       }
       // login, refresh and logout need the httpOnly refresh cookie.

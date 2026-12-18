@@ -15,6 +15,7 @@ import { i18n } from '@/i18n/index.ts';
 import { fakeController } from '@/test/fake-session.tsx';
 import { appointmentAnswer } from '@/test/appointments.ts';
 import { server } from '@/test/msw/server.ts';
+import { printDocument } from '@/test/prescription-print.ts';
 
 import { createQueryClient } from './query-client.ts';
 import { createAppRouter } from './router.ts';
@@ -180,6 +181,46 @@ describe('pages reached from an email link', () => {
   it('the forgot-password page is open to everyone', async () => {
     renderAt('/forgot-password');
     expect(await screen.findByRole('button', { name: 'Send me a link' })).toBeInTheDocument();
+  });
+});
+
+describe('a prescription opened from its share link (/rx/$token)', () => {
+  it('opens without signing in, outside the app shell', async () => {
+    sessionStore.set({ status: 'signed-out' });
+    server.use(
+      http.get('http://localhost:3000/api/v1/public/prescriptions/:token', () =>
+        HttpResponse.json({
+          data: {
+            status: 'valid',
+            expiresAt: '2027-01-06T02:15:00.000Z',
+            prescription: printDocument(),
+          },
+        }),
+      ),
+    );
+    const { router } = renderAt('/rx/AbC-123_xyz');
+    expect(await screen.findByText(/^Verified: issued by Sunrise Clinic/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/rx/AbC-123_xyz');
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
+  it('opens for a signed-in person of any clinic too, still without the app shell', async () => {
+    signedIn();
+    server.use(
+      http.get('http://localhost:3000/api/v1/public/prescriptions/:token', () =>
+        HttpResponse.json({
+          data: {
+            status: 'valid',
+            expiresAt: '2027-01-06T02:15:00.000Z',
+            prescription: printDocument(),
+          },
+        }),
+      ),
+    );
+    renderAt('/rx/AbC-123_xyz');
+    expect(await screen.findByText(/^Verified: issued by Sunrise Clinic/)).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull();
   });
 });
 

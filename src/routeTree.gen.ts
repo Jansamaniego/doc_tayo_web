@@ -21,6 +21,7 @@ import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AppClinicRouteImport } from './routes/_app/_clinic'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAdminRouteImport } from './routes/_app/admin'
+import { Route as RxTokenRouteImport } from './routes/rx.$token'
 import { Route as AppClinicIndexRouteImport } from './routes/_app/_clinic/index'
 import { Route as AppClinicAppointmentsRouteImport } from './routes/_app/_clinic/appointments'
 import { Route as AppClinicClinicRouteImport } from './routes/_app/_clinic/clinic'
@@ -121,6 +122,11 @@ const AppAdminRoute = AppAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AppRoute,
+} as any)
+const RxTokenRoute = RxTokenRouteImport.update({
+  id: '/rx/$token',
+  path: '/rx/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppClinicIndexRoute = AppClinicIndexRouteImport.update({
   id: '/',
@@ -370,6 +376,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/account': typeof AppAccountRoute
   '/admin': typeof AppAdminRouteWithChildren
+  '/rx/$token': typeof RxTokenRoute
   '/appointments': typeof AppClinicAppointmentsRouteWithChildren
   '/clinic': typeof AppClinicClinicRouteWithChildren
   '/consultations': typeof AppClinicConsultationsRouteWithChildren
@@ -423,6 +430,7 @@ export interface FileRoutesByTo {
   '/select-clinic': typeof SelectClinicRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account': typeof AppAccountRoute
+  '/rx/$token': typeof RxTokenRoute
   '/admin': typeof AppAdminIndexRoute
   '/appointments/$appointmentId': typeof AppClinicAppointmentsAppointmentIdRoute
   '/appointments/new': typeof AppClinicAppointmentsNewRoute
@@ -473,6 +481,7 @@ export interface FileRoutesById {
   '/_app/_clinic': typeof AppClinicRouteWithChildren
   '/_app/account': typeof AppAccountRoute
   '/_app/admin': typeof AppAdminRouteWithChildren
+  '/rx/$token': typeof RxTokenRoute
   '/_app/_clinic/appointments': typeof AppClinicAppointmentsRouteWithChildren
   '/_app/_clinic/clinic': typeof AppClinicClinicRouteWithChildren
   '/_app/_clinic/consultations': typeof AppClinicConsultationsRouteWithChildren
@@ -530,6 +539,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/account'
     | '/admin'
+    | '/rx/$token'
     | '/appointments'
     | '/clinic'
     | '/consultations'
@@ -583,6 +593,7 @@ export interface FileRouteTypes {
     | '/select-clinic'
     | '/verify-email'
     | '/account'
+    | '/rx/$token'
     | '/admin'
     | '/appointments/$appointmentId'
     | '/appointments/new'
@@ -632,6 +643,7 @@ export interface FileRouteTypes {
     | '/_app/_clinic'
     | '/_app/account'
     | '/_app/admin'
+    | '/rx/$token'
     | '/_app/_clinic/appointments'
     | '/_app/_clinic/clinic'
     | '/_app/_clinic/consultations'
@@ -686,6 +698,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SelectClinicRoute: typeof SelectClinicRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  RxTokenRoute: typeof RxTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -773,6 +786,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/rx/$token': {
+      id: '/rx/$token'
+      path: '/rx/$token'
+      fullPath: '/rx/$token'
+      preLoaderRoute: typeof RxTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/_clinic/': {
       id: '/_app/_clinic/'
@@ -1270,6 +1290,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SelectClinicRoute: SelectClinicRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  RxTokenRoute: RxTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

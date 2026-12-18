@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import {
   addMinutes,
+  deviceTimeZone,
   formatDate,
+  formatMomentWithZone,
   formatTime,
   fromClinicDateTime,
   isSameDayInZone,
@@ -189,5 +191,23 @@ describe('fromClinicDateTime (whole minutes, as the API requires)', () => {
     expect(fromClinicDateTime({ date: '2026-12-07', time: '09:05', timeZone: MANILA })).toBe(
       '2026-12-07T01:05:00.000Z',
     );
+  });
+});
+
+describe('formatMomentWithZone / deviceTimeZone (a page with no clinic: plans/10-prescription-sharing.md Q66)', () => {
+  it('names the zone, as an offset, after the date and time', () => {
+    expect(formatMomentWithZone({ iso: '2027-01-06T02:15:00.000Z', timeZone: MANILA })).toBe(
+      'Jan 6, 2027, 10:15 AM GMT+8',
+    );
+    expect(
+      formatMomentWithZone({ iso: '2027-01-06T02:15:00.000Z', timeZone: 'America/New_York' }),
+    ).toBe('Jan 5, 2027, 9:15 PM GMT-5');
+    expect(formatMomentWithZone({ iso: '2027-01-06T02:15:00.000Z', timeZone: 'UTC' })).toBe(
+      'Jan 6, 2027, 2:15 AM GMT',
+    );
+  });
+
+  it('gives the device’s own zone, only for a page that has no clinic', () => {
+    expect(deviceTimeZone()).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
   });
 });

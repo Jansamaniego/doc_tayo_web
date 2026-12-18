@@ -130,6 +130,29 @@ export function formatTime({ iso, timeZone }: { iso: string; timeZone: string })
     .replace(/\b(am|pm)\b/i, (suffix) => suffix.toUpperCase());
 }
 
+/**
+ * `Jan 6, 2027, 10:15 AM GMT+8`: a moment with its zone named, for a page that has no clinic and so no
+ * clinic zone (the public prescription page, plans/10-prescription-sharing.md Q66).
+ */
+export function formatMomentWithZone({ iso, timeZone }: { iso: string; timeZone: string }): string {
+  const offset =
+    new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' })
+      .formatToParts(new Date(iso))
+      .find((part) => part.type === 'timeZoneName')
+      // ICU versions write UTC as `GMT` or `GMT+0`: always the first.
+      ?.value.replace(/^GMT[+-]0$/, 'GMT') ?? timeZone;
+  const date = formatDate({ iso, timeZone, style: 'medium' });
+  return `${date}, ${formatTime({ iso, timeZone })} ${offset}`;
+}
+
+/**
+ * The device's own zone. The recorded exception to "never the computer's zone" (plans/10-prescription-
+ * sharing.md Q66): only for a page with no clinic, and always shown with the zone named.
+ */
+export function deviceTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
 export interface TimeZoneOption {
   value: string;
   label: string;

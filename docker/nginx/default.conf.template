@@ -35,6 +35,19 @@ server {
     include /etc/nginx/snippets/security-headers.conf;
   }
 
+  # A prescription opened from its share link: the token is in the path, so no page sends it on as a
+  # referrer, and search engines are asked not to index it. The shared snippet is left out because it
+  # sends another Referrer-Policy; its other headers are repeated here.
+  location /rx/ {
+    try_files $uri /index.html;
+    add_header Cache-Control "no-cache" always;
+    add_header Content-Security-Policy-Report-Only $csp always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header X-Robots-Tag "noindex" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+  }
+
   # App routes (/login, /patients/...) are answered by the single-page app.
   location / {
     try_files $uri /index.html;

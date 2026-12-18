@@ -209,6 +209,29 @@ describe('the clinic check header (X-Expected-Tenant-Id)', () => {
   });
 });
 
+describe('public routes (a prescription opened from its share link)', () => {
+  it('sends neither the session’s token nor its clinic: the token in the path is the credential', async () => {
+    const requests: Request[] = [];
+    const client = createApiClient({
+      apiOrigin: ORIGIN,
+      getAccessToken: () => 'tok',
+      getActiveTenantId: () => 'clinic-a',
+      fetch: ((input: Request) => {
+        requests.push(input);
+        return Promise.resolve(Response.json({ data: {} }));
+      }) as unknown as typeof fetch,
+    });
+    await client.GET('/api/v1/public/prescriptions/{token}', {
+      params: { path: { token: 'abc' } },
+    });
+    await client.GET('/api/v1/tenant');
+    expect(requests[0]?.headers.has('authorization')).toBe(false);
+    expect(requests[0]?.headers.has('x-expected-tenant-id')).toBe(false);
+    expect(requests[0]?.headers.has('x-request-id')).toBe(true);
+    expect(requests[1]?.headers.get('authorization')).toBe('Bearer tok');
+  });
+});
+
 describe('getApiClient (the app’s client)', () => {
   afterEach(() => {
     sessionStore.set({ status: 'signed-out' });

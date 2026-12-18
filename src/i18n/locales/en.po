@@ -1720,6 +1720,7 @@ msgstr "Does not contain your email address"
 msgid "Done"
 msgstr "Done"
 
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
 #: src/features/prescriptions/sharing/SendPrescription.tsx
 msgid "Download PDF"
 msgstr "Download PDF"
@@ -2693,6 +2694,7 @@ msgstr "Loading the practitioner…"
 msgid "Loading the prescription settings…"
 msgstr "Loading the prescription settings…"
 
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
 #: src/features/prescriptions/print/PrescriptionPrintPage.tsx
 msgid "Loading the prescription…"
 msgstr "Loading the prescription…"
@@ -3683,10 +3685,12 @@ msgstr "PRC license number"
 msgid "PRC No. {prc}"
 msgstr "PRC No. {prc}"
 
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
 #: src/features/prescriptions/sharing/SendPrescription.tsx
 msgid "Preparing…"
 msgstr "Preparing…"
 
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 #: src/features/prescriptions/editor/PrescriptionView.tsx
 #: src/features/prescriptions/print/PrescriptionPrintPage.tsx
@@ -3697,6 +3701,10 @@ msgstr "Prescription"
 #: src/features/prescriptions/sharing/ShareLinkDialog.tsx
 msgid "Prescription {prescriptionNumber}"
 msgstr "Prescription {prescriptionNumber}"
+
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
+msgid "Prescription <0>{number}</0>"
+msgstr "Prescription <0>{number}</0>"
 
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Prescription removed."
@@ -3770,6 +3778,7 @@ msgstr "Primary"
 msgid "Primary diagnosis"
 msgstr "Primary diagnosis"
 
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
 #: src/features/prescriptions/print/PrescriptionPrintPage.tsx
 msgid "Print"
 msgstr "Print"
@@ -5192,6 +5201,14 @@ msgstr "This link has expired, was already used, or a newer link was sent."
 msgid "This link is not valid or has expired. Please ask for a new one."
 msgstr "This link is not valid or has expired. Please ask for a new one."
 
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
+msgid "This link is not valid. Ask the clinic for a new one."
+msgstr "This link is not valid. Ask the clinic for a new one."
+
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
+msgid "This link works until <0>{until}</0>."
+msgstr "This link works until <0>{until}</0>."
+
 #: src/lib/opened-clinic.tsx
 msgid "This page was opened for {opened}. You are now working in {now}. Nothing was saved."
 msgstr "This page was opened for {opened}. You are now working in {now}. Nothing was saved."
@@ -5408,6 +5425,10 @@ msgstr "Today, in the branch’s time."
 msgid "Too many attempts. Please wait a moment and try again."
 msgstr "Too many attempts. Please wait a moment and try again."
 
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
+msgid "Too many tries. Wait a minute and try again."
+msgstr "Too many tries. Wait a minute and try again."
+
 #: src/features/consultations/note/SoapNotes.tsx
 msgid "Treatment, advice and follow-up."
 msgstr "Treatment, advice and follow-up."
@@ -5512,6 +5533,10 @@ msgstr "Usual length"
 #: src/features/services/form/ServiceForm.tsx
 msgid "Usual length, in minutes"
 msgstr "Usual length, in minutes"
+
+#: src/features/prescription-public/SharedPrescriptionPage.tsx
+msgid "Verified: issued by {clinic} on {issued}"
+msgstr "Verified: issued by {clinic} on {issued}"
 
 #: src/features/consultations/lists/PastConsultations.tsx
 msgid "View"

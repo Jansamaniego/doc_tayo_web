@@ -1,6 +1,6 @@
 # 10.18 to 10.22: Sharing a signed prescription
 
-Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 to 10.20 are built** (2026-12-18, see "As Built"); 10.21, 10.22 and M26 are not. Until 10.21 is built, a copied link leads to the app's "not found" page. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
+Status: **approved** (2026-12-18) with the recommended answers to Q61 to Q68 (§8). **10.18 to 10.21 are built** (2026-12-18, see "As Built"); 10.22 and M26 are not. It adds to [10-consultations.md](10-consultations.md) (prescriptions 10.13 to 10.17) and [10-prescription-print.md](10-prescription-print.md) (the one-page print).
 
 Backend: **available** since 2026-12-17, sub-phases 5.5d-1 to 5.5d-3. The guide is [docs/prescription-sharing-integration.md](../docs/prescription-sharing-integration.md). Error codes are in [docs/error-codes.md](../docs/error-codes.md) ("Phase 5.5d codes"). The public routes are in [docs/authorization.md](../docs/authorization.md). Shapes are in `docs/openapi.json` (tags `encounters` and `public`).
 
@@ -64,7 +64,7 @@ Each is usable on its own. The order follows the guide's S1 to S5, with the cont
 | 10.18 Contract catch-up, share and download (built) | M21 | doctor, nurse | The two error messages, `verificationUrl` in the fixtures (the build is green again). **Share…** and **Download PDF** on a signed prescription. |
 | 10.19 Email to the patient (built) | M22 | doctor, nurse | **Email to patient**: a dialog with To (the patient's email filled in) and Message. |
 | 10.20 Share link (built) | M23 | doctor, nurse | **Share link**: its state, **Copy link**, the expiry, **Revoke link**. |
-| 10.21 The public page | M24 | anyone with the link | `/rx/$token`: the verified banner, the sheet, Download PDF, Print, one `404` message. The web server headers. |
+| 10.21 The public page (built) | M24 | anyone with the link | `/rx/$token`: the verified banner, the sheet, Download PDF, Print, one `404` message. The web server headers. |
 | 10.22 QR on the printout | M25 | doctor, nurse | "Scan to verify" with a QR on the printed sheet when a link is active. |
 | End-to-end | M26 | | The real API, Chromium, a clinic the spec creates. |
 
@@ -107,7 +107,7 @@ Each is usable on its own. The order follows the guide's S1 to S5, with the cont
 ### 10.21 The public page
 
 - Route `src/routes/rx.$token.tsx`, lazy (PS-12), outside `_app`. It must work with no session, and with a staff session of any clinic.
-- `src/features/prescription-public/` (a new feature, kept apart so the chunk stays small): `api/shared-prescription.ts` (`GET`, PS-10 query options, no `X-Expected-Tenant-Id`), `SharedPrescriptionPage.tsx`, `use-private-page-meta.ts` (the two meta tags while shown).
+- `src/features/prescription-public/` (a new feature, kept apart so the chunk stays small): `api/shared-prescription.ts` (`GET` and the PDF, PS-10 query options) and `SharedPrescriptionPage.tsx`, which renders the two meta tags while shown. The API client sends no `Authorization` and no `X-Expected-Tenant-Id` to `/api/v1/public/*`.
 - What it shows (PS-8, PS-9): "Verified: issued by {clinic} on {date}" with the number; the sheet; "This link works until {expiry}" (Q66 for the time zone); **Download PDF** (the public PDF, PS-2); **Print** (Q65).
 - The session boot runs first on every page today. If the API cannot be reached, the boot error shows before the page. That is acceptable, because the page could not load anyway. A signed-out boot is quick.
 - Web server: a `location /rx/` with `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`, plus the same CSP and cache headers as `/`. `scripts/docker-files.spec.ts` checks it.
@@ -126,7 +126,7 @@ Chromium, `tests/e2e/prescription-sharing.spec.ts`. Reads only in Sunrise; every
 
 1. Sunrise, read only: the seeded `RX-000001` downloads a PDF (`%PDF` at the start, named `RX-000001.pdf`). The seeded share link (read with `GET`, never created or revoked) opens `/rx/…` in a context with no session, with the banner. A made-up token shows "not valid". Reception and the owner see no Send group. Lourdes Navarro's draft shows no Send group.
 2. The created clinic: email the prescription to the patient's address (the API with `MAIL_TRANSPORT=file`: one email with a PDF attachment, and no medicine name in its text). Create a link, open it signed out, revoke it, and the same link shows "not valid". The print page shows the QR while the link is active.
-3. The response headers of `/rx/` (against the preview server): `Referrer-Policy` and `X-Robots-Tag`.
+3. The response headers of `/rx/` against the nginx image (`web-prod`): `Referrer-Policy` and `X-Robots-Tag`. `vite preview` sends only the CSP, so the e2e preview server cannot check them.
 
 **Not testable here:** the share sheet itself (headless browsers have none). That needs a real phone (Android Chrome, iOS Safari), checked by hand: Messenger, Viber and Gmail receive the PDF.
 
@@ -140,7 +140,7 @@ src/features/prescriptions/
   sharing/EmailDialog.tsx                (10.19)
   sharing/ShareLinkDialog.tsx            (10.20)
   print/VerificationQr.tsx               (10.22)
-src/features/prescription-public/        the public page (10.21)
+src/features/prescription-public/        the public page (10.21): api/shared-prescription.ts, SharedPrescriptionPage.tsx
 src/routes/rx.$token.tsx
 src/lib/download.ts                      saveBlob (10.18)
 tests/e2e/prescription-sharing.spec.ts   (M26)
@@ -225,3 +225,19 @@ Verified (2026-12-18): the 11 new specs failed first (no **Share link**); 187 Vi
 
 Not verified: a real link created and revoked (M26 does it in a clinic it creates), the share sheet on a real phone, Firefox, WebKit and screen readers.
 
+### 10.21 The public page (2026-12-18)
+
+Built as planned (PS-8 to PS-12, Q65, Q66, the tests of M24), with these differences:
+
+- **The API client skips the session on public routes.** For `/api/v1/public/*` it sends no `Authorization` and no `X-Expected-Tenant-Id`, even when a staff person is signed in. The plan only said "no tenant header". A staff token has no business on a page anyone can open.
+- **A `400` reads as "not valid" too.** The contract lists only `404` and `429`. Should the API ever refuse a malformed token with `400`, the page shows the same one message, with no **Try again**, so no refusal reads differently (not verified against the API). `429` shows "Too many tries. Wait a minute and try again." Anything else shows the usual error with **Try again**.
+- **No `use-private-page-meta.ts`.** The page renders `<meta name="referrer" content="no-referrer">` and `<meta name="robots" content="noindex">` itself. React 19 puts them in `<head>` while the page is shown and removes them after. The tab title is "Prescription", never the token.
+- **The page:** "Prescription {number}" (the number never breaks at its hyphen), a green "Verified: issued by {clinic} on {date}" banner with a shield icon (the `success` colours that already pass contrast), "This link works until {expiry}." (the date and time never split), **Download PDF** (`{number}.pdf`, fetched on press) and **Print**. Only the sheet prints.
+- **The expiry (Q66):** a new helper, `formatMomentWithZone` in `src/lib/datetime`, writes "Jan 6, 2027, 10:15 AM GMT+8" in the device's zone (`deviceTimeZone()`). UTC is written "GMT". This is the only use of the device's zone.
+- **On a phone the sheet scrolls sideways** inside its box, as on the staff print page. **Download PDF** is the better way to read it there.
+- **nginx:** `location /rx/` sends `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex`. It repeats the other security headers instead of including `security-headers.conf`, because that file sends a different `Referrer-Policy`, and nginx would send both. `scripts/docker-files.spec.ts` checks it. `docs/deployment.md` now asks the same of CloudFront.
+- **Files:** `src/routes/rx.$token.tsx`, `src/features/prescription-public/` (`api/shared-prescription.ts`, `SharedPrescriptionPage.tsx` + spec), `src/api/client.ts`, `src/lib/datetime/index.ts`, `docker/nginx/default.conf.template`, `AGENTS.md` (PS-11), `docs/deployment.md`, the message catalogues and `routeTree.gen.ts`.
+
+Verified (2026-12-18): the new specs failed first (no route, no page, headers still sent, no helper, no nginx block); 188 Vitest files, 2893 specs pass (New York), and the Manila pass, now with `src/app` and `src/features/prescription-public` (100 files, 1433 specs); lint, format check, typecheck, `i18n:extract` and `build` pass. The page is its own lazy chunk of 1.9 kB gzip. `size` still fails: startup JavaScript 268.8 kB gzip (267.9 before). In Chromium against a local dev server, signed out, with the API answered in the browser (a made-up prescription): the banner, sheet and expiry show at 1280 and 360 px with no sideways page scroll and no app menus; axe found nothing; no CSP violation; the title is "Prescription"; both meta tags are in `<head>`; the public request had no `Authorization` and no tenant header; print media shows only the sheet.
+
+Not verified: the real public API (M26 opens a real link), the nginx headers over HTTP (only the config is checked), Firefox, WebKit and screen readers.

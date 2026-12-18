@@ -109,6 +109,25 @@ describe('nginx (the production image and the EC2 fallback)', () => {
       expect(template, text).toContain(text);
     }
   });
+
+  it('serves /rx/ (a prescription opened from its share link) with no referrer and not indexed', async () => {
+    const template = await read('docker/nginx/default.conf.template');
+    const block = /location \/rx\/ \{([^}]*)\}/s.exec(template)?.[1] ?? '';
+    expect(block, 'a location /rx/ block').not.toBe('');
+    for (const text of [
+      'try_files $uri /index.html',
+      'Cache-Control "no-cache"',
+      'add_header Content-Security-Policy-Report-Only $csp always;',
+      'add_header Referrer-Policy "no-referrer" always;',
+      'add_header X-Robots-Tag "noindex" always;',
+      'add_header X-Content-Type-Options "nosniff" always;',
+      'add_header Permissions-Policy',
+    ]) {
+      expect(block, text).toContain(text);
+    }
+    // The shared snippet sends another Referrer-Policy: two would leave the browser to choose.
+    expect(block).not.toContain('security-headers.conf');
+  });
 });
 
 describe('compose.yaml', () => {

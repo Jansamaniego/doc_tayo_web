@@ -50,6 +50,11 @@ It is **report-only until Phase 15**, which switches it to `Content-Security-Pol
 `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, and a
 `Permissions-Policy` that turns off features the app does not use.
 
+**Shared prescriptions (`/rx/*`)** need a second cache behavior with its own response headers policy: the same
+headers, but `Referrer-Policy: no-referrer`, plus `X-Robots-Tag: noindex` and `Cache-Control: no-cache`. The
+address carries a secret token, so the page must send no referrer and must not be indexed. The nginx image does
+the same in `location /rx/`.
+
 ## If a component needs inline styles
 
 `style-src` must never get `'unsafe-inline'`. A per-request nonce needs the HTML rewritten for every

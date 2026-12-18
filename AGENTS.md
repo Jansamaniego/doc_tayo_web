@@ -68,11 +68,15 @@ tests/e2e/          Playwright, <feature>.spec.ts
   The client sends `X-Expected-Tenant-Id` itself. A form on its own page keeps what it first read in state, so a clinic switch in another tab (which reloads the queries) neither removes it nor mixes in the other clinic's data. What a form's pickers read is held with `useKeptForClinic()` for the same reason. A form that saves clinic data passes the clinic it was opened in (`useOpenedClinic()` from `src/lib/opened-clinic.tsx`, then `headers: requestHeaders({ tenantId })`), and a creating request goes through `createIdempotentAction()` (`src/api/idempotency.ts`, one instance per open form) with `requestHeaders({ idempotencyKey })`.
   Branch on `error.code`, never on `error.message`; user text comes from `src/api/error-messages.ts`.
 - **Time and money:** the API speaks UTC. Convert only through `src/lib/datetime`; the time zone is always an
-  explicit argument, never the computer's. Never write an amount as a float.
+  explicit argument, never the computer's. Never write an amount as a float. The one exception is the public
+  `/rx/` page, which has no clinic: it names the device's zone (`deviceTimeZone()`, `formatMomentWithZone`).
 - **Permissions:** drive menus and buttons from `GET /me` `permissions`, not from role names. The server enforces
   them anyway. Hide what a role can never do; show read-only with a reason; never a bare disabled button. A clinic page that needs a permission sits under `<RequirePermission>` (`src/app/RequirePermission.tsx`), so a typed address shows "no access" and never asks for the data.
 - **Tokens:** the access token lives in `src/api/session/token-store.ts` (memory). No patient data, token or
   typed form value goes in browser storage, a URL, a log or an error report.
+- **Public share links:** `/rx/$token` opens a prescription with no sign-in; its token is the credential. The
+  page shows no app shell and asks for no referrer and no indexing. The API client sends `/api/v1/public/*` no
+  session and no clinic. An error reporter must drop an `/rx/…` address or mask it to `/rx/[token]`.
 - **Design tokens:** colours, type, spacing, radius and shadows come from `tokens.json` only. Use role classes
   (`bg-primary`, `text-ink-muted`, `border-control`); Tailwind's default colours do not exist. A new colour
   combination needs a line in `tokens/pairings.ts`; `tokens.contrast.spec.ts` must stay green.
