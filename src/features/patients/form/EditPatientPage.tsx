@@ -5,6 +5,7 @@ import { messageForError } from '@/api/error-messages.ts';
 import { asApiError, type ApiError } from '@/api/errors.ts';
 import { sessionStore } from '@/api/session/session-store.ts';
 import { Button } from '@/design-system/components/button.tsx';
+import { Checkbox } from '@/design-system/components/choice-fields.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import { FormErrorSummary } from '@/design-system/patterns/form-error-summary.tsx';
@@ -35,6 +36,8 @@ function EditForm({ opened, onSaved }: { opened: Patient; onSaved: () => void })
   const [base, setBase] = useState(opened);
   const model = usePatientForm(toFormValues(opened));
   const { isDirty } = model.form.formState;
+  // Held beside the form: registration has no such field, and the form's values are all text.
+  const [optOut, setOptOut] = useState(opened.appointmentRemindersOptOut);
   const [failure, setFailure] = useState<ApiError | undefined>();
   const [theirs, setTheirs] = useState<TheirChange[] | undefined>();
   const [nothingToChange, setNothingToChange] = useState(false);
@@ -55,14 +58,25 @@ function EditForm({ opened, onSaved }: { opened: Patient; onSaved: () => void })
     const now = toFormValues(latest);
     const typed = model.form.getValues();
     const mine = PATIENT_FIELDS.filter((name) => typed[name].trim() !== before[name].trim());
-    setTheirs(
-      PATIENT_FIELDS.filter((name) => now[name] !== before[name]).map((name) => ({
+    const changed: TheirChange[] = PATIENT_FIELDS.filter((name) => now[name] !== before[name]).map(
+      (name) => ({
         field: name,
         before: before[name],
         now: now[name],
         alsoMine: mine.includes(name) && typed[name].trim() !== now[name],
-      })),
+      }),
     );
+    if (latest.appointmentRemindersOptOut !== base.appointmentRemindersOptOut) {
+      changed.push({
+        field: 'appointmentRemindersOptOut',
+        before: String(base.appointmentRemindersOptOut),
+        now: String(latest.appointmentRemindersOptOut),
+        // A yes-or-no that both changed is now the same.
+        alsoMine: false,
+      });
+      if (optOut === base.appointmentRemindersOptOut) setOptOut(latest.appointmentRemindersOptOut);
+    }
+    setTheirs(changed);
     model.rebase({
       saved: now,
       mine: Object.fromEntries(mine.map((name) => [name, typed[name]])),
@@ -75,7 +89,10 @@ function EditForm({ opened, onSaved }: { opened: Patient; onSaved: () => void })
     setNothingToChange(false);
     const values = model.validate({ savedBirthDate: base.birthDate ?? '' });
     if (!values) return;
-    const changes = toChanges({ base: toFormValues(base), values });
+    const changes = {
+      ...toChanges({ base: toFormValues(base), values }),
+      ...(optOut !== base.appointmentRemindersOptOut && { appointmentRemindersOptOut: optOut }),
+    };
     if (Object.keys(changes).length === 0) {
       setNothingToChange(true);
       return;
@@ -127,6 +144,13 @@ function EditForm({ opened, onSaved }: { opened: Patient; onSaved: () => void })
         {theirs && <VersionConflictNotice changes={theirs} labels={model.labels} />}
         <FormErrorSummary errors={model.summary} focusKey={model.attempt} />
         <PatientFields model={model} />
+        <Checkbox
+          label={t`Do not send appointment reminders`}
+          checked={optOut}
+          onCheckedChange={(checked) => {
+            setOptOut(checked === true);
+          }}
+        />
         {failure && <SaveFailure error={failure} openedIn={clinic} />}
         {nothingToChange && <p role="status">{t`Nothing to change.`}</p>}
         <div className="flex flex-wrap gap-3">
@@ -143,7 +167,9 @@ function EditForm({ opened, onSaved }: { opened: Patient; onSaved: () => void })
           !saved.current &&
           // A session that ended must always reach the sign-in page.
           sessionStore.get().status === 'signed-in' &&
-          (isDirty || model.birthIncompleteRef.current)
+          (isDirty ||
+            optOut !== base.appointmentRemindersOptOut ||
+            model.birthIncompleteRef.current)
         }
       />
     </div>

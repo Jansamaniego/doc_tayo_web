@@ -148,6 +148,9 @@ function PatientRecord({ patient }: { patient: Patient }) {
           <DetailRow label={t`Address`}>{patient.addressLine ?? notRecorded}</DetailRow>
           <DetailRow label={t`City`}>{patient.city ?? notRecorded}</DetailRow>
           <DetailRow label={t`Province`}>{patient.province ?? notRecorded}</DetailRow>
+          {patient.appointmentRemindersOptOut && (
+            <DetailRow label={t`Appointment reminders`}>{t`Not sent to this patient`}</DetailRow>
+          )}
         </dl>
       </Section>
 

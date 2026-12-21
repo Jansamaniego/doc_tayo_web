@@ -14,6 +14,7 @@ export function appointmentAnswer(over: Record<string, unknown> = {}) {
     checkedInAt: null,
     cancelledAt: null,
     cancelReason: null,
+    reminderSentAt: null,
     version: 1,
     createdAt: '2026-12-06T23:40:12.345Z',
     updatedAt: '2026-12-06T23:40:12.345Z',

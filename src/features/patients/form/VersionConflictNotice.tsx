@@ -6,8 +6,11 @@ import { formatPlainDate } from '@/lib/datetime/plain-date.ts';
 import { displayPhone } from '../phone-display.ts';
 import type { PatientValues } from './patient-form-values.ts';
 
+/** The form's text fields, and the reminder opt-out, which only the edit form has. */
+type ConflictField = keyof PatientValues | 'appointmentRemindersOptOut';
+
 export interface TheirChange {
-  field: keyof PatientValues;
+  field: ConflictField;
   before: string;
   now: string;
   /** The person changed this field too, to something else: their value is on the form. */
@@ -24,7 +27,10 @@ export function VersionConflictNotice({
 }) {
   const { t } = useLingui();
 
-  function words({ field, value }: { field: keyof PatientValues; value: string }): string {
+  function words({ field, value }: { field: ConflictField; value: string }): string {
+    if (field === 'appointmentRemindersOptOut') {
+      return value === 'true' ? t`Do not send` : t`Send`;
+    }
     if (value === '') return t`Not recorded`;
     if (field === 'birthDate') return formatPlainDate({ date: value, style: 'medium' });
     if (field === 'phone' || field === 'guardianPhone') return displayPhone(value);
@@ -42,7 +48,7 @@ export function VersionConflictNotice({
       unchanged={t`None of the fields below changed, but the record did (for example it was archived or restored). Check it, then press Save again.`}
       changes={changes.map(({ field, before, now, alsoMine }) => ({
         key: field,
-        label: labels[field],
+        label: field === 'appointmentRemindersOptOut' ? t`Appointment reminders` : labels[field],
         was: words({ field, value: before }),
         is: words({ field, value: now }),
         alsoMine,

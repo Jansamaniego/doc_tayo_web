@@ -204,6 +204,19 @@ test.describe('the front desk registers a patient', () => {
     await expect(page.getByRole('region', { name: 'Contact' })).toContainText('+63 919 333 4444');
   });
 
+  test('turns reminders off for the patient, and on again', async () => {
+    const box = page.getByRole('checkbox', { name: 'Do not send appointment reminders' });
+    const contact = page.getByRole('region', { name: 'Contact' });
+    for (const optOut of [true, false]) {
+      await page.getByRole('link', { name: 'Edit', exact: true }).click();
+      await box.click();
+      await page.getByRole('button', { name: 'Save changes' }).click();
+      await expect(contact).toBeVisible();
+      await page.reload();
+      await expect(contact.getByText('Not sent to this patient')).toHaveCount(optOut ? 1 : 0);
+    }
+  });
+
   test('two tabs edit the same patient: the second sees what changed, and loses nothing', async () => {
     const record = new URL(page.url()).pathname;
     await page.goto(`${record}/edit`);

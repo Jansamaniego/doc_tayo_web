@@ -1,6 +1,6 @@
 # Phase 13: Clinic operations (reminders, reports, audit log, data export)
 
-Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 is built** (2026-12-21, see "As Built"); 13.1 to 13.5 and M33 are not.
+Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 and 13.1 are built** (2026-12-21, see "As Built"); 13.2 to 13.5 and M33 are not.
 
 Backend: **available** since 2026-12-18, backend Phase 6 (6.1 to 6.4). The guide is [docs/operations-integration.md](../docs/operations-integration.md). Shapes are in `docs/openapi.json` (tags `audit`, `reports`, `tenant`, `patients`, `appointments`). The contract is already synced (`npm run api:check` passes). Billing is **not planned** on the backend (postponed 2026-12-18), so master-plan Phase 12 waits.
 
@@ -50,7 +50,7 @@ The order follows the guide's part F. Each is usable on its own.
 | Sub-phase | Milestone | Who | What it delivers |
 | --------- | --------- | --- | ---------------- |
 | 13.0 Catch-up and budget room (built) | M27 | | The fixture fixed (typecheck green). The startup room of Q69. |
-| 13.1 Reminders | M28 | owner, clinic admin; every role for the opt-out and the mark | The clinic switch, the patient opt-out, "Reminder sent" on the appointment page. |
+| 13.1 Reminders (built) | M28 | owner, clinic admin; every role for the opt-out and the mark | The clinic switch, the patient opt-out, "Reminder sent" on the appointment page. |
 | 13.2 Reports | M29 | owner, clinic admin | `/reports`: appointments, consultations and patients; dates, grouping, branch; a table, a chart, CSV. |
 | 13.3 Audit log | M30 | owner, clinic admin | `/audit-log`: filters, the list, **Load more**. |
 | 13.4 Access history | M31 | owner, clinic admin | "Access history" on the patient page. |
@@ -68,8 +68,8 @@ The order follows the guide's part F. Each is usable on its own.
 - **Clinic page:** a new section "Appointment reminders" for `tenant.settings.manage`, with a `Switch` "Email patients a reminder the day before" (Q75: it saves when switched). Below it, the rules in plain words (guide part D). A note when the clinic's contact email is not set: replies go there. Read-only text for those without the permission ("On" or "Off", with the reason).
 - **Patient edit form:** a `Checkbox` "Do not send appointment reminders" (`patients.manage`). Not on registration (the API has no such field there). The form's values are text today; the checkbox is the one true/false field and is sent only when changed, with `version`.
 - **Patient page:** "Appointment reminders: not sent to this patient" when opted out.
-- **Appointment page:** a row "Reminder" with "Sent {date}, {time}" or "Not sent", only for booked appointments.
-- **Tests (M28):** the switch saves `{ appointmentRemindersEnabled }` to the opened clinic and confirms with a toast; a failure stays on the page and turns the switch back; read-only without the permission; the opt-out sends only that field with `version`, and `VERSION_CONFLICT` shows the existing notice; the mark in the clinic's zone (New York and Manila runs); no mark on a walk-in; axe.
+- **Appointment page:** a row "Reminder" with "Sent {date} at {time}" (branch time) or "Not sent", only for booked appointments.
+- **Tests (M28):** the switch saves `{ appointmentRemindersEnabled }` to the opened clinic and confirms with a toast; a failure stays on the page and turns the switch back; read-only without the permission; the opt-out sends only that field with `version`, and `VERSION_CONFLICT` shows the existing notice; the mark in the branch's zone (New York and Manila runs); no mark on a walk-in; axe.
 
 ### 13.2 Reports
 
@@ -117,7 +117,7 @@ Chromium, `tests/e2e/operations.spec.ts`, against a freshly seeded API. Sunrise 
 ## 5. Code layout (planned)
 
 ```
-src/features/clinic/reminders/RemindersSection.tsx      (13.1)
+src/features/clinic/profile/RemindersSection.tsx       (13.1, built)
 src/features/clinic/export/ExportSection.tsx, ExportDialog.tsx   (13.5)
 src/features/clinic/api/export.ts                          (13.5)
 src/features/reports/                                     (13.2) api/, ReportsPage.tsx, filters, csv.ts, BarChart.tsx
@@ -174,3 +174,18 @@ Built as planned (OP-1, Q69, the tests of M27), with these differences:
 Verified (2026-12-21): typecheck failed first (3 errors, the fixture), then passed; 193 Vitest files, 2929 specs (New York), and the Manila pass, now with `src/config` and `src/routes` (107 files, 1485 specs); lint, format check, `i18n:extract`, `api:check`, `tokens:check`, `build` and `storybook:build` pass. **`size` passes: startup JavaScript 163.6 kB of 170 kB gzip** (169.3 before), 6.4 kB to spare. Chromium e2e against the real API on a throwaway database: `smoke`, `clinic-settings`, `patients` and `prescriptions` (30 tests) pass.
 
 Not verified: Firefox, WebKit and the other e2e specs.
+
+### 13.1 Reminders (2026-12-21)
+
+Built as planned (the tests of M28), with these differences:
+
+- **Where the section lives:** `features/clinic/profile/RemindersSection.tsx`, beside the Clinic page. A `reminders/` folder would have held one file.
+- **The time on the appointment page is the branch's**, like every other time there. When the branch's zone differs from the clinic's, the page already says which zone it uses.
+- **The opt-out is held beside the edit form's values**, not inside them: the values are all text and registration has no such field. It is part of the "changes are lost" question, and of the notice after `VERSION_CONFLICT` ("Appointment reminders: Send → Do not send"). If only the other person changed it, the box takes their value.
+- **The switch** shows the chosen value while saving, and cannot be pressed again until the answer arrives. A failure shows the message with the request id and the switch goes back.
+- **Reminder row:** every appointment that is not a walk-in, including cancelled ones ("Not sent").
+- **Files:** `RemindersSection.tsx`, `ClinicProfilePage.tsx`, `EditPatientPage.tsx`, `VersionConflictNotice.tsx`, `PatientPage.tsx`, `AppointmentPage.tsx`, their specs, `src/test/appointments.ts`, the two catalogues, `tests/e2e/clinic-settings.spec.ts` and `patient-registration.spec.ts` (one case each).
+
+Verified (2026-12-21): the 12 new behaviour specs failed first, then passed (the "no box on registration" spec passes by design); 193 Vitest files, 2944 specs (New York), and the Manila pass (130 files, 1905 specs, now with patients and appointments); typecheck, lint, format check, `i18n:extract` and `build` pass; startup JavaScript 164.0 kB of 170 kB. Chromium e2e against the real API on a throwaway database: `clinic-settings`, `patient-registration`, `patients` and `smoke` (34 tests) pass.
+
+Not verified: Firefox, WebKit and the other e2e specs. A reminder email arriving. The "Sent" row against the real API (no e2e for the appointment page; unit specs only).

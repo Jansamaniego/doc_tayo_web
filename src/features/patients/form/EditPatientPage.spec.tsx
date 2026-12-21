@@ -51,6 +51,7 @@ const patient = (over: Record<string, unknown> = {}) => ({
   notes: null,
   archivedAt: null,
   archiveReason: null,
+  appointmentRemindersOptOut: false,
   version: 3,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -378,5 +379,74 @@ describe('EditPatientPage: another clinic, a missing patient', () => {
     const { container } = setup();
     await ready();
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('EditPatientPage: appointment reminders (13.1)', () => {
+  const box = () => screen.getByRole('checkbox', { name: 'Do not send appointment reminders' });
+
+  it('starts as the record says and sends only the opt-out when only it changed', async () => {
+    const { sent } = setup();
+    await ready();
+    expect(box()).not.toBeChecked();
+    await userEvent.click(box());
+    await save();
+    await waitFor(() => {
+      expect(sent).toHaveLength(1);
+    });
+    expect(sent[0]?.body).toEqual({ version: 3, appointmentRemindersOptOut: true });
+  });
+
+  it('can be cleared again, and is not sent when it did not change', async () => {
+    const { sent } = setup({ record: patient({ appointmentRemindersOptOut: true }) });
+    await ready();
+    expect(box()).toBeChecked();
+    await userEvent.click(box());
+    await userEvent.click(box());
+    await save();
+    expect(await screen.findByText('Nothing to change.')).toBeInTheDocument();
+    expect(sent).toHaveLength(0);
+  });
+
+  it('shows what the other person set when they saved first, and takes it', async () => {
+    setup({
+      replies: [
+        (state) => {
+          state.record = patient({ version: 4, appointmentRemindersOptOut: true });
+          return errorBody(409, 'VERSION_CONFLICT');
+        },
+      ],
+    });
+    await ready();
+    await retype(/^City/, 'Makati');
+    await save();
+    const notice = await screen.findByRole('alert', {
+      name: 'Someone else saved changes to this patient while you were editing',
+    });
+    expect(within(notice).getByRole('listitem')).toHaveTextContent(
+      'Appointment reminders: Send → Do not send',
+    );
+    expect(box()).toBeChecked();
+  });
+
+  it('keeps the person’s own choice after a conflict, and sends it next', async () => {
+    const { sent } = setup({
+      replies: [
+        (state) => {
+          state.record = patient({ version: 4, city: 'Makati' });
+          return errorBody(409, 'VERSION_CONFLICT');
+        },
+      ],
+    });
+    await ready();
+    await userEvent.click(box());
+    await save();
+    await screen.findByRole('alert');
+    expect(box()).toBeChecked();
+    await save();
+    await waitFor(() => {
+      expect(sent).toHaveLength(2);
+    });
+    expect(sent[1]?.body).toEqual({ version: 4, appointmentRemindersOptOut: true });
   });
 });

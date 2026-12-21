@@ -358,3 +358,13 @@ describe('RegisterPatientPage: accessibility', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe('RegisterPatientPage: appointment reminders (13.1)', () => {
+  it('has no opt-out box: the API takes none at registration', async () => {
+    setup();
+    await screen.findByRole('button', { name: /Register/ });
+    expect(
+      screen.queryByRole('checkbox', { name: 'Do not send appointment reminders' }),
+    ).not.toBeInTheDocument();
+  });
+});

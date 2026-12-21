@@ -18,6 +18,7 @@ import { usePageTitle } from '@/lib/use-page-title.ts';
 import { useClinicProfile } from '../api/tenant.ts';
 import { ClinicTabs } from '../ClinicTabs.tsx';
 import { ClinicProfileForm } from './ClinicProfileForm.tsx';
+import { RemindersSection } from './RemindersSection.tsx';
 
 /** The clinic's own details. Everyone in the clinic reads them; owners and clinic admins change them. */
 export function ClinicProfilePage() {
@@ -133,6 +134,7 @@ export function ClinicProfilePage() {
               </>
             )}
           </section>
+          <RemindersSection clinic={clinic.data} mayChange={mayChange} />
         </>
       )}
     </div>

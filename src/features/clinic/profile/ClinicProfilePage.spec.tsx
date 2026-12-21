@@ -22,6 +22,7 @@ const tenant = (over: Record<string, unknown> = {}) => ({
   timezone: 'Asia/Manila',
   contactEmail: 'hello@sunrise.test',
   contactPhone: '+639171234567',
+  appointmentRemindersEnabled: false,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   ...over,
@@ -375,5 +376,56 @@ describe('ClinicProfilePage: what a save refreshes', () => {
     });
     await act(() => Promise.resolve());
     expect(controller.refreshPermissions).not.toHaveBeenCalled();
+  });
+});
+
+describe('ClinicProfilePage: appointment reminders (13.1)', () => {
+  const region = () => screen.getByRole('region', { name: 'Appointment reminders' });
+  const toggle = () =>
+    screen.getByRole('switch', { name: 'Email patients a reminder the day before' });
+
+  it('shows the switch as the clinic set it, with the rules in plain words', async () => {
+    const { container } = await open(MANAGER, {
+      current: tenant({ appointmentRemindersEnabled: true }),
+    });
+    expect(toggle()).toBeChecked();
+    expect(within(region()).getByText(/not between 9 PM and 7 AM/)).toBeInTheDocument();
+    expect(within(region()).getByText(/opted out/)).toBeInTheDocument();
+    expect(within(region()).queryByText(/Add the clinic's contact/)).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('saves at once when switched, only that setting, and confirms', async () => {
+    const { state } = await open(MANAGER);
+    expect(toggle()).not.toBeChecked();
+    await userEvent.click(toggle());
+    expect(await screen.findByText('Reminders turned on.')).toBeInTheDocument();
+    expect(state.bodies).toEqual([{ appointmentRemindersEnabled: true }]);
+    expect(toggle()).toBeChecked();
+    await userEvent.click(toggle());
+    expect(await screen.findByText('Reminders turned off.')).toBeInTheDocument();
+    expect(state.bodies.at(-1)).toEqual({ appointmentRemindersEnabled: false });
+  });
+
+  it('turns the switch back and says why when saving fails', async () => {
+    await open(MANAGER, { reply: () => errorBody(500, 'INTERNAL_ERROR') });
+    await userEvent.click(toggle());
+    expect(await screen.findByText(/req-6/)).toBeInTheDocument();
+    expect(toggle()).not.toBeChecked();
+    expect(screen.queryByText('Reminders turned on.')).not.toBeInTheDocument();
+  });
+
+  it('reminds them to fill in the contact details replies go to', async () => {
+    await open(MANAGER, { current: tenant({ contactEmail: null }) });
+    expect(within(region()).getByText(/Add the clinic's contact/)).toBeInTheDocument();
+  });
+
+  it('shows the setting in words, with no switch, to someone who cannot change it', async () => {
+    await open(READER, { current: tenant({ appointmentRemindersEnabled: true }) });
+    expect(within(region()).queryByRole('switch')).not.toBeInTheDocument();
+    expect(within(region()).getByText('On')).toBeInTheDocument();
+    expect(
+      within(region()).getByText('Only an owner or clinic admin can turn reminders on or off.'),
+    ).toBeInTheDocument();
   });
 });

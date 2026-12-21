@@ -39,6 +39,7 @@ function Details({
 }) {
   const { t } = useLingui();
   const { kind, status, startsAt, endsAt, checkedInAt, cancelledAt, cancelReason } = appointment;
+  const { reminderSentAt } = appointment;
   const time = (iso: string): string => formatTime({ iso, timeZone });
   const moment = (iso: string): string => {
     const day = formatDate({ iso, timeZone, style: 'medium' });
@@ -50,6 +51,7 @@ function Details({
     ? endTime
     : t`${endTime} (next day)`;
   const cancelledOn = cancelledAt ? moment(cancelledAt) : undefined;
+  const remindedOn = reminderSentAt ? moment(reminderSentAt) : undefined;
   const day = toClinicDateTime({ iso: startsAt, timeZone }).date;
   const heading = useRef<HTMLHeadingElement>(null);
   const actions = useStatusActions({ focusTarget: heading });
@@ -104,6 +106,12 @@ function Details({
         <DetailRow label={t`Checked in`}>
           {checkedInAt ? moment(checkedInAt) : t`Not checked in`}
         </DetailRow>
+        {/* Sent, not delivered: the API knows no more (OP-4). A walk-in is never reminded. */}
+        {kind !== 'walk_in' && (
+          <DetailRow label={t`Reminder`}>
+            {remindedOn ? t`Sent ${remindedOn}` : t`Not sent`}
+          </DetailRow>
+        )}
         {consultation.readable && (
           <DetailRow label={t`Consultation`}>
             <AppointmentConsultation

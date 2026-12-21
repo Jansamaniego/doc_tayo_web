@@ -352,3 +352,26 @@ describe('AppointmentPage: consultations', () => {
     expect(screen.queryByText('Consultation', { selector: 'dt' })).toBeNull();
   });
 });
+
+describe('AppointmentPage: the reminder (13.1)', () => {
+  it('says when the reminder was sent, in the branch’s time', async () => {
+    serve({ appointment: appointmentAnswer({ reminderSentAt: '2026-12-06T01:00:00.000Z' }) });
+    render();
+    await ready();
+    expect(detail('Reminder')).toBe('Sent Dec 6, 2026 at 9:00 AM');
+  });
+
+  it('says none was sent for the booked time', async () => {
+    serve();
+    render();
+    await ready();
+    expect(detail('Reminder')).toBe('Not sent');
+  });
+
+  it('has no reminder line on a walk-in', async () => {
+    serve({ appointment: appointmentAnswer({ kind: 'walk_in', status: 'checked_in' }) });
+    render();
+    await ready();
+    expect(screen.queryByText('Reminder')).not.toBeInTheDocument();
+  });
+});

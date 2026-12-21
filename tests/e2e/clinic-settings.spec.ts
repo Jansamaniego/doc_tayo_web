@@ -164,6 +164,17 @@ test("the owner edits the clinic's contact details, and a reload keeps them", as
   await expect(owner.getByText('+639171234567')).toBeVisible();
 });
 
+test('the owner turns appointment reminders on, and a reload keeps it', async () => {
+  const reminders = owner.getByRole('switch', {
+    name: 'Email patients a reminder the day before',
+  });
+  await expect(reminders).not.toBeChecked();
+  await reminders.click();
+  await expect(owner.getByText('Reminders turned on.', { exact: true })).toBeVisible();
+  await owner.reload();
+  await expect(reminders).toBeChecked();
+});
+
 test('the owner renames the clinic, and the name changes at the top without a reload', async () => {
   await owner.getByRole('button', { name: 'Edit details' }).click();
   await owner.getByLabel('Clinic name').fill(RENAMED_CLINIC);

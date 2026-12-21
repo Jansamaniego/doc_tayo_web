@@ -32,6 +32,7 @@ const patient = (over: Record<string, unknown> = {}) => ({
   notes: 'Prefers morning appointments',
   archivedAt: null,
   archiveReason: null,
+  appointmentRemindersOptOut: false,
   version: 1,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -619,5 +620,21 @@ describe('PatientPage: consultations', () => {
     render();
     await heading();
     expect(screen.queryByRole('region', { name: 'Consultations' })).toBeNull();
+  });
+});
+
+describe('PatientPage: appointment reminders (13.1)', () => {
+  it('says reminders are not sent to a patient who opted out', async () => {
+    serve({ appointmentRemindersOptOut: true });
+    render();
+    await heading();
+    expect(within(section('Contact')).getByText('Not sent to this patient')).toBeInTheDocument();
+  });
+
+  it('says nothing about reminders otherwise', async () => {
+    serve();
+    render();
+    await heading();
+    expect(screen.queryByText('Appointment reminders')).not.toBeInTheDocument();
   });
 });

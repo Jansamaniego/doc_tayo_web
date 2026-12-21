@@ -428,6 +428,10 @@ msgstr "A description can have at most 500 characters."
 msgid "A job title can have at most 100 characters."
 msgstr "A job title can have at most 100 characters."
 
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "A moved appointment gets a new reminder. A cancelled one gets nothing: there is no cancellation notice."
+msgstr "A moved appointment gets a new reminder. A cancelled one gets nothing: there is no cancellation notice."
+
 #: src/features/account/profile-name-form.tsx
 msgid "A name can have at most 120 characters."
 msgstr "A name can have at most 120 characters."
@@ -630,6 +634,10 @@ msgstr "Add practitioner"
 msgid "Add service"
 msgstr "Add service"
 
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Add the clinic's contact email above so patients' replies reach you. Reminders ask patients to call the branch phone, or the clinic's phone if the branch has none."
+msgstr "Add the clinic's contact email above so patients' replies reach you. Reminders ask patients to call the branch phone, or the clinic's phone if the branch has none."
+
 #: src/features/home/HomePage.tsx
 msgid "Add your branches"
 msgstr "Add your branches"
@@ -752,6 +760,10 @@ msgstr "An allergy is on the list. Take it off the list before confirming no kno
 msgid "An amendment is permanent. It is shown beside the signed record, with your name and the time."
 msgstr "An amendment is permanent. It is shown beside the signed record, with your name and the time."
 
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "An appointment booked less than 12 hours ahead gets none."
+msgstr "An appointment booked less than 12 hours ahead gets none."
+
 #: src/features/appointments/form/appointment-form-values.ts
 msgid "An appointment can be at most 8 hours long."
 msgstr "An appointment can be at most 8 hours long."
@@ -823,6 +835,12 @@ msgstr "Appointment changed."
 #: src/features/appointments/actions/AppointmentButtons.tsx
 msgid "appointment of {name}"
 msgstr "appointment of {name}"
+
+#: src/features/clinic/profile/RemindersSection.tsx
+#: src/features/patients/form/VersionConflictNotice.tsx
+#: src/features/patients/record/PatientPage.tsx
+msgid "Appointment reminders"
+msgstr "Appointment reminders"
 
 #: src/features/admin/overview/SampleActivity.tsx
 #: src/features/appointments/day/DayList.tsx
@@ -1707,6 +1725,14 @@ msgstr "Discard changes"
 msgid "Display name"
 msgstr "Display name"
 
+#: src/features/patients/form/VersionConflictNotice.tsx
+msgid "Do not send"
+msgstr "Do not send"
+
+#: src/features/patients/form/EditPatientPage.tsx
+msgid "Do not send appointment reminders"
+msgstr "Do not send appointment reminders"
+
 #: src/features/home/HomePage.tsx
 msgid "Doctors and front-desk staff each get their own sign-in."
 msgstr "Doctors and front-desk staff each get their own sign-in."
@@ -1833,10 +1859,18 @@ msgstr "Edit weekly schedule"
 msgid "Email"
 msgstr "Email"
 
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Email patients a reminder the day before"
+msgstr "Email patients a reminder the day before"
+
 #. placeholder {0}: props.prescriptionNumber
 #: src/features/prescriptions/sharing/EmailDialog.tsx
 msgid "Email prescription {0}"
 msgstr "Email prescription {0}"
+
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Email reminders"
+msgstr "Email reminders"
 
 #: src/features/prescriptions/sharing/SendPrescription.tsx
 msgid "Email to patient"
@@ -3258,6 +3292,14 @@ msgstr "Not saved"
 msgid "Not saved: this consultation was signed or voided"
 msgstr "Not saved: this consultation was signed or voided"
 
+#: src/features/appointments/record/AppointmentPage.tsx
+msgid "Not sent"
+msgstr "Not sent"
+
+#: src/features/patients/record/PatientPage.tsx
+msgid "Not sent to this patient"
+msgstr "Not sent to this patient"
+
 #: src/design-system/patterns/permission.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfilePage.tsx
@@ -3331,10 +3373,12 @@ msgid "of {when}"
 msgstr "of {when}"
 
 #: src/design-system/components/choice-fields.tsx
+#: src/features/clinic/profile/RemindersSection.tsx
 msgid "Off"
 msgstr "Off"
 
 #: src/design-system/components/choice-fields.tsx
+#: src/features/clinic/profile/RemindersSection.tsx
 msgid "On"
 msgstr "On"
 
@@ -3381,6 +3425,10 @@ msgstr "Only an owner or clinic admin can change branches."
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 msgid "Only an owner or clinic admin can change the clinic's details."
 msgstr "Only an owner or clinic admin can change the clinic's details."
+
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Only an owner or clinic admin can turn reminders on or off."
+msgstr "Only an owner or clinic admin can turn reminders on or off."
 
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "Only people who can invite staff can send, resend or revoke invitations."
@@ -3929,6 +3977,18 @@ msgstr "Relative"
 msgid "Relative: {relative}"
 msgstr "Relative: {relative}"
 
+#: src/features/appointments/record/AppointmentPage.tsx
+msgid "Reminder"
+msgstr "Reminder"
+
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Reminders turned off."
+msgstr "Reminders turned off."
+
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Reminders turned on."
+msgstr "Reminders turned on."
+
 #: src/features/consultations/intake/VitalSignsIntake.tsx
 #: src/features/consultations/note/DiagnosesEditor.tsx
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
@@ -4245,6 +4305,7 @@ msgstr "Seen today"
 msgid "Selected"
 msgstr "Selected"
 
+#: src/features/patients/form/VersionConflictNotice.tsx
 #: src/features/prescriptions/sharing/ShareDialog.tsx
 msgid "Send"
 msgstr "Send"
@@ -4296,9 +4357,21 @@ msgstr "Sending…"
 msgid "Sent"
 msgstr "Sent"
 
+#: src/features/appointments/record/AppointmentPage.tsx
+msgid "Sent {remindedOn}"
+msgstr "Sent {remindedOn}"
+
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Sent only for booked appointments that are still scheduled, to patients who have an email address and have not opted out."
+msgstr "Sent only for booked appointments that are still scheduled, to patients who have an email address and have not opted out."
+
 #: src/features/prescriptions/sharing/EmailDialog.tsx
 msgid "Sent to {sentTo}."
 msgstr "Sent to {sentTo}."
+
+#: src/features/clinic/profile/RemindersSection.tsx
+msgid "Sent within 24 hours before the appointment, never in the last 2 hours, and not between 9 PM and 7 AM."
+msgstr "Sent within 24 hours before the appointment, never in the last 2 hours, and not between 9 PM and 7 AM."
 
 #: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/their-changes.ts
