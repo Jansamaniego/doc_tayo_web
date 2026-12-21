@@ -1,5 +1,5 @@
 import { getEnv } from '@/config/env.ts';
-import { z } from '@/lib/zod.ts';
+import { isRecord } from '@/lib/guards.ts';
 
 import { ApiError, networkError, parseErrorResponse } from '../errors.ts';
 import { newRequestId } from '../request-id.ts';
@@ -8,7 +8,12 @@ import { tokenStore } from './token-store.ts';
 
 const LOCK_NAME = 'dt-refresh';
 
-const envelope = z.object({ data: z.object({ accessToken: z.string().check(z.minLength(1)) }) });
+/** The new access token from the refresh answer, or `null` when the answer has no usable one. */
+function readToken(body: unknown): string | null {
+  if (!isRecord(body) || !isRecord(body.data)) return null;
+  const { accessToken } = body.data;
+  return typeof accessToken === 'string' && accessToken !== '' ? accessToken : null;
+}
 
 export interface RefresherOptions {
   /** Scheme, host and port only. */
@@ -45,8 +50,8 @@ export function createRefresher({
       throw networkError(cause);
     }
     if (!response.ok) throw await parseErrorResponse(response);
-    const parsed = envelope.safeParse(await response.json().catch(() => undefined));
-    if (!parsed.success) {
+    const token = readToken(await response.json().catch(() => undefined));
+    if (token === null) {
       throw new ApiError({
         status: response.status,
         code: 'INTERNAL_ERROR',
@@ -54,8 +59,8 @@ export function createRefresher({
         details: [],
       });
     }
-    onToken(parsed.data.data.accessToken);
-    return parsed.data.data.accessToken;
+    onToken(token);
+    return token;
   }
 
   return createSingleFlight(async () =>

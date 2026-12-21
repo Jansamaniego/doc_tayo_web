@@ -102,6 +102,28 @@ describe('parseErrorResponse', () => {
     expect(error.code).toBe('INTERNAL_ERROR');
   });
 
+  it.each([
+    ['a details item without a message', { details: [{ field: 'a', code: 'REQUIRED' }] }],
+    ['details that are not a list', { details: { field: 'a' } }],
+    ['a request id that is not text', { requestId: 42 }],
+    ['a message that is not text', { message: 7 }],
+  ])('treats an error body with %s as INTERNAL_ERROR', async (_label, broken) => {
+    const error = await parseErrorResponse(
+      json(400, {
+        error: { status: 400, code: 'VALIDATION_FAILED', message: 'x', ...broken },
+      }),
+    );
+    expect(error.code).toBe('INTERNAL_ERROR');
+  });
+
+  it('accepts an error without details or request id', async () => {
+    const error = await parseErrorResponse(
+      json(404, { error: { status: 404, code: 'NOT_FOUND', message: 'Not here.' } }),
+    );
+    expect(error).toMatchObject({ code: 'NOT_FOUND', message: 'Not here.', details: [] });
+    expect(error.requestId).toBeUndefined();
+  });
+
   it('maps a code this client does not know to UNKNOWN_ERROR but keeps the server message', async () => {
     const error = await parseErrorResponse(
       json(409, {

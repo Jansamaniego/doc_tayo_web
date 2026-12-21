@@ -1,16 +1,19 @@
-import { z } from '@/lib/zod.ts';
-
 // The ONLY place that may use browser storage, and only for non-sensitive device preferences.
 // Never tokens, patient data or anything a person typed (privacy rule, plan.md §11).
-const schemas = {
+export interface Preferences {
   /** "This is a shared computer": turns on the inactivity sign-out (plan.md §5.3.1). */
-  sharedComputer: z.boolean(),
-  lastBranchId: z.nullable(z.string()),
+  sharedComputer: boolean;
+  lastBranchId: string | null;
+}
+
+/** Whether a stored value has the preference's type: anything else reads as the default. */
+const checks: { [Key in keyof Preferences]: (value: unknown) => value is Preferences[Key] } = {
+  sharedComputer: (value) => typeof value === 'boolean',
+  lastBranchId: (value) => value === null || typeof value === 'string',
 };
 
 const defaults: Preferences = { sharedComputer: false, lastBranchId: null };
 
-export type Preferences = { [Key in keyof typeof schemas]: z.infer<(typeof schemas)[Key]> };
 export type PreferenceKey = keyof Preferences;
 
 const storageKey = (key: PreferenceKey): string => `doctayo.pref.${key}`;
@@ -19,8 +22,8 @@ export function readPreference<Key extends PreferenceKey>(key: Key): Preferences
   try {
     const raw = window.localStorage.getItem(storageKey(key));
     if (raw === null) return defaults[key];
-    const parsed = schemas[key].safeParse(JSON.parse(raw));
-    return parsed.success ? (parsed.data as Preferences[Key]) : defaults[key];
+    const value: unknown = JSON.parse(raw);
+    return checks[key](value) ? value : defaults[key];
   } catch {
     return defaults[key];
   }

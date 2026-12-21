@@ -54,7 +54,8 @@ tests/e2e/          Playwright, <feature>.spec.ts
 
 - `fetch` only inside `src/api/`. `localStorage`/`sessionStorage` only in `src/lib/preferences.ts`.
 - `@date-fns/tz` only in `src/lib/datetime/`. Import `z` from `@/lib/zod.ts`, never from `zod` (CSP: no eval). It is `zod/mini`: function style,
-  `z.optional(z.string())`, `z.string().check(z.minLength(1))` (the startup budget).
+  `z.optional(z.string())`, `z.string().check(z.minLength(1))`. Code that runs before the first screen
+  uses plain checks (`src/lib/guards.ts`), never zod: it would join the startup JavaScript.
 - No `dangerouslySetInnerHTML`. No hard-coded text in JSX: use `<Trans>` / `` t`...` `` (Lingui) and run
   `npm run i18n:extract`. Brand names are not translated.
 - The design system must not import from features, api, routes or app.

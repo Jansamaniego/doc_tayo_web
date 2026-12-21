@@ -1,4 +1,4 @@
-import { z } from '@/lib/zod.ts';
+import { isOptionalText, isRecord } from '@/lib/guards.ts';
 
 import type { components } from './schema';
 
@@ -130,16 +130,32 @@ export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError;
 }
 
-const envelope = z.object({
-  error: z.object({
-    code: z.string(),
-    message: z.string(),
-    details: z.optional(
-      z.array(z.object({ field: z.string(), code: z.string(), message: z.string() })),
-    ),
-    requestId: z.optional(z.string()),
-  }),
-});
+interface Envelope {
+  code: string;
+  message: string;
+  details?: { field: string; code: string; message: string }[] | undefined;
+  requestId?: string | undefined;
+}
+
+function isDetail(value: unknown): value is { field: string; code: string; message: string } {
+  return (
+    isRecord(value) &&
+    typeof value.field === 'string' &&
+    typeof value.code === 'string' &&
+    typeof value.message === 'string'
+  );
+}
+
+/** The `error` of the documented error body, or `null` when the body has another shape. */
+function readEnvelope(body: unknown): Envelope | null {
+  if (!isRecord(body) || !isRecord(body.error)) return null;
+  const { code, message, details, requestId } = body.error;
+  if (typeof code !== 'string' || typeof message !== 'string' || !isOptionalText(requestId)) {
+    return null;
+  }
+  if (details !== undefined && !(Array.isArray(details) && details.every(isDetail))) return null;
+  return { code, message, details, requestId };
+}
 
 function parseRetryAfter(header: string | null): number | undefined {
   return header !== null && /^\d+$/.test(header) ? Number(header) : undefined;
@@ -155,8 +171,8 @@ export async function parseErrorResponse(response: Response): Promise<ApiError> 
   } catch {
     body = undefined;
   }
-  const parsed = envelope.safeParse(body);
-  if (!parsed.success) {
+  const error = readEnvelope(body);
+  if (!error) {
     return new ApiError({
       status: response.status,
       code: 'INTERNAL_ERROR',
@@ -166,7 +182,6 @@ export async function parseErrorResponse(response: Response): Promise<ApiError> 
       retryAfterSeconds,
     });
   }
-  const { error } = parsed.data;
   return new ApiError({
     status: response.status,
     code: toErrorCode(error.code),

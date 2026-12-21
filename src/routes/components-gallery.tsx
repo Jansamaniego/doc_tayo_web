@@ -1,6 +1,5 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { lazy } from 'react';
-import { z } from '@/lib/zod.ts';
 
 import { NotFoundPage } from '@/app/NotFoundPage.tsx';
 
@@ -25,14 +24,32 @@ const Gallery =
         return { default: Page };
       });
 
+interface GallerySearch {
+  section: string;
+  story?: string;
+  stretch?: string;
+  bare?: string;
+}
+
+/** The router turns "1" into a number, so every value is turned back into text. */
+function asText(value: unknown): string | undefined {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return undefined;
+}
+
+function readSearch(search: Record<string, unknown>): GallerySearch {
+  const [story, stretch, bare] = [search.story, search.stretch, search.bare].map(asText);
+  return {
+    section: asText(search.section) ?? 'all',
+    ...(story !== undefined && { story }),
+    ...(stretch !== undefined && { stretch }),
+    ...(bare !== undefined && { bare }),
+  };
+}
+
 export const Route = createFileRoute('/components-gallery')({
-  validateSearch: z.object({
-    // The router turns "1" into a number, so every value is coerced back to text.
-    section: z._default(z.coerce.string(), 'all'),
-    story: z.optional(z.coerce.string()),
-    stretch: z.optional(z.coerce.string()),
-    bare: z.optional(z.coerce.string()),
-  }),
+  validateSearch: readSearch,
   beforeLoad: () => {
     // TanStack Router's documented way to answer "not found": notFound() returns a special object.
     // eslint-disable-next-line @typescript-eslint/only-throw-error

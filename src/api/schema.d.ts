@@ -164,6 +164,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search the clinic's audit log
+         * @description Who did and opened what in the active clinic, newest first. The period is whole days in the clinic's time zone (default the last 7, at most 92). Platform and account events are not part of a clinic's log. Each search is itself logged; if it cannot be, the request fails and returns nothing.
+         */
+        get: operations["AuditLogController_search_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every action the audit log can hold
+         * @description For the filter list and readable labels.
+         */
+        get: operations["AuditLogController_listActions_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}/access-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A patient's access history
+         * @description Every audit row about the patient: the patient, their consultations and prescriptions, clinical summary entries, appointments and share-link opens, newest first. Looking is itself logged.
+         */
+        get: operations["AuditLogController_listForPatient_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenant": {
         parameters: {
             query?: never;
@@ -178,6 +238,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["TenantController_update_v1"];
+        trace?: never;
+    };
+    "/api/v1/tenant/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Download the clinic's data
+         * @description A ZIP of CSV files, a manifest.json and a README.txt. Needs the password again. Logged, and every owner is told by email. Three attempts per user per day.
+         */
+        post: operations["TenantExportController_exportClinicData_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/branches": {
@@ -948,6 +1028,66 @@ export interface paths {
          * @description Newest first, with the chief complaint and every diagnosis. Voided consultations only with `includeVoided=true`. Also for an archived patient. Every read is logged; if it cannot be logged the read fails.
          */
         get: operations["PatientEncountersController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Appointment counts
+         * @description By status, walk-ins and the no-show rate, grouped by day, month, doctor, service or branch. Days are each branch's own.
+         */
+        get: operations["ReportsController_appointments_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/consultations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultation counts
+         * @description Consultations started, signed and voided, amendments written and prescriptions issued, each counted on the day it happened. No patient or clinical data.
+         */
+        get: operations["ReportsController_consultations_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/patients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Patient counts
+         * @description New patients by day or month in the clinic's time zone, and how many are not archived at the end of the range.
+         */
+        get: operations["ReportsController_patients_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1786,6 +1926,45 @@ export interface components {
             fullName?: string;
             newPassword?: string;
         };
+        AuditActorResponse: {
+            /** Format: uuid */
+            membershipId: string;
+            fullName: string;
+        };
+        AuditLogEntryResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            action: string;
+            actionLabel: string;
+            entityType: string;
+            /** Format: uuid */
+            entityId: string | null;
+            /** @description Field names, never values. */
+            changedFields: string[];
+            /** @description Null for system events and public share-link opens. */
+            actor: components["schemas"]["AuditActorResponse"] | null;
+            /** Format: uuid */
+            requestId: string | null;
+            ip: string | null;
+        };
+        CursorMetaResponse: {
+            /** Format: uuid */
+            nextCursor: string | null;
+        };
+        AuditLogListEnvelope: {
+            data: components["schemas"]["AuditLogEntryResponse"][];
+            meta: components["schemas"]["CursorMetaResponse"];
+        };
+        AuditActionResponse: {
+            action: string;
+            label: string;
+            category: string;
+        };
+        AuditActionListEnvelope: {
+            data: components["schemas"]["AuditActionResponse"][];
+        };
         TenantResponse: {
             id: string;
             name: string;
@@ -1796,6 +1975,7 @@ export interface components {
             timezone: string;
             contactEmail: string | null;
             contactPhone: string | null;
+            appointmentRemindersEnabled: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1811,6 +1991,13 @@ export interface components {
             contactEmail?: string | null;
             /** @example +639171234567 */
             contactPhone?: string | null;
+            /** @description Email patients a reminder the day before their appointment. */
+            appointmentRemindersEnabled?: boolean;
+        };
+        TenantExportDto: {
+            currentPassword: string;
+            /** @description Also export medical records. Needs `encounters.read` as well as `tenant.export`. */
+            includeMedicalRecords: boolean;
         };
         BranchResponse: {
             id: string;
@@ -1896,6 +2083,7 @@ export interface components {
             guardianName: string | null;
             guardianPhone: string | null;
             notes: string | null;
+            appointmentRemindersOptOut: boolean;
             /** Format: date-time */
             archivedAt: string | null;
             archiveReason: string | null;
@@ -1971,6 +2159,8 @@ export interface components {
             guardianName?: string | null;
             guardianPhone?: string | null;
             notes?: string | null;
+            /** @description The patient asked not to get appointment reminders. */
+            appointmentRemindersOptOut?: boolean;
         };
         ArchivePatientDto: {
             version: number;
@@ -2246,6 +2436,11 @@ export interface components {
             cancelReason: string | null;
             /** @description Send it back with every change (optimistic locking). */
             version: number;
+            /**
+             * Format: date-time
+             * @description When a reminder was queued for the current start time.
+             */
+            reminderSentAt: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -2738,6 +2933,83 @@ export interface components {
         EncounterHistoryListEnvelope: {
             data: components["schemas"]["EncounterHistoryResponse"][];
             meta: components["schemas"]["PageMetaResponse"];
+        };
+        AppointmentStatusCountsResponse: {
+            scheduled: number;
+            checked_in: number;
+            completed: number;
+            cancelled: number;
+            no_show: number;
+        };
+        AppointmentReportRowResponse: {
+            total: number;
+            byStatus: components["schemas"]["AppointmentStatusCountsResponse"];
+            walkIns: number;
+            /** @description Reminder emails queued for them. */
+            remindersSent: number;
+            /** @description No-shows out of completed, checked in and no-shows (0 to 1); null when none were due. */
+            noShowRate: number | null;
+            key: string | null;
+            label: string;
+        };
+        AppointmentCountsResponse: {
+            total: number;
+            byStatus: components["schemas"]["AppointmentStatusCountsResponse"];
+            walkIns: number;
+            /** @description Reminder emails queued for them. */
+            remindersSent: number;
+            /** @description No-shows out of completed, checked in and no-shows (0 to 1); null when none were due. */
+            noShowRate: number | null;
+        };
+        AppointmentReportResponse: {
+            rows: components["schemas"]["AppointmentReportRowResponse"][];
+            totals: components["schemas"]["AppointmentCountsResponse"];
+        };
+        AppointmentReportEnvelope: {
+            data: components["schemas"]["AppointmentReportResponse"];
+        };
+        ConsultationReportRowResponse: {
+            started: number;
+            signed: number;
+            voided: number;
+            /** @description Amendments written. */
+            amended: number;
+            prescriptionsIssued: number;
+            key: string | null;
+            label: string;
+        };
+        ConsultationCountsResponse: {
+            started: number;
+            signed: number;
+            voided: number;
+            /** @description Amendments written. */
+            amended: number;
+            prescriptionsIssued: number;
+        };
+        ConsultationReportResponse: {
+            rows: components["schemas"]["ConsultationReportRowResponse"][];
+            totals: components["schemas"]["ConsultationCountsResponse"];
+        };
+        ConsultationReportEnvelope: {
+            data: components["schemas"]["ConsultationReportResponse"];
+        };
+        PatientReportRowResponse: {
+            /** @description A date, a month (YYYY-MM) or an id; null for appointments with no service. */
+            key: string | null;
+            label: string;
+            registered: number;
+        };
+        PatientTotalsResponse: {
+            registered: number;
+            /** @description Not archived at the end of the range. */
+            activeTotal: number;
+        };
+        PatientReportResponse: {
+            rows: components["schemas"]["PatientReportRowResponse"][];
+            totals: components["schemas"]["PatientTotalsResponse"];
+        };
+        PatientReportEnvelope: {
+            data: components["schemas"]["PatientReportResponse"];
         };
         SharedPrescriptionResponse: {
             /** @enum {string} */
@@ -3708,6 +3980,145 @@ export interface operations {
             };
         };
     };
+    AuditLogController_search_v1: {
+        parameters: {
+            query?: {
+                /** @description The `meta.nextCursor` of the previous page. */
+                cursor?: string;
+                limit?: number;
+                /** @description First day, in the clinic's time zone. Default: six days before `to`. */
+                from?: string;
+                /** @description Last day, included. Default: today. At most 92 days after `from`. */
+                to?: string;
+                /** @description One or more actions; repeat the parameter. */
+                action?: ("auth.login" | "auth.login_failed" | "auth.logout" | "auth.logout_all" | "auth.refresh_reuse_detected" | "auth.session_revoked" | "auth.tenant_switched" | "auth.password_reset_requested" | "auth.password_reset" | "auth.password_changed" | "auth.account_setup" | "user.profile_updated" | "user.email_change_requested" | "user.email_changed" | "user.deactivated" | "user.reactivated" | "user.platform_role_granted" | "tenant.created" | "tenant.updated" | "tenant.data_exported" | "tenant.suspended" | "tenant.reactivated" | "tenant.deactivated" | "branch.created" | "branch.updated" | "invitation.created" | "invitation.resent" | "invitation.revoked" | "invitation.accepted" | "member.roles_changed" | "member.updated" | "member.suspended" | "member.reactivated" | "member.removed" | "practitioner_profile.created" | "practitioner_profile.updated" | "practitioner_schedule.replaced" | "practitioner.prescription_template_saved" | "practitioner.signature_uploaded" | "practitioner.signature_removed" | "patient.registered" | "patient.updated" | "patient.archived" | "patient.unarchived" | "patient.history_viewed" | "patient.access_log_viewed" | "patient.clinical_summary_viewed" | "patient_allergy.recorded" | "patient_allergy.no_known_confirmed" | "patient_allergy.inactivated" | "patient_allergy.marked_in_error" | "patient_condition.recorded" | "patient_condition.resolved" | "patient_condition.marked_in_error" | "patient_medication.recorded" | "patient_medication.stopped" | "patient_medication.marked_in_error" | "patient_history_entry.recorded" | "patient_history_entry.marked_in_error" | "appointment.booked" | "appointment.rescheduled" | "appointment.checked_in" | "appointment.cancelled" | "appointment.no_show" | "appointment.completed" | "service.created" | "service.updated" | "encounter.started" | "encounter.viewed" | "encounter.updated" | "encounter.signed" | "encounter.amended" | "encounter.voided" | "encounter.diagnosis_added" | "encounter.diagnosis_changed" | "encounter.diagnosis_removed" | "encounter.vital_signs_recorded" | "encounter.vital_signs_removed" | "encounter.prescription_saved" | "encounter.prescription_removed" | "encounter.prescription_issued" | "encounter.prescription_printed" | "encounter.prescription_pdf_downloaded" | "encounter.prescription_emailed" | "encounter.prescription_share_link_created" | "encounter.prescription_share_link_revoked" | "prescription.share_link_opened" | "audit_log.searched")[];
+                entityType?: string;
+                entityId?: string;
+                actorMembershipId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogListEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    AuditLogController_listActions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditActionListEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    AuditLogController_listForPatient_v1: {
+        parameters: {
+            query?: {
+                /** @description The `meta.nextCursor` of the previous page. */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogListEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     TenantController_get_v1: {
         parameters: {
             query?: never;
@@ -3779,6 +4190,66 @@ export interface operations {
             };
             /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    TenantExportController_exportClinicData_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenantExportDto"];
+            };
+        };
+        responses: {
+            /** @description The ZIP. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": string;
+                };
+            };
+            /** @description VALIDATION_FAILED (PASSWORD_INCORRECT on currentPassword) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN (also for includeMedicalRecords without encounters.read), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED (Retry-After). */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7042,6 +7513,155 @@ export interface operations {
             };
             /** @description INTERNAL_ERROR, also when the read could not be logged. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ReportsController_appointments_v1: {
+        parameters: {
+            query: {
+                /** @description First day, included. */
+                from: string;
+                /** @description Last day, included. At most 366 days. */
+                to: string;
+                branchId?: string;
+                groupBy?: "day" | "month" | "practitioner" | "service" | "branch";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentReportEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND: unknown branch. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ReportsController_consultations_v1: {
+        parameters: {
+            query: {
+                /** @description First day, included. */
+                from: string;
+                /** @description Last day, included. At most 366 days. */
+                to: string;
+                branchId?: string;
+                groupBy?: "day" | "month" | "practitioner" | "branch";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsultationReportEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND: unknown branch. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ReportsController_patients_v1: {
+        parameters: {
+            query: {
+                /** @description First day, included. */
+                from: string;
+                /** @description Last day, included. At most 366 days. */
+                to: string;
+                groupBy?: "day" | "month";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatientReportEnvelope"];
+                };
+            };
+            /** @description UNAUTHENTICATED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

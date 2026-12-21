@@ -431,6 +431,362 @@
         "security": []
       }
     },
+    "/api/v1/audit-logs": {
+      "get": {
+        "description": "Who did and opened what in the active clinic, newest first. The period is whole days in the clinic's time zone (default the last 7, at most 92). Platform and account events are not part of a clinic's log. Each search is itself logged; if it cannot be, the request fails and returns nothing.",
+        "operationId": "AuditLogController_search_v1",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `meta.nextCursor` of the previous page.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "First day, in the clinic's time zone. Default: six days before `to`.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "Last day, included. Default: today. At most 92 days after `from`.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "One or more actions; repeat the parameter.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "auth.login",
+                  "auth.login_failed",
+                  "auth.logout",
+                  "auth.logout_all",
+                  "auth.refresh_reuse_detected",
+                  "auth.session_revoked",
+                  "auth.tenant_switched",
+                  "auth.password_reset_requested",
+                  "auth.password_reset",
+                  "auth.password_changed",
+                  "auth.account_setup",
+                  "user.profile_updated",
+                  "user.email_change_requested",
+                  "user.email_changed",
+                  "user.deactivated",
+                  "user.reactivated",
+                  "user.platform_role_granted",
+                  "tenant.created",
+                  "tenant.updated",
+                  "tenant.data_exported",
+                  "tenant.suspended",
+                  "tenant.reactivated",
+                  "tenant.deactivated",
+                  "branch.created",
+                  "branch.updated",
+                  "invitation.created",
+                  "invitation.resent",
+                  "invitation.revoked",
+                  "invitation.accepted",
+                  "member.roles_changed",
+                  "member.updated",
+                  "member.suspended",
+                  "member.reactivated",
+                  "member.removed",
+                  "practitioner_profile.created",
+                  "practitioner_profile.updated",
+                  "practitioner_schedule.replaced",
+                  "practitioner.prescription_template_saved",
+                  "practitioner.signature_uploaded",
+                  "practitioner.signature_removed",
+                  "patient.registered",
+                  "patient.updated",
+                  "patient.archived",
+                  "patient.unarchived",
+                  "patient.history_viewed",
+                  "patient.access_log_viewed",
+                  "patient.clinical_summary_viewed",
+                  "patient_allergy.recorded",
+                  "patient_allergy.no_known_confirmed",
+                  "patient_allergy.inactivated",
+                  "patient_allergy.marked_in_error",
+                  "patient_condition.recorded",
+                  "patient_condition.resolved",
+                  "patient_condition.marked_in_error",
+                  "patient_medication.recorded",
+                  "patient_medication.stopped",
+                  "patient_medication.marked_in_error",
+                  "patient_history_entry.recorded",
+                  "patient_history_entry.marked_in_error",
+                  "appointment.booked",
+                  "appointment.rescheduled",
+                  "appointment.checked_in",
+                  "appointment.cancelled",
+                  "appointment.no_show",
+                  "appointment.completed",
+                  "service.created",
+                  "service.updated",
+                  "encounter.started",
+                  "encounter.viewed",
+                  "encounter.updated",
+                  "encounter.signed",
+                  "encounter.amended",
+                  "encounter.voided",
+                  "encounter.diagnosis_added",
+                  "encounter.diagnosis_changed",
+                  "encounter.diagnosis_removed",
+                  "encounter.vital_signs_recorded",
+                  "encounter.vital_signs_removed",
+                  "encounter.prescription_saved",
+                  "encounter.prescription_removed",
+                  "encounter.prescription_issued",
+                  "encounter.prescription_printed",
+                  "encounter.prescription_pdf_downloaded",
+                  "encounter.prescription_emailed",
+                  "encounter.prescription_share_link_created",
+                  "encounter.prescription_share_link_revoked",
+                  "prescription.share_link_opened",
+                  "audit_log.searched"
+                ]
+              }
+            }
+          },
+          {
+            "name": "entityType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 50,
+              "type": "string"
+            }
+          },
+          {
+            "name": "entityId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "actorMembershipId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogListEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Search the clinic's audit log",
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-logs/actions": {
+      "get": {
+        "description": "For the filter list and readable labels.",
+        "operationId": "AuditLogController_listActions_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditActionListEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every action the audit log can hold",
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/patients/{patientId}/access-log": {
+      "get": {
+        "description": "Every audit row about the patient: the patient, their consultations and prescriptions, clinical summary entries, appointments and share-link opens, newest first. Looking is itself logged.",
+        "operationId": "AuditLogController_listForPatient_v1",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "The `meta.nextCursor` of the previous page.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditLogListEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "A patient's access history",
+        "tags": [
+          "audit"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/tenant": {
       "get": {
         "operationId": "TenantController_get_v1",
@@ -521,6 +877,85 @@
             }
           }
         },
+        "tags": [
+          "tenant"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/tenant/export": {
+      "post": {
+        "description": "A ZIP of CSV files, a manifest.json and a README.txt. Needs the password again. Logged, and every owner is told by email. Three attempts per user per day.",
+        "operationId": "TenantExportController_exportClinicData_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantExportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The ZIP.",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED (PASSWORD_INCORRECT on currentPassword)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN (also for includeMedicalRecords without encounters.read), TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED (Retry-After).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Download the clinic's data",
         "tags": [
           "tenant"
         ],
@@ -5336,6 +5771,295 @@
         ]
       }
     },
+    "/api/v1/reports/appointments": {
+      "get": {
+        "description": "By status, walk-ins and the no-show rate, grouped by day, month, doctor, service or branch. Days are each branch's own.",
+        "operationId": "ReportsController_appointments_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "First day, included.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Last day, included. At most 366 days.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "month",
+                "practitioner",
+                "service",
+                "branch"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentReportEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: unknown branch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Appointment counts",
+        "tags": [
+          "reports"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/consultations": {
+      "get": {
+        "description": "Consultations started, signed and voided, amendments written and prescriptions issued, each counted on the day it happened. No patient or clinical data.",
+        "operationId": "ReportsController_consultations_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "First day, included.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Last day, included. At most 366 days.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "branchId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "month",
+                "practitioner",
+                "branch"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationReportEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "NOT_FOUND: unknown branch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Consultation counts",
+        "tags": [
+          "reports"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/patients": {
+      "get": {
+        "description": "New patients by day or month in the clinic's time zone, and how many are not archived at the end of the range.",
+        "operationId": "ReportsController_patients_v1",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "description": "First day, included.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "description": "Last day, included. At most 366 days.",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "day",
+              "type": "string",
+              "enum": [
+                "day",
+                "month"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientReportEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "UNAUTHENTICATED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "FORBIDDEN, TENANT_NOT_SELECTED, TENANT_SUSPENDED, TENANT_DEACTIVATED or TENANT_ACCESS_DENIED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Patient counts",
+        "tags": [
+          "reports"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/public/prescriptions/{token}": {
       "get": {
         "description": "Without signing in: the prescription exactly as issued, with `status: valid` and when the link expires, for the web app's \"verified by the clinic\" page. Each open is logged without the IP address. 30 requests per minute per address.",
@@ -9008,6 +9732,150 @@
           "token"
         ]
       },
+      "AuditActorResponse": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "membershipId",
+          "fullName"
+        ]
+      },
+      "AuditLogEntryResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "type": "string"
+          },
+          "actionLabel": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "changedFields": {
+            "description": "Field names, never values.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "actor": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditActorResponse"
+              }
+            ],
+            "description": "Null for system events and public share-link opens."
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ip": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "action",
+          "actionLabel",
+          "entityType",
+          "entityId",
+          "changedFields",
+          "actor",
+          "requestId",
+          "ip"
+        ]
+      },
+      "CursorMetaResponse": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          }
+        },
+        "required": [
+          "nextCursor"
+        ]
+      },
+      "AuditLogListEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogEntryResponse"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/CursorMetaResponse"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "AuditActionResponse": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "label",
+          "category"
+        ]
+      },
+      "AuditActionListEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditActionResponse"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "TenantResponse": {
         "type": "object",
         "properties": {
@@ -9040,6 +9908,9 @@
             "type": "string",
             "nullable": true
           },
+          "appointmentRemindersEnabled": {
+            "type": "boolean"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -9057,6 +9928,7 @@
           "timezone",
           "contactEmail",
           "contactPhone",
+          "appointmentRemindersEnabled",
           "createdAt",
           "updatedAt"
         ]
@@ -9092,8 +9964,29 @@
             "type": "string",
             "nullable": true,
             "example": "+639171234567"
+          },
+          "appointmentRemindersEnabled": {
+            "type": "boolean",
+            "description": "Email patients a reminder the day before their appointment."
           }
         }
+      },
+      "TenantExportDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "includeMedicalRecords": {
+            "type": "boolean",
+            "description": "Also export medical records. Needs `encounters.read` as well as `tenant.export`."
+          }
+        },
+        "required": [
+          "currentPassword",
+          "includeMedicalRecords"
+        ]
       },
       "BranchResponse": {
         "type": "object",
@@ -9350,6 +10243,9 @@
             "type": "string",
             "nullable": true
           },
+          "appointmentRemindersOptOut": {
+            "type": "boolean"
+          },
           "archivedAt": {
             "type": "string",
             "format": "date-time",
@@ -9389,6 +10285,7 @@
           "guardianName",
           "guardianPhone",
           "notes",
+          "appointmentRemindersOptOut",
           "archivedAt",
           "archiveReason",
           "version",
@@ -9622,6 +10519,10 @@
             "type": "string",
             "nullable": true,
             "maxLength": 2000
+          },
+          "appointmentRemindersOptOut": {
+            "type": "boolean",
+            "description": "The patient asked not to get appointment reminders."
           }
         },
         "required": [
@@ -10460,6 +11361,12 @@
             "type": "number",
             "description": "Send it back with every change (optimistic locking)."
           },
+          "reminderSentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When a reminder was queued for the current start time."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -10484,6 +11391,7 @@
           "cancelledAt",
           "cancelReason",
           "version",
+          "reminderSentAt",
           "createdAt",
           "updatedAt"
         ]
@@ -11927,6 +12835,291 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "AppointmentStatusCountsResponse": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "number"
+          },
+          "checked_in": {
+            "type": "number"
+          },
+          "completed": {
+            "type": "number"
+          },
+          "cancelled": {
+            "type": "number"
+          },
+          "no_show": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "scheduled",
+          "checked_in",
+          "completed",
+          "cancelled",
+          "no_show"
+        ]
+      },
+      "AppointmentReportRowResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "byStatus": {
+            "$ref": "#/components/schemas/AppointmentStatusCountsResponse"
+          },
+          "walkIns": {
+            "type": "number"
+          },
+          "remindersSent": {
+            "type": "number",
+            "description": "Reminder emails queued for them."
+          },
+          "noShowRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "No-shows out of completed, checked in and no-shows (0 to 1); null when none were due."
+          },
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "total",
+          "byStatus",
+          "walkIns",
+          "remindersSent",
+          "noShowRate",
+          "key",
+          "label"
+        ]
+      },
+      "AppointmentCountsResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "byStatus": {
+            "$ref": "#/components/schemas/AppointmentStatusCountsResponse"
+          },
+          "walkIns": {
+            "type": "number"
+          },
+          "remindersSent": {
+            "type": "number",
+            "description": "Reminder emails queued for them."
+          },
+          "noShowRate": {
+            "type": "number",
+            "nullable": true,
+            "description": "No-shows out of completed, checked in and no-shows (0 to 1); null when none were due."
+          }
+        },
+        "required": [
+          "total",
+          "byStatus",
+          "walkIns",
+          "remindersSent",
+          "noShowRate"
+        ]
+      },
+      "AppointmentReportResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppointmentReportRowResponse"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AppointmentCountsResponse"
+          }
+        },
+        "required": [
+          "rows",
+          "totals"
+        ]
+      },
+      "AppointmentReportEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AppointmentReportResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ConsultationReportRowResponse": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "number"
+          },
+          "signed": {
+            "type": "number"
+          },
+          "voided": {
+            "type": "number"
+          },
+          "amended": {
+            "type": "number",
+            "description": "Amendments written."
+          },
+          "prescriptionsIssued": {
+            "type": "number"
+          },
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "started",
+          "signed",
+          "voided",
+          "amended",
+          "prescriptionsIssued",
+          "key",
+          "label"
+        ]
+      },
+      "ConsultationCountsResponse": {
+        "type": "object",
+        "properties": {
+          "started": {
+            "type": "number"
+          },
+          "signed": {
+            "type": "number"
+          },
+          "voided": {
+            "type": "number"
+          },
+          "amended": {
+            "type": "number",
+            "description": "Amendments written."
+          },
+          "prescriptionsIssued": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "started",
+          "signed",
+          "voided",
+          "amended",
+          "prescriptionsIssued"
+        ]
+      },
+      "ConsultationReportResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsultationReportRowResponse"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/ConsultationCountsResponse"
+          }
+        },
+        "required": [
+          "rows",
+          "totals"
+        ]
+      },
+      "ConsultationReportEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ConsultationReportResponse"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PatientReportRowResponse": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "nullable": true,
+            "description": "A date, a month (YYYY-MM) or an id; null for appointments with no service."
+          },
+          "label": {
+            "type": "string"
+          },
+          "registered": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "registered"
+        ]
+      },
+      "PatientTotalsResponse": {
+        "type": "object",
+        "properties": {
+          "registered": {
+            "type": "number"
+          },
+          "activeTotal": {
+            "type": "number",
+            "description": "Not archived at the end of the range."
+          }
+        },
+        "required": [
+          "registered",
+          "activeTotal"
+        ]
+      },
+      "PatientReportResponse": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientReportRowResponse"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PatientTotalsResponse"
+          }
+        },
+        "required": [
+          "rows",
+          "totals"
+        ]
+      },
+      "PatientReportEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PatientReportResponse"
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "SharedPrescriptionResponse": {

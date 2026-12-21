@@ -165,4 +165,20 @@ describe('createRefresher', () => {
     await expect(refresh()).rejects.toBeDefined();
     expect(await refresh()).toBe('back');
   });
+
+  it.each([
+    ['no token', { data: {} }],
+    ['an empty token', { data: { accessToken: '' } }],
+    ['a token that is not text', { data: { accessToken: 12 } }],
+    ['no data', { accessToken: 'x' }],
+  ])('refuses a 200 with %s, and keeps the old token', async (_label, body) => {
+    tokenStore.set('old');
+    const refresh = createRefresher({
+      apiOrigin: ORIGIN,
+      fetch: () => Promise.resolve(Response.json(body)),
+      onToken: tokenStore.set,
+    });
+    await expect(refresh()).rejects.toMatchObject({ code: 'INTERNAL_ERROR' });
+    expect(tokenStore.get()).toBe('old');
+  });
 });

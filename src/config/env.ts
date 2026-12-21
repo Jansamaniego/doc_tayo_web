@@ -1,5 +1,3 @@
-import { z } from '@/lib/zod.ts';
-
 export interface Env {
   /** Origin of the DocTayo API: scheme, host and port only. The generated schema holds /api/v1. */
   apiOrigin: string;
@@ -22,30 +20,32 @@ function isUrl(value: string): boolean {
   return URL.canParse(value);
 }
 
-const schema = z.object({
-  VITE_API_ORIGIN: z.string().check(z.refine(isApiOrigin)),
-  VITE_APP_ENV: z.enum(['development', 'staging', 'production']),
-  VITE_ERROR_REPORTING_DSN: z.optional(
-    z.string().check(z.refine((value) => value === '' || isUrl(value))),
-  ),
-});
+const APP_ENVS = ['development', 'staging', 'production'] as const;
 
 /** Validates the raw environment. On failure it reports key names only, never the values. */
 export function parseEnv(raw: Record<string, unknown>): EnvResult {
-  const parsed = schema.safeParse(raw);
-  if (!parsed.success) {
-    const keys = parsed.error.issues.map((issue) => String(issue.path[0]));
-    return { ok: false, invalidKeys: [...new Set(keys)] };
+  const {
+    VITE_API_ORIGIN: rawOrigin,
+    VITE_APP_ENV: rawAppEnv,
+    VITE_ERROR_REPORTING_DSN: dsn,
+  } = raw;
+  const apiOrigin = typeof rawOrigin === 'string' && isApiOrigin(rawOrigin) ? rawOrigin : null;
+  const appEnv = APP_ENVS.find((name) => name === rawAppEnv) ?? null;
+  const dsnValid = dsn === undefined || (typeof dsn === 'string' && (dsn === '' || isUrl(dsn)));
+  if (apiOrigin === null || appEnv === null || !dsnValid) {
+    const invalidKeys = [
+      ...(apiOrigin === null ? ['VITE_API_ORIGIN'] : []),
+      ...(appEnv === null ? ['VITE_APP_ENV'] : []),
+      ...(dsnValid ? [] : ['VITE_ERROR_REPORTING_DSN']),
+    ];
+    return { ok: false, invalidKeys };
   }
   return {
     ok: true,
     env: {
-      apiOrigin: parsed.data.VITE_API_ORIGIN,
-      appEnv: parsed.data.VITE_APP_ENV,
-      errorReportingDsn:
-        parsed.data.VITE_ERROR_REPORTING_DSN === ''
-          ? undefined
-          : parsed.data.VITE_ERROR_REPORTING_DSN,
+      apiOrigin,
+      appEnv,
+      errorReportingDsn: typeof dsn === 'string' && dsn !== '' ? dsn : undefined,
     },
   };
 }

@@ -69,6 +69,7 @@ const record = {
   notes: null,
   archivedAt: null,
   archiveReason: null,
+  appointmentRemindersOptOut: false,
   version: 3,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',

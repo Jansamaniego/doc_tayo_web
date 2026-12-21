@@ -65,4 +65,24 @@ describe('parseEnv', () => {
     expect(JSON.stringify(result)).not.toContain('secret-looking-value');
     expect(JSON.stringify(result)).not.toContain('"qa"');
   });
+
+  it('rejects a DSN that is not an address', () => {
+    expect(parseEnv({ ...valid, VITE_ERROR_REPORTING_DSN: 'not a url' })).toEqual({
+      ok: false,
+      invalidKeys: ['VITE_ERROR_REPORTING_DSN'],
+    });
+  });
+
+  it('rejects a value that is not text, and names every bad key once', () => {
+    expect(
+      parseEnv({ VITE_API_ORIGIN: 3000, VITE_APP_ENV: true, VITE_ERROR_REPORTING_DSN: 1 }),
+    ).toEqual({
+      ok: false,
+      invalidKeys: ['VITE_API_ORIGIN', 'VITE_APP_ENV', 'VITE_ERROR_REPORTING_DSN'],
+    });
+  });
+
+  it('ignores keys it does not know', () => {
+    expect(parseEnv({ ...valid, VITE_OTHER: 'x', BASE_URL: '/' })).toMatchObject({ ok: true });
+  });
 });

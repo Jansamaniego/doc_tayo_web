@@ -27,6 +27,16 @@ describe('preferences', () => {
     expect(readPreference('sharedComputer')).toBe(false);
   });
 
+  it('keeps a stored "no branch", and refuses a branch that is not text', () => {
+    writePreference('lastBranchId', 'b1');
+    writePreference('lastBranchId', null);
+    expect(readPreference('lastBranchId')).toBeNull();
+    window.localStorage.setItem('doctayo.pref.lastBranchId', JSON.stringify(42));
+    expect(readPreference('lastBranchId')).toBeNull();
+    window.localStorage.setItem('doctayo.pref.sharedComputer', JSON.stringify(null));
+    expect(readPreference('sharedComputer')).toBe(false);
+  });
+
   it('survives storage that throws (private mode, blocked storage)', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');
