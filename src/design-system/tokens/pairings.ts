@@ -69,6 +69,7 @@ export const PAIRINGS: readonly Pairing[] = [
   pair('non-text', 'color.focus', 'color.surface', 'Focus ring on a card'),
   pair('non-text', 'color.focus', 'color.selected', 'Focus ring on a selected row'),
   pair('non-text', 'color.primary', 'color.page', 'Secondary button border on the page'),
+  pair('non-text', 'color.primary', 'color.surface', 'Chart bars on a card'),
   pair('non-text', 'color.success-border', 'color.success-bg', 'Success message border'),
   pair('non-text', 'color.warning-border', 'color.warning-bg', 'Warning message border'),
   pair('non-text', 'color.warning-border', 'color.page', 'Warning border on the page'),

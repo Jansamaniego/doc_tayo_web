@@ -6,6 +6,7 @@ import {
   comparePlainDates,
   daysInMonth,
   formatPlainDate,
+  formatPlainMonth,
   localDateToPlainDate,
   parsePlainDate,
   plainDateToLocalDate,
@@ -174,5 +175,12 @@ describe('startOfWeek (a week starts on Monday)', () => {
 
   it('refuses a date that is not real', () => {
     expect(() => startOfWeek('2026-13-01')).toThrow(RangeError);
+  });
+});
+
+describe('formatPlainMonth', () => {
+  it('writes the month and year, and refuses anything else', () => {
+    expect(formatPlainMonth('2027-01')).toBe('Jan 2027');
+    expect(() => formatPlainMonth('2027-13')).toThrow(RangeError);
   });
 });

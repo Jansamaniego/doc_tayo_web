@@ -114,3 +114,15 @@ export function plainDateToLocalDate(value: string): Date {
 export function localDateToPlainDate(date: Date): string {
   return toPlainDate({ year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() });
 }
+
+/** `Nov 2026`, from `YYYY-MM`. */
+export function formatPlainMonth(month: string): string {
+  const parts = parsePlainDate(`${month}-01`);
+  if (!parts) throw new RangeError(`Not a valid month: ${month}`);
+  // UTC is only a container here, so the month cannot shift with the computer's zone.
+  return new Intl.DateTimeFormat('en-PH', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'short',
+  }).format(new Date(Date.UTC(parts.year, parts.month - 1, 1)));
+}

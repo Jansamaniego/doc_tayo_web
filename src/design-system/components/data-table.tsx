@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn.ts';
 
@@ -45,6 +45,17 @@ export interface DataTableProps<Row> {
 function SortIcon({ sorted }: { sorted: Sort['direction'] | undefined }) {
   const Icon = sorted === 'ascending' ? ArrowUp : sorted === 'descending' ? ArrowDown : ArrowUpDown;
   return <Icon aria-hidden="true" className="size-4 shrink-0" />;
+}
+
+/** A browser breaks "No-shows" at its hyphen: such a word is kept whole, and only spaces wrap. */
+function unbroken(header: string): ReactNode {
+  if (!header.includes('-')) return header;
+  return header.split(' ').map((word, index) => (
+    <Fragment key={index}>
+      {index > 0 && ' '}
+      <span className="whitespace-nowrap">{word}</span>
+    </Fragment>
+  ));
 }
 
 /** A semantic table (sticky header, sortable columns, row actions); cards on small screens. */
@@ -138,7 +149,7 @@ export function DataTable<Row>({
                       }}
                       className="inline-flex min-h-target items-center gap-2 text-left font-bold"
                     >
-                      {column.header}
+                      {unbroken(column.header)}
                       <SortIcon sorted={sorted} />
                       {sorted && (
                         <span className="sr-only">
@@ -147,7 +158,7 @@ export function DataTable<Row>({
                       )}
                     </button>
                   ) : (
-                    column.header
+                    unbroken(column.header)
                   )}
                 </th>
               );

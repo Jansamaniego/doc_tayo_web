@@ -1997,3 +1997,46 @@ describe('consultations (Phase 10.1)', () => {
     expect(requests).toEqual([]);
   });
 });
+
+describe('report pages', () => {
+  const serveReports = () => {
+    server.use(
+      http.get('http://localhost:3000/api/v1/reports/appointments', () =>
+        HttpResponse.json({
+          data: {
+            rows: [],
+            totals: {
+              total: 0,
+              byStatus: { scheduled: 0, checked_in: 0, completed: 0, cancelled: 0, no_show: 0 },
+              walkIns: 0,
+              remindersSent: 0,
+              noShowRate: null,
+            },
+          },
+        }),
+      ),
+      http.get('http://localhost:3000/api/v1/tenant', () =>
+        HttpResponse.json({ data: { timezone: 'Asia/Manila' } }),
+      ),
+    );
+  };
+
+  it('opens Appointments from /reports, with Reports current in the navigation', async () => {
+    serveReports();
+    signedIn({ permissions: ['reports.read'] });
+    const { router } = renderAt('/reports');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Reports' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/reports/appointments');
+    expect(screen.getAllByRole('link', { name: 'Reports', current: 'page' })[0]).toBeDefined();
+    await screen.findByText('Total', { selector: 'dt' });
+  });
+
+  it('shows no Reports item, and "no access" for a typed address, asking for nothing', async () => {
+    signedIn({ permissions: ['tenant.read'] });
+    renderAt('/reports/patients');
+    expect(
+      await screen.findByRole('heading', { name: "You don't have access to this page" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument();
+  });
+});

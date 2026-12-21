@@ -533,6 +533,10 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
+#: src/features/reports/ReportsPage.tsx
+msgid "Active at the end of the period"
+msgstr ""
+
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 #: src/features/admin/clinics/ClinicsListPage.tsx
 #: src/features/admin/overview/OverviewBlocks.tsx
@@ -672,6 +676,7 @@ msgstr ""
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/branches/NewBranchPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
+#: src/features/reports/ReportFilters.tsx
 msgid "All branches"
 msgstr ""
 
@@ -737,6 +742,10 @@ msgstr ""
 
 #: src/design-system/components/date-fields.tsx
 msgid "AM or PM"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Amended"
 msgstr ""
 
 #: src/features/consultations/signing/AmendDialog.tsx
@@ -849,6 +858,7 @@ msgstr ""
 #: src/features/consultations/record/ConsultationNotFound.tsx
 #: src/features/consultations/start/StartConsultationPage.tsx
 #: src/features/home/HomePage.tsx
+#: src/features/reports/ReportsPage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Appointments"
 msgstr ""
@@ -859,6 +869,14 @@ msgstr ""
 
 #: src/features/appointments/day/DayList.tsx
 msgid "Appointments of the day"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Appointments per day"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Appointments per month"
 msgstr ""
 
 #: src/features/admin/overview/SampleActivity.tsx
@@ -1027,6 +1045,8 @@ msgstr ""
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
 #: src/features/prescriptions/settings/PrescriptionSpecimen.tsx
+#: src/features/reports/ReportFilters.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Branch"
 msgstr ""
 
@@ -1104,6 +1124,7 @@ msgid "Cancel the appointment?"
 msgstr ""
 
 #: src/features/appointments/StatusLabel.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Cancelled"
 msgstr ""
 
@@ -1451,6 +1472,7 @@ msgid "Complete the birth date with a real date, or leave it empty."
 msgstr ""
 
 #: src/features/appointments/StatusLabel.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Completed"
 msgstr ""
 
@@ -1509,8 +1531,21 @@ msgstr ""
 
 #: src/features/consultations/lists/ConsultationsPage.tsx
 #: src/features/consultations/lists/PatientConsultations.tsx
+#: src/features/reports/ReportsPage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Consultations"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Consultations started"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Consultations started per day"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Consultations started per month"
 msgstr ""
 
 #: src/features/patients/record/PatientPage.tsx
@@ -1619,11 +1654,19 @@ msgstr ""
 msgid "Current password"
 msgstr ""
 
+#: src/features/reports/ReportFilters.tsx
+msgid "Custom range"
+msgstr ""
+
 #: src/features/appointments/form/AppointmentFields.tsx
 #: src/features/appointments/form/their-changes.ts
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Date"
+msgstr ""
+
+#: src/features/reports/ReportFilters.tsx
+msgid "Dates"
 msgstr ""
 
 #. placeholder {0}: zoneChangeAwaitingConfirmation.clinicName
@@ -1638,6 +1681,7 @@ msgstr ""
 
 #: src/design-system/components/date-fields.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Day"
 msgstr ""
 
@@ -1746,6 +1790,10 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
+#: src/features/reports/ReportsPage.tsx
+msgid "Download CSV"
+msgstr ""
+
 #: src/features/prescription-public/SharedPrescriptionPage.tsx
 #: src/features/prescriptions/sharing/SendPrescription.tsx
 msgid "Download PDF"
@@ -1785,6 +1833,10 @@ msgstr ""
 
 #: src/features/prescriptions/editor/PrescriptionView.tsx
 msgid "Duration: {duration}"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Each number is counted on the day it happened, so they need not match each other."
 msgstr ""
 
 #: src/features/home/HomePage.tsx
@@ -2317,6 +2369,10 @@ msgstr ""
 msgid "Go to the platform overview"
 msgstr ""
 
+#: src/features/reports/ReportFilters.tsx
+msgid "Group by"
+msgstr ""
+
 #: src/features/patients/record/PatientPage.tsx
 msgid "Guardian"
 msgstr ""
@@ -2387,6 +2443,10 @@ msgstr ""
 
 #: src/features/consultations/lists/PastConsultations.tsx
 msgid "Hide record"
+msgstr ""
+
+#: src/features/reports/BarChart.tsx
+msgid "Highest: {highest}"
 msgstr ""
 
 #: src/features/appointments/PatientVisits.tsx
@@ -2568,6 +2628,18 @@ msgstr ""
 msgid "Kind of visit"
 msgstr ""
 
+#: src/features/reports/ReportFilters.tsx
+msgid "Last 30 days"
+msgstr ""
+
+#: src/features/reports/ReportFilters.tsx
+msgid "Last 7 days"
+msgstr ""
+
+#: src/features/reports/ReportFilters.tsx
+msgid "Last month"
+msgstr ""
+
 #: src/features/patients/form/use-patient-form.ts
 msgid "Last name"
 msgstr ""
@@ -2733,6 +2805,10 @@ msgstr ""
 msgid "Loading the prescription…"
 msgstr ""
 
+#: src/features/reports/ReportsPage.tsx
+msgid "Loading the report…"
+msgstr ""
+
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "Loading the schedule…"
 msgstr ""
@@ -2890,6 +2966,7 @@ msgid "Moderate"
 msgstr ""
 
 #: src/design-system/components/date-fields.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Month"
 msgstr ""
 
@@ -3151,6 +3228,7 @@ msgstr ""
 #: src/features/appointments/form/their-changes.ts
 #: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "No service"
 msgstr ""
 
@@ -3217,6 +3295,14 @@ msgstr ""
 #: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/appointments/StatusLabel.tsx
 msgid "No-show"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "No-show rate"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "No-shows"
 msgstr ""
 
 #: src/features/admin/overview/OverviewBlocks.tsx
@@ -3327,6 +3413,10 @@ msgstr ""
 #: src/features/clinical-summary/record/use-entry-forms.ts
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Notes"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Nothing in this period"
 msgstr ""
 
 #: src/features/consultations/record/ChangedElsewhere.tsx
@@ -3605,8 +3695,21 @@ msgid "Patient summary"
 msgstr ""
 
 #: src/features/patients/list/PatientsPage.tsx
+#: src/features/reports/ReportsPage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Patients"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Patients registered"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Patients registered per day"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Patients registered per month"
 msgstr ""
 
 #: src/features/admin/overview/SampleActivity.tsx
@@ -3626,6 +3729,10 @@ msgstr ""
 
 #: src/design-system/components/pagination.tsx
 msgid "Per page"
+msgstr ""
+
+#: src/features/reports/ReportFilters.tsx
+msgid "Period"
 msgstr ""
 
 #: src/features/practitioners/form/NewPractitionerPage.tsx
@@ -3708,6 +3815,7 @@ msgstr ""
 #: src/features/consultations/lists/use-consultation-history.tsx
 #: src/features/consultations/record/ChangedElsewhere.tsx
 #: src/features/consultations/record/ConsultationPage.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Practitioner"
 msgstr ""
 
@@ -3782,6 +3890,10 @@ msgstr ""
 
 #: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
 msgid "Prescriptions cannot be signed until a signature is stored or the hand line is chosen."
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Prescriptions issued"
 msgstr ""
 
 #: src/features/prescriptions/signature/MySignature.tsx
@@ -3969,6 +4081,10 @@ msgstr ""
 msgid "Register patient"
 msgstr ""
 
+#: src/features/reports/ReportsPage.tsx
+msgid "Registered"
+msgstr ""
+
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Relative"
 msgstr ""
@@ -3979,6 +4095,10 @@ msgstr ""
 
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Reminder"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Reminders sent"
 msgstr ""
 
 #: src/features/clinic/profile/RemindersSection.tsx
@@ -4045,6 +4165,15 @@ msgstr ""
 #: src/features/prescriptions/signature/MySignature.tsx
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "Replace signature"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Report types"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Reports"
 msgstr ""
 
 #: src/features/staff/invitations/InvitationsPage.tsx
@@ -4377,6 +4506,7 @@ msgstr ""
 #: src/features/appointments/form/their-changes.ts
 #: src/features/appointments/PatientVisits.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
+#: src/features/reports/ReportsPage.tsx
 #: src/features/services/list/ServicesPage.tsx
 msgid "Service"
 msgstr ""
@@ -4576,6 +4706,7 @@ msgstr ""
 
 #: src/features/consultations/lists/ConsultationsPage.tsx
 #: src/features/consultations/StatusLabel.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Signed"
 msgstr ""
 
@@ -4736,6 +4867,7 @@ msgstr ""
 #: src/features/consultations/lists/ConsultationsPage.tsx
 #: src/features/consultations/lists/use-consultation-history.tsx
 #: src/features/consultations/record/ConsultationPage.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Started"
 msgstr ""
 
@@ -5290,6 +5422,10 @@ msgstr ""
 msgid "This link works until <0>{until}</0>."
 msgstr ""
 
+#: src/features/reports/ReportFilters.tsx
+msgid "This month"
+msgstr ""
+
 #: src/lib/opened-clinic.tsx
 msgid "This page was opened for {opened}. You are now working in {now}. Nothing was saved."
 msgstr ""
@@ -5427,6 +5563,10 @@ msgstr ""
 msgid "This week"
 msgstr ""
 
+#: src/features/reports/ReportFilters.tsx
+msgid "This year"
+msgstr ""
+
 #: src/features/appointments/day/DayList.tsx
 msgid "Time"
 msgstr ""
@@ -5508,6 +5648,10 @@ msgstr ""
 
 #: src/features/prescription-public/SharedPrescriptionPage.tsx
 msgid "Too many tries. Wait a minute and try again."
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Total"
 msgstr ""
 
 #: src/features/consultations/note/SoapNotes.tsx
@@ -5660,6 +5804,7 @@ msgstr ""
 
 #: src/features/consultations/lists/ConsultationsPage.tsx
 #: src/features/consultations/StatusLabel.tsx
+#: src/features/reports/ReportsPage.tsx
 msgid "Voided"
 msgstr ""
 
@@ -5690,6 +5835,10 @@ msgstr ""
 
 #: src/features/appointments/form/BookingForm.tsx
 msgid "Walk-in (here now)"
+msgstr ""
+
+#: src/features/reports/ReportsPage.tsx
+msgid "Walk-ins"
 msgstr ""
 
 #: src/design-system/components/alert.tsx

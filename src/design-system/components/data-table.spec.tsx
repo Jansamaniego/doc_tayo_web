@@ -222,3 +222,19 @@ describe('DataTable on a screen too narrow for it', () => {
     );
   });
 });
+
+describe('DataTable headings', () => {
+  it('never break at a hyphen, only between words', () => {
+    renderWithProviders(
+      <DataTable
+        caption="Counts"
+        layout="table"
+        rows={[{ id: 'a' }]}
+        rowKey={(row) => row.id}
+        columns={[{ id: 'rate', header: 'No-show rate', cell: () => 1 }]}
+      />,
+    );
+    expect(screen.getByRole('columnheader', { name: 'No-show rate' })).toBeInTheDocument();
+    expect(screen.getByText('No-show')).toHaveClass('whitespace-nowrap');
+  });
+});

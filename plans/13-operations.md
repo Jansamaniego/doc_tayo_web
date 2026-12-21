@@ -1,6 +1,6 @@
 # Phase 13: Clinic operations (reminders, reports, audit log, data export)
 
-Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 and 13.1 are built** (2026-12-21, see "As Built"); 13.2 to 13.5 and M33 are not.
+Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 to 13.2 are built** (2026-12-21, see "As Built"); 13.3 to 13.5 are not, and M33 covers only the reports so far.
 
 Backend: **available** since 2026-12-18, backend Phase 6 (6.1 to 6.4). The guide is [docs/operations-integration.md](../docs/operations-integration.md). Shapes are in `docs/openapi.json` (tags `audit`, `reports`, `tenant`, `patients`, `appointments`). The contract is already synced (`npm run api:check` passes). Billing is **not planned** on the backend (postponed 2026-12-18), so master-plan Phase 12 waits.
 
@@ -51,7 +51,7 @@ The order follows the guide's part F. Each is usable on its own.
 | --------- | --------- | --- | ---------------- |
 | 13.0 Catch-up and budget room (built) | M27 | | The fixture fixed (typecheck green). The startup room of Q69. |
 | 13.1 Reminders (built) | M28 | owner, clinic admin; every role for the opt-out and the mark | The clinic switch, the patient opt-out, "Reminder sent" on the appointment page. |
-| 13.2 Reports | M29 | owner, clinic admin | `/reports`: appointments, consultations and patients; dates, grouping, branch; a table, a chart, CSV. |
+| 13.2 Reports (built) | M29 | owner, clinic admin | `/reports`: appointments, consultations and patients; dates, grouping, branch; a table, a chart, CSV. |
 | 13.3 Audit log | M30 | owner, clinic admin | `/audit-log`: filters, the list, **Load more**. |
 | 13.4 Access history | M31 | owner, clinic admin | "Access history" on the patient page. |
 | 13.5 Data export | M32 | owner | "Download the clinic's data" on the Clinic page. |
@@ -120,10 +120,10 @@ Chromium, `tests/e2e/operations.spec.ts`, against a freshly seeded API. Sunrise 
 src/features/clinic/profile/RemindersSection.tsx       (13.1, built)
 src/features/clinic/export/ExportSection.tsx, ExportDialog.tsx   (13.5)
 src/features/clinic/api/export.ts                          (13.5)
-src/features/reports/                                     (13.2) api/, ReportsPage.tsx, filters, csv.ts, BarChart.tsx
+src/features/reports/                                     (13.2, built) api/reports.ts, ReportsPage.tsx, ReportFilters.tsx, BarChart.tsx, csv.ts, period.ts, report-search.ts
 src/features/audit/                                       (13.3, 13.4) api/, AuditLogPage.tsx, AuditEntry.tsx, AccessHistory.tsx
-src/routes/_app/_clinic/reports*.tsx, audit-log.tsx
-tests/e2e/operations.spec.ts                              (M33)
+src/routes/_app/_clinic/reports.tsx, reports/{index,$report}.tsx (built), audit-log.tsx
+tests/e2e/operations.spec.ts                              (M33; the reports part is built)
 ```
 
 ## 6. Acceptance
@@ -189,3 +189,20 @@ Built as planned (the tests of M28), with these differences:
 Verified (2026-12-21): the 12 new behaviour specs failed first, then passed (the "no box on registration" spec passes by design); 193 Vitest files, 2944 specs (New York), and the Manila pass (130 files, 1905 specs, now with patients and appointments); typecheck, lint, format check, `i18n:extract` and `build` pass; startup JavaScript 164.0 kB of 170 kB. Chromium e2e against the real API on a throwaway database: `clinic-settings`, `patient-registration`, `patients` and `smoke` (34 tests) pass.
 
 Not verified: Firefox, WebKit and the other e2e specs. A reminder email arriving. The "Sent" row against the real API (no e2e for the appointment page; unit specs only).
+
+### 13.2 Reports (2026-12-21)
+
+Built as planned (OP-5 to OP-7, Q70 to Q73, the tests of M29), with these differences and choices:
+
+- **Addresses:** `/reports/appointments`, `/reports/consultations`, `/reports/patients`; `/reports` and an unknown name go to Appointments. Filters are `from`, `to`, `groupBy`, `branchId`; anything else is dropped. Switching reports keeps the period and branch, not the grouping.
+- **The chart** shows one number per report: appointments in total, consultations started, patients registered. Days and months are columns; practitioners, services and branches are labelled rows. It is hidden from screen readers because the table below holds every number.
+- **The table is a table on phones too** (it scrolls sideways inside its box). Cards of eight numbers for every day of a month would be far too long.
+- **A change to the shared `DataTable`:** a heading with a hyphen ("No-shows", "Walk-ins") no longer breaks at the hyphen. Headings still wrap between words.
+- **Custom range:** nothing is asked while a date is missing or the end is before the start. The 366-day limit is left to the API, whose message is shown with the two date fields.
+- **CSV:** days and months are written as `2026-12-02` and `2026-12`, rates as percentages, "no rate" as an empty cell. The file starts with a UTF-8 mark so spreadsheets read accents, and is named `{report}-{from}-to-{to}.csv`.
+- **A lost permission** needs nothing new: a `403` already makes the app read the permissions again, and the page guard then shows "no access". No spec was added for it here.
+- **Files:** `features/reports/*` (+ specs), the three route files, `AuthenticatedShell.tsx` (the menu item), `lib/datetime/plain-date.ts` (`formatPlainMonth`), `tokens/pairings.ts` (chart bars), `data-table.tsx`, `app/routes.spec.tsx`, the catalogues, `routeTree.gen.ts`, `tests/e2e/operations.spec.ts`.
+
+Verified (2026-12-21): the new specs failed first, then passed; 197 Vitest files, 2983 specs (New York); the Manila pass of `lib` and `features/reports`; typecheck, lint, format check, `i18n:extract`, `tokens:check`, `build` and `storybook:build` pass; startup JavaScript 164.9 kB of 170 kB; the report page is its own 4.7 kB chunk. Chromium e2e against the real API on a throwaway database: `operations` (3 tests, 1280 and 360 px) and `smoke` pass.
+
+Not verified: Firefox, WebKit and the other e2e specs. A period with several practitioners, services or branches against the real API (the seed has one practitioner; unit specs only). Opening the CSV in a spreadsheet program.

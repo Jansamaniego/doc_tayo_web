@@ -3,6 +3,7 @@ import { Outlet, useRouter, useRouterState } from '@tanstack/react-router';
 import {
   CalendarClock,
   CalendarDays,
+  ChartColumn,
   ClipboardList,
   Stethoscope,
   ContactRound,
@@ -121,6 +122,13 @@ export function AuthenticatedShell() {
             requires: 'members.read',
           },
           {
+            id: 'reports',
+            label: t`Reports`,
+            icon: <ChartColumn aria-hidden="true" className="size-6" />,
+            href: '/reports',
+            requires: 'reports.read',
+          },
+          {
             id: 'clinic',
             label: t`Clinic`,
             icon: <Hospital aria-hidden="true" className="size-6" />,
@@ -158,24 +166,26 @@ export function AuthenticatedShell() {
       ? 'admin-clinics'
       : pathname.startsWith('/admin')
         ? 'admin-overview'
-        : pathname.startsWith('/consultations')
-          ? 'consultations'
-          : pathname.startsWith('/appointments')
-            ? 'appointments'
-            : pathname.startsWith('/patients')
-              ? 'patients'
-              : session.practitionerProfileId &&
-                  pathname === `/practitioners/${session.practitionerProfileId}`
-                ? 'my-schedule'
-                : pathname.startsWith('/practitioners')
-                  ? 'practitioners'
-                  : pathname.startsWith('/staff')
-                    ? 'staff'
-                    : pathname.startsWith('/clinic')
-                      ? 'clinic'
-                      : pathname === '/'
-                        ? 'home'
-                        : '';
+        : pathname.startsWith('/reports')
+          ? 'reports'
+          : pathname.startsWith('/consultations')
+            ? 'consultations'
+            : pathname.startsWith('/appointments')
+              ? 'appointments'
+              : pathname.startsWith('/patients')
+                ? 'patients'
+                : session.practitionerProfileId &&
+                    pathname === `/practitioners/${session.practitionerProfileId}`
+                  ? 'my-schedule'
+                  : pathname.startsWith('/practitioners')
+                    ? 'practitioners'
+                    : pathname.startsWith('/staff')
+                      ? 'staff'
+                      : pathname.startsWith('/clinic')
+                        ? 'clinic'
+                        : pathname === '/'
+                          ? 'home'
+                          : '';
 
   return (
     <AppShell
