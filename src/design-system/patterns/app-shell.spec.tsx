@@ -141,24 +141,134 @@ describe('AppShell on desktop (side navigation)', () => {
   });
 });
 
-describe('AppShell on tablet (top bar and a labelled Menu)', () => {
-  it('has a "Menu" button with a word, and the navigation only when it is open', async () => {
+describe('AppShell on tablet (a narrow labelled side bar, plans/17-ui-revamp.md §2.8)', () => {
+  it('shows the side navigation narrow by default: icon and label, no "Menu" sheet', () => {
     renderShell({ layout: 'tablet' });
-    const menu = screen.getByRole('button', { name: 'Menu' });
-    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
-    await userEvent.click(menu);
-    const dialog = await screen.findByRole('dialog', { name: 'Menu' });
-    expect(within(dialog).getByRole('link', { name: 'Branches' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(nav.closest('aside')).toHaveAttribute('data-collapsed', 'true');
+    expect(within(nav).getByRole('link', { name: 'Branches' })).toBeInTheDocument();
   });
 
-  it('has no accessibility violations, closed and open', async () => {
+  it('keeps every label visible and on one line when narrow (never icons alone)', () => {
+    renderShell({ layout: 'tablet' });
+    const link = screen.getByRole('link', { name: 'Clinic settings' });
+    expect(link).toHaveClass('flex-col');
+    const label = within(link).getByText('Clinic settings');
+    expect(label).not.toHaveClass('sr-only');
+    expect(label).toHaveClass('text-small', 'whitespace-nowrap');
+  });
+
+  it('has no accessibility violations', async () => {
     const { container } = renderShell({ layout: 'tablet' });
     expect(await axe(container)).toHaveNoViolations();
-    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
-    await screen.findByRole('dialog');
+  });
+});
+
+describe('AppShell side bar: groups, brand and collapse', () => {
+  const GROUPED: NavItem[] = [
+    { id: 'home', label: 'Home', icon: <Home />, href: '/' },
+    {
+      id: 'appointments',
+      label: 'Appointments',
+      icon: <Calendar />,
+      href: '/appointments',
+      group: 'Clinical',
+    },
+    {
+      id: 'patients',
+      label: 'Patients',
+      icon: <UserRound />,
+      href: '/patients',
+      group: 'Clinical',
+    },
+    {
+      id: 'staff',
+      label: 'Staff',
+      icon: <Users />,
+      href: '/staff',
+      group: 'Management',
+      requires: 'members.invite',
+    },
+    {
+      id: 'settings',
+      label: 'Clinic settings',
+      icon: <Settings />,
+      href: '/settings',
+      group: 'Management',
+      requires: 'tenant.settings.manage',
+    },
+  ];
+
+  it('lists grouped items under their group name, and ungrouped ones first', () => {
+    renderShell({ items: GROUPED });
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const clinical = within(nav).getByRole('list', { name: 'Clinical' });
     expect(
-      await axe(document.body, { rules: { region: { enabled: false } } }),
-    ).toHaveNoViolations();
+      within(clinical)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Appointments', 'Patients']);
+    expect(within(nav).getByRole('list', { name: 'Management' })).toBeInTheDocument();
+    expect(within(nav).getByText('Clinical')).toBeVisible();
+  });
+
+  it('hides a group, with its name, when the person can use none of its items', () => {
+    renderShell({ items: GROUPED, permissions: [] });
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(nav).queryByRole('list', { name: 'Management' })).not.toBeInTheDocument();
+    expect(within(nav).queryByText('Management')).not.toBeInTheDocument();
+  });
+
+  it('starts the side bar with the brand, as tall as the top bar so the two line up', () => {
+    renderShell({ brand: <span>DocTayo</span> });
+    const aside = screen.getByRole('navigation', { name: 'Main' }).closest('aside');
+    if (!aside) throw new Error('no side bar');
+    const brandRow = within(aside).getByText('DocTayo').parentElement;
+    expect(brandRow).toHaveClass('h-14');
+    expect(screen.getByRole('banner')).toHaveClass('h-14');
+  });
+
+  it('keeps the side bar in view while the page scrolls', () => {
+    renderShell();
+    const aside = screen.getByRole('navigation', { name: 'Main' }).closest('aside');
+    expect(aside).toHaveClass('sticky', 'top-0', 'h-screen');
+  });
+
+  it('keeps the top bar on one row', () => {
+    renderShell();
+    expect(screen.getByRole('banner')).toHaveClass('flex-nowrap');
+    expect(screen.getByRole('banner')).not.toHaveClass('flex-wrap');
+  });
+
+  it('collapses and expands with a button that says so, and reports the choice', async () => {
+    const changes: boolean[] = [];
+    renderShell({ onSidebarCollapsedChange: (collapsed) => changes.push(collapsed) });
+    const aside = screen.getByRole('navigation', { name: 'Main' }).closest('aside');
+    expect(aside).toHaveAttribute('data-collapsed', 'false');
+    const toggle = screen.getByRole('button', { name: 'Collapse menu' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(toggle);
+    expect(aside).toHaveAttribute('data-collapsed', 'true');
+    expect(screen.getByRole('button', { name: 'Expand menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(changes).toEqual([true]);
+  });
+
+  it('follows a remembered choice over the screen width', () => {
+    renderShell({ layout: 'tablet', sidebarCollapsed: false });
+    const aside = screen.getByRole('navigation', { name: 'Main' }).closest('aside');
+    expect(aside).toHaveAttribute('data-collapsed', 'false');
+  });
+
+  it('has no accessibility violations, open and collapsed, with groups', async () => {
+    const open = renderShell({ items: GROUPED, brand: <span>DocTayo</span> });
+    expect(await axe(open.container)).toHaveNoViolations();
+    open.unmount();
+    const narrow = renderShell({ items: GROUPED, sidebarCollapsed: true });
+    expect(await axe(narrow.container)).toHaveNoViolations();
   });
 });
 
@@ -170,10 +280,10 @@ describe('AppShell on mobile (bottom tab bar)', () => {
     { id: 'billing', label: 'Billing', icon: <ClipboardList />, href: '/billing' },
   ];
 
-  it('shows at most 5 labelled items; with more, the rest go behind "More"', async () => {
+  it('shows at most 4 tabs; with more items, 3 and the rest behind "More" (it must fit at 320 px)', async () => {
     renderShell({ layout: 'mobile', items: MANY });
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(4);
+    expect(within(nav).getAllByRole('link')).toHaveLength(3);
     const more = within(nav).getByRole('button', { name: 'More' });
     await userEvent.click(more);
     const dialog = await screen.findByRole('dialog', { name: 'More' });
@@ -194,6 +304,7 @@ describe('AppShell on mobile (bottom tab bar)', () => {
     )) {
       expect(link.className).toContain('min-h-target');
       expect(link.textContent.trim().length).toBeGreaterThan(0);
+      expect(within(link).getByText(link.textContent.trim())).toHaveClass('whitespace-nowrap');
     }
   });
 

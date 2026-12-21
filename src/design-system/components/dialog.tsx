@@ -63,22 +63,31 @@ export function Dialog({
                 initialFocus.current.focus();
               }
             }}
-            className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-lg bg-surface p-6 shadow-3 max-md:inset-0 max-md:left-0 max-md:top-0 max-md:h-full max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none"
+            // Only the body scrolls: the title, Close and the footer buttons stay in view
+            // (plans/17-ui-revamp.md R10).
+            className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg bg-surface shadow-3 max-md:inset-0 max-md:left-0 max-md:top-0 max-md:h-full max-md:max-h-none max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none"
           >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 border-b border-divider px-6 py-3">
               <RadixDialog.Title className="text-h3 font-bold">{title}</RadixDialog.Title>
               <Button variant="tertiary" icon={<X className="size-5" />} onClick={requestClose}>
                 {t`Close`}
               </Button>
             </div>
-            {description ? (
-              <RadixDialog.Description className="text-ink-secondary">
-                {description}
-              </RadixDialog.Description>
-            ) : null}
-            <div>{children}</div>
+            <div
+              data-dialog-body
+              className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6"
+            >
+              {description ? (
+                <RadixDialog.Description className="text-ink-secondary">
+                  {description}
+                </RadixDialog.Description>
+              ) : null}
+              <div>{children}</div>
+            </div>
             {footer && (
-              <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end">{footer}</div>
+              <div className="flex flex-col-reverse gap-3 border-t border-divider px-6 py-4 md:flex-row md:justify-end">
+                {footer}
+              </div>
             )}
           </RadixDialog.Content>
         </RadixDialog.Portal>

@@ -21,9 +21,25 @@ export const EmptyWithoutPermission: Story = {
     <EmptyState title="No branches yet" description="Ask your clinic admin to add one." />
   ),
 };
-export const LoadingSpinner: Story = { render: () => <LoadingState label="Loading branches…" /> };
-export const LoadingSkeleton: Story = {
-  render: () => <LoadingState label="Loading patients…" variant="skeleton" rows={4} />,
+export const EmptyTopics: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <EmptyState topic="calendar" title="No appointments on this day yet" />
+      <EmptyState topic="people" title="No staff match" />
+      <EmptyState topic="chart" title="Nothing to report for this period" />
+      <EmptyState topic="document" title="No consultations yet" />
+      <EmptyState topic="search" title="No patients match “Santos”" />
+    </div>
+  ),
+};
+export const LoadingList: Story = {
+  render: () => <LoadingState label="Loading patients…" variant="list" rows={4} />,
+};
+export const LoadingRecord: Story = {
+  render: () => <LoadingState label="Loading the patient…" variant="record" />,
+};
+export const LoadingForm: Story = {
+  render: () => <LoadingState label="Loading the form…" variant="form" />,
 };
 export const ErrorWithRetryAndSupportDetails: Story = {
   render: () => (

@@ -1113,10 +1113,6 @@ msgstr ""
 msgid "Brand name"
 msgstr ""
 
-#: src/design-system/patterns/page-header.tsx
-msgid "Breadcrumb"
-msgstr ""
-
 #: src/features/consultations/vital-signs-display.ts
 msgid "Breathing rate"
 msgstr ""
@@ -1504,6 +1500,10 @@ msgstr ""
 msgid "Clinic's time zone ({clinicTimeZone})"
 msgstr ""
 
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Clinical"
+msgstr ""
+
 #: src/features/audit/ActionFilter.tsx
 #: src/features/clinical-summary/ClinicalSummary.tsx
 msgid "Clinical summary"
@@ -1530,6 +1530,10 @@ msgstr ""
 #: src/design-system/components/sheet.tsx
 #: src/design-system/components/toast.tsx
 msgid "Close"
+msgstr ""
+
+#: src/design-system/patterns/app-shell.tsx
+msgid "Collapse menu"
 msgstr ""
 
 #: src/features/patients/form/use-patient-form.ts
@@ -2285,6 +2289,10 @@ msgstr ""
 msgid "Everyone on your staff is already a practitioner."
 msgstr ""
 
+#: src/design-system/patterns/app-shell.tsx
+msgid "Expand menu"
+msgstr ""
+
 #: src/features/staff/invitations/InvitationsPage.tsx
 #: src/features/staff/invitations/InvitationStatusPill.tsx
 msgid "Expired"
@@ -2520,12 +2528,12 @@ msgstr ""
 msgid "Here is where your day at the clinic will start."
 msgstr ""
 
-#: src/features/clinical-summary/ClinicalSummary.tsx
-msgid "Hide conditions, medications and history"
+#: src/design-system/components/text-fields.tsx
+msgid "Hide <0>password</0>"
 msgstr ""
 
-#: src/design-system/components/text-fields.tsx
-msgid "Hide password"
+#: src/features/clinical-summary/ClinicalSummary.tsx
+msgid "Hide conditions, medications and history"
 msgstr ""
 
 #: src/features/consultations/lists/PastConsultations.tsx
@@ -2617,6 +2625,10 @@ msgstr ""
 #: src/design-system/components/alert.tsx
 #: src/design-system/components/toast.tsx
 msgid "Information"
+msgstr ""
+
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Insights"
 msgstr ""
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
@@ -2996,6 +3008,10 @@ msgstr ""
 msgid "Male"
 msgstr ""
 
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Management"
+msgstr ""
+
 #: src/features/appointments/actions/use-status-actions.tsx
 msgid "Mark {askedName} as a no-show?"
 msgstr ""
@@ -3051,10 +3067,6 @@ msgstr ""
 
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Medicines are printed in this order. Drug names are not checked against the patient’s allergies."
-msgstr ""
-
-#: src/design-system/patterns/app-shell.tsx
-msgid "Menu"
 msgstr ""
 
 #: src/features/prescriptions/sharing/EmailDialog.tsx
@@ -3888,6 +3900,10 @@ msgstr ""
 #: src/features/consultations/record/ChangedElsewhere.tsx
 #: src/features/consultations/record/RecordSections.tsx
 msgid "Plan"
+msgstr ""
+
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Platform"
 msgstr ""
 
 #: src/features/admin/users/UserDetailPage.tsx
@@ -4724,6 +4740,10 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+#: src/design-system/components/text-fields.tsx
+msgid "Show <0>password</0>"
+msgstr ""
+
 #: src/features/audit/AccessHistory.tsx
 msgid "Show access history"
 msgstr ""
@@ -4758,10 +4778,6 @@ msgstr ""
 
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Show open invitations"
-msgstr ""
-
-#: src/design-system/components/text-fields.tsx
-msgid "Show password"
 msgstr ""
 
 #: src/features/consultations/lists/PastConsultations.tsx

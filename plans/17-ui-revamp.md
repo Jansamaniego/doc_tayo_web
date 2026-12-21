@@ -1,6 +1,6 @@
 # Phase 17: UI revamp
 
-Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1 built** (2026-12-22, see "As Built" at the end); P2 to P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
+Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1 and P2 built** (2026-12-22, see "As Built" at the end); P3 to P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
 
 Date: 2026-12-21.
 
@@ -351,10 +351,10 @@ Micro-interactions (all CSS, no library):
 - Buttons: background change on hover; a 1 px press-down on active.
 - Cards that are links: border to `primary` and `shadow-1` on hover.
 - Sidebar item: the active bar slides in (transform, 200 ms).
-- Skeletons: a slow shimmer (1.5 s). Under reduced motion it is a still grey block.
+- Skeletons: a slow pulse (`animate-pulse`). Under reduced motion it is a still grey block.
 - Toasts and dialogs: fade and rise 8 px.
 
-The existing global `prefers-reduced-motion` rule turns all of these off. Nothing moves on its own except the skeleton shimmer, and that stops under reduced motion.
+The existing global `prefers-reduced-motion` rule turns all of these off. Nothing moves on its own except the skeleton pulse, and that stops under reduced motion.
 
 ### 2.7 Shape, avatars and icons
 
@@ -370,15 +370,17 @@ The existing global `prefers-reduced-motion` rule turns all of these off. Nothin
 - Three groups with small headings: **Clinical** (Appointments, Consultations, Patients, My schedule), **Management** (Practitioners, Staff, Clinic), **Insights** (Reports, Audit log). Home sits above the groups.
 - The active item keeps the 4 px left bar, `bg-selected` and bold text, plus `aria-current="page"`. The bar slides in.
 - Role-aware as today: items come from `GET /me` permissions. An empty group is hidden with its heading.
-- Collapse (Q2, decided): a **narrow mode with icon and short label** (72 px wide, label under the icon at `text-small`), not icon only. It is toggled by a "Collapse menu" button with visible text. The choice is kept in `src/lib/preferences.ts`.
+- Collapse (Q2, decided): a **narrow mode with icon and label** (128 px wide, the label under the icon at `text-small`, never wrapped), not icon only. It is toggled by a "Collapse menu" / "Expand menu" button with visible text. The choice is kept in `src/lib/preferences.ts` (`sidebarCollapsed`). With no choice made, tablets start narrow and desktops open.
+- The side bar stays in place while the page scrolls (`sticky`, full height).
+- Tablets use the same side bar, so the tablet "Menu" sheet is gone.
 
 **Top bar:**
 
 - One row at every width, 56 px. Clinic switcher on the left; user menu on the right.
-- User menu: avatar + first name + chevron on one line. On phones, avatar + chevron with the name in the menu header.
+- User menu: avatar + name + chevron on one line; a long name is cut with an ellipsis. On phones, avatar + chevron only: the name is still read out, and it heads the open menu.
 - The menu holds My account, Switch clinic (if more than one), and Sign out.
 
-**Phone tab bar:** four tabs plus "More", picked from the permitted items in group order. Labels use `text-small` and never wrap; "More" always fits at 320 px.
+**Phone tab bar:** at most four tabs: with more than four permitted items, the first three in group order plus "More". The tabs share the width equally. Labels use `text-small` and never wrap; all four fit at 320 px.
 
 ---
 
@@ -392,28 +394,28 @@ The existing global `prefers-reduced-motion` rule turns all of these off. Nothin
 | `AppButtonLink` | `src/lib/app-link.tsx` | Router link styled as a button | Keep one: route `Button asChild` through it | **Merge** |
 | Card | `components/card.tsx` | Exists, mostly unused | Becomes the only card; `CardHeader` with action; `interactive` variant | – |
 | Hand-written cards | 39 places | Mixed padding and shadow | Replace with `Card` | **Remove** |
-| PageHeader | `patterns/page-header.tsx` | Unused | Title, optional lead line, back link, primary action right, "More" menu; stacks on phones | – |
+| PageHeader | `patterns/page-header.tsx` | Unused | Title, optional lead line, back link, details, primary action right, "More" menu; stacks on phones. Breadcrumbs removed | – |
 | `PageLayout` | new, `patterns/page-layout.tsx` | – | Width, padding, section gap | **New** |
 | `FilterBar` | new, `patterns/filter-bar.tsx` | – | One row of filters aligned at the top; count and help below | **New** |
-| DataTable | `components/data-table.tsx` | Cards below md; `unbroken()` headers | Column `kind` (`text`, `date`, `time`, `number`, `status`, `email`, `actions`) sets wrapping and alignment | – |
+| DataTable | `components/data-table.tsx` | Cards below md; `unbroken()` headers | Column `kind` (`text`, `date`, `time`, `number`, `status`) sets wrapping and alignment; `EmailText` breaks an email only after `@` and `.` | – |
 | Pagination | `components/pagination.tsx` | Ragged | Left: "Showing 1–20 of 134". Right: Per page, Previous, Next on one line | – |
 | StatusPill | `components/badge.tsx` | 5 tones + icon | Reads `status-tones.ts` | – |
 | 7 status pill files | features | Each maps its own | One `StatusPill kind=… status=…` | **Merge** |
 | DetailRow | `patterns/detail-row.tsx` | `sm:w-48` | One width token | – |
 | Account's private row | `features/account/AccountPage.tsx` | `sm:w-40` | Use `DetailRow` | **Remove** |
 | Avatar | `patterns/avatar.tsx` | One colour, 40 px | Three tints by id hash; three sizes | – |
-| EmptyState | `components/state-views.tsx` | Inbox icon | Small inline SVG per topic (calendar, person, chart, list) in teal and green, a title, a warm line, one action | – |
+| EmptyState | `components/state-views.tsx` | Inbox icon | A `topic` icon (calendar, people, chart, document, search, list) in a teal circle, a title, a warm line, one action | – |
 | LoadingState | `components/state-views.tsx` | Spinner, skeleton after 1 s | Skeleton shaped like the page (`list`, `record`, `form`) from the start; spinner only inside buttons | – |
 | ErrorState | `components/state-views.tsx` | Text + retry | Same, with an illustration and the request id line kept | – |
 | Dialog | `components/dialog.tsx` | Whole dialog scrolls | Header and footer fixed, body scrolls; title and Close on one line | – |
 | Sheet | `components/sheet.tsx` | Used for tablet menu | Tablet menu goes away; sheet stays for "More" and filters on phones | – |
-| Tabs | `components/tabs.tsx` | Wrap on phones | Scroll sideways on phones with a fade edge; the active tab scrolls into view | – |
+| Tabs | `components/tabs.tsx` | Wrap on phones | Scroll sideways on phones, never wrap; `LinkTabs` for sections that are pages (Clinic, Staff, Reports) | – |
 | PasswordField | `components/text-fields.tsx` | "Show password" button under the field | Toggle inside the field on the right, a text button "Show" / "Hide", 44 px | – |
 | Field | `components/field.tsx` | Label, hint, error | Inline check on blur for format errors (email, phone); unchanged rules | – |
 | Toast | `components/toast.tsx` | Confirmations only | Motion only | – |
 | Tooltip | `components/tooltip.tsx` | Never the only source | No change | – |
 | Stepper | `components/stepper.tsx` | – | Spacing tokens only | – |
-| App shell | `patterns/app-shell.tsx` | Flat sidebar, tablet sheet | Groups, brand row, collapse, one-row top bar, tab bar fix | – |
+| App shell | `patterns/app-shell.tsx` | Flat sidebar, tablet sheet | Groups, brand row, collapse, sticky side bar, one-row top bar, tab bar fix | – |
 | User menu | `patterns/user-menu.tsx` | Chevron wraps | One line; avatar | – |
 | Clinic switcher | `patterns/clinic-switcher.tsx` | – | Fits the 56 px bar | – |
 | Out-of-shell pages | `src/app/` not found, misconfigured, route error | Bare text | One `CenteredMessage` layout with illustration and a way back | **Merge** |
@@ -593,11 +595,12 @@ Each phase is its own branch and review. Each keeps `npm test`, lint, typecheck,
 
 R1 is the one visible change. It is a bug fix, so P1 ships it on its own with before-and-after screenshots.
 
-### P2: shared components and the shell
+### P2: shared components and the shell (built 2026-12-22)
 
 - `PageLayout`, `PageHeader` (rework), `FilterBar`, `Card`, `DataTable` column kinds, `Pagination`, `Dialog` fixed footer, `Tabs` scrolling, `PasswordField` toggle, `Avatar` tints, `EmptyState` illustrations, `LoadingState` skeletons, `CenteredMessage`.
 - Sidebar groups, brand row, collapse; one-row top bar; user menu; phone tab bar.
 - Stories for every new state; axe in each spec.
+- Built 2026-12-22. `PageLayout`, `FilterBar` and `CenteredMessage` exist but pages adopt them in P3 to P5.
 
 ### P3: Home, Appointments, Patients, Consultations, My schedule
 
@@ -656,7 +659,7 @@ Some requests in the brief conflict with rules already approved in `plans/02-des
 | # | Question | Decision (2026-12-21) |
 | --- | --- | --- |
 | Q1 | The brief asks for WCAG 2.1 AA and 40 px targets. The project already targets WCAG 2.2 AA, AAA body text and 44 px targets. | **Keep 2.2 AA, AAA body text and 44 px.** They are stricter, already tested, and the audience includes older staff on tablets. Every ratio in §2 meets them. |
-| Q2 | The brief asks for an icon-only collapsed sidebar with tooltips. Plan 02 turned that off: no icon-only buttons, and tooltips never hold the only label. | **Narrow mode with icon and short label under it (72 px).** It saves most of the width and keeps every item named. Icon-only would need a plan 02 change and an ADR. |
+| Q2 | The brief asks for an icon-only collapsed sidebar with tooltips. Plan 02 turned that off: no icon-only buttons, and tooltips never hold the only label. | **Narrow mode with icon and short label under it** (built at 128 px, see As Built P2). It saves most of the width and keeps every item named. Icon-only would need a plan 02 change and an ADR. |
 | Q3 | The brief lists a sign-up page. The app has no self-registration; accounts start from an invitation. | **No sign-up page.** Restyle the invitation and setup pages instead. Adding sign-up would be a backend and product change. |
 | Q4 | Home's "Up next" and "Today" need appointment data, which is a new request on Home. The brief also says no functional changes. | **Allow it**, through the existing `useDayAppointments` hook and endpoint. No new endpoint and no new data shape. Only roles that can already see appointments get it. Otherwise Home stays static. |
 | Q5 | The greeting needs a first name. There is no preferred-name field. | **Skip known titles** (Dr., Dra., Mr., Ms., Mrs.) and use the next word. Add a preferred-name field later as a backend change (§12 of `plan.md`). |
@@ -762,3 +765,52 @@ Checks run:
   - The failing test is `consultations.spec.ts` › "the nurse": "Past consultations" shows none. It fails the same way on the code before P1 (checked by running it on that commit), so it is not caused by P1. It is not investigated here.
 
 Not verified: Firefox and WebKit, the 820 px width, and most pages in the browser (see §2.4).
+
+### P2 (2026-12-22)
+
+What was built:
+
+- **Card:** padding from the layout tokens (`px-card md:px-card-wide`); a `padded` prop; a linked card shows a primary border on hover.
+- **PageHeader:** `back`, `lead` and `details` replace the breadcrumbs. The title and actions share one row from `md` and stack on phones. The back link gets a 44 px target whatever link the page passes in.
+- **New patterns:** `PageLayout` (width `content`, `reading` or `form`, and the section gap), `FilterBar` (a labelled group, one row of filters aligned at the top, the count below it, announced politely) and `CenteredMessage` (icon, title, text, one way back).
+- **DataTable:** a column `kind` (`text`, `date`, `time`, `number`, `status`). Only `text` wraps; `number` aligns right with tabular figures. The same holds on phone cards. `EmailText` breaks an email only after `@` and `.`.
+- **Pagination:** "Showing …" on the left; Per page, Previous, the page and Next together on the right. Each group wraps only when the screen is narrower than it (it must, at 360 px).
+- **Dialog:** a fixed header (title and Close on one line) and footer; only the body scrolls.
+- **Tabs:** the row never wraps and scrolls sideways. `LinkTabs` is the same look for sections that are pages; Clinic, Staff and Reports use it through `renderRouterLink` (`src/lib/app-link.tsx`), which replaced three hand-written tab rows.
+- **PasswordField:** "Show" / "Hide" inside the field on the right, 44 px, `aria-pressed`.
+- **Avatar:** three tints picked from a hash of the id (the name if there is no id), so a rename keeps the colour; sizes `sm`, `md`, `lg`.
+- **EmptyState** takes a `topic`; **LoadingState** shows a page-shaped skeleton (`list`, `record`, `form`) from the start, and the text after 1 s.
+- **Shell:** sidebar groups (Clinical, Management, Insights, Platform), a brand row as tall as the top bar, a narrow labelled collapse kept in preferences (`sidebarCollapsed`), a sticky side bar, a one-row 56 px top bar, a one-line user menu, and at most 4 phone tabs. Tablets now use the narrow side bar; the tablet "Menu" sheet is gone.
+- **Lint:** Q12 is in: an `accent-*` or `surface-tint-*` class on a `Button` is an error. The hard-coded text rule now accepts text in an element inside `<Trans>`.
+
+Tests added (written first, seen failing):
+
+- `card.spec`, `nav-chrome.spec` (PageHeader, Avatar, UserMenu), `page-layout.spec`, `filter-bar.spec`, `centered-message.spec`, `data-table.spec` (kinds, `EmailText`), `pagination.spec` (one row, wrapping), `dialog.spec` (only the body scrolls), `navigation-bits.spec` (tab rows, `LinkTabs`), `text-fields.spec` (the toggle), `state-views.spec` (topics, skeleton shapes).
+- `app-shell.spec`: groups, hidden empty groups, the brand row, the one-row banner, the sticky side bar, the collapse toggle and the remembered choice, 4 phone tabs.
+- `routes.spec`: the real side bar groups, the brand, the collapse kept across a reload; the admin items behind "More".
+- `preferences.spec` (`sidebarCollapsed`) and `scripts/eslint-rules.spec.ts` (the `<Trans>` text rule, the accent-on-Button rule, the TV exemption).
+
+Deviations from the plan above:
+
+- **Narrow side bar is 128 px, not 72 px.** "Appointments" and "Consultations" do not fit under an icon in 72 px at the 16 px text floor, and labels never wrap.
+- **User menu shows the full name, not the first name.** It is cut with an ellipsis when long. On phones the name is screen-reader text in the trigger and heads the open menu, so the top bar stays one row at 320 px.
+- **Phone tab bar:** at most 4 tabs in all (3 plus "More" when there are more items), sharing the width, so every label fits at 320 px.
+- **EmptyState** uses lucide icons in a teal circle, not custom SVGs: no new artwork to maintain, and the same look.
+- **Skeletons** pulse (`animate-pulse`) instead of a 1.5 s shimmer: Tailwind's built-in needs no new keyframes.
+- **Tabs** have no fade edge and do not scroll the active tab into view: the scrolling row alone fixes the wrapping, and a fade would hide part of a label.
+- **The DataTable `email` and `actions` kinds** became the `EmailText` helper and the existing row actions: an email usually sits under a name, not in its own column.
+- **The password toggle's name is a Lingui message, not an `aria-label`.** `<Trans>Show <span className="sr-only">password</span></Trans>` reads "Show password". An `aria-label` named "Show password" made `getByLabel('Password')` match two elements, so the field no longer had a single "Password" label. The lint rule was changed to allow text in an element inside `<Trans>`.
+- **The clinic name in the top bar is not cut.** The existing spec requires it in full; it gets tight line height instead.
+
+Not done in P2, by design: pages adopt `PageLayout`, `FilterBar` and the column kinds in P3 and P4, and `CenteredMessage` in P5.
+
+Checks run:
+
+- `npm test`: 206 files, 3,159 specs pass. The Manila time-zone pass (`src/lib`, `src/test`): 247 pass.
+- `lint`, `format:check`, `typecheck` and `tokens:check` pass. Storybook builds, and axe passes on every story (232).
+- The startup JavaScript is 166.7 of 170 kB (165.8 after P1).
+- The Chromium e2e suite against the real API passes, except "the nurse opens an unsigned consultation", which also fails on the code before P1. Its first run found pages that scrolled sideways at 360 px (the pagination row did not wrap) and a 27 px back link; both were fixed, spec first.
+
+Risks:
+
+- **Tablet tables:** at 820 px the narrow side bar takes 128 px, so the Staff table scrolls sideways inside its box. P4 cuts the Staff columns.

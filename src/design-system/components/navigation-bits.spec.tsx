@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/render.tsx';
 
 import { Button } from './button.tsx';
 import { Stepper } from './stepper.tsx';
-import { Tabs } from './tabs.tsx';
+import { LinkTabs, Tabs } from './tabs.tsx';
 import { Tooltip } from './tooltip.tsx';
 
 describe('Tabs (sibling views only)', () => {
@@ -50,6 +50,74 @@ describe('Tabs (sibling views only)', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = render(<Harness />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('Tab rows on a phone (plans/17-ui-revamp.md R12)', () => {
+  it('never wrap: they scroll sideways', () => {
+    renderWithProviders(
+      <Tabs
+        label="Views"
+        value="a"
+        onValueChange={() => undefined}
+        tabs={[
+          { value: 'a', label: 'Appointments', content: null },
+          { value: 'b', label: 'Consultations', content: null },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('tablist')).toHaveClass('flex-nowrap', 'overflow-x-auto');
+    expect(screen.getByRole('tab', { name: 'Consultations' })).toHaveClass(
+      'whitespace-nowrap',
+      'shrink-0',
+    );
+  });
+});
+
+describe('LinkTabs (sections that are their own pages)', () => {
+  const items = [
+    { id: 'profile', label: 'Profile', href: '/clinic' },
+    { id: 'branches', label: 'Branches', href: '/clinic/branches' },
+  ];
+
+  it('is a labelled navigation of links with the current one marked', () => {
+    renderWithProviders(<LinkTabs label="Clinic sections" items={items} current="branches" />);
+    const nav = screen.getByRole('navigation', { name: 'Clinic sections' });
+    expect(nav).toHaveClass('flex-nowrap', 'overflow-x-auto');
+    expect(screen.getByRole('link', { name: 'Branches' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Profile' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveClass(
+      'min-h-target',
+      'whitespace-nowrap',
+    );
+  });
+
+  it('renders its links through the router when asked', () => {
+    renderWithProviders(
+      <LinkTabs
+        label="Clinic sections"
+        items={items}
+        current="profile"
+        renderLink={({ href, className, children, current }) => (
+          <a
+            href={href}
+            className={className}
+            data-router="yes"
+            aria-current={current ? 'page' : undefined}
+          >
+            {children}
+          </a>
+        )}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('data-router', 'yes');
+  });
+
+  it('has no accessibility violations', async () => {
+    const { container } = renderWithProviders(
+      <LinkTabs label="Clinic sections" items={items} current="profile" />,
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });

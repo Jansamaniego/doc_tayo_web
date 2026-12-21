@@ -131,6 +131,21 @@ describe('Dialog', () => {
     });
   });
 
+  it('keeps the title, Close and the footer in view while only the body scrolls (plans/17-ui-revamp.md R10)', async () => {
+    renderWithProviders(<DialogHarness />);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit branch' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveClass('overflow-hidden');
+    expect(dialog).not.toHaveClass('overflow-y-auto');
+    const body = screen.getByText('Form goes here.').closest('[data-dialog-body]');
+    expect(body).toHaveClass('overflow-y-auto', 'min-h-0', 'flex-1');
+    expect(body).not.toContainElement(screen.getByRole('button', { name: 'Save branch' }));
+    expect(body).not.toContainElement(screen.getByRole('button', { name: 'Close' }));
+    const header = screen.getByRole('heading', { name: 'Edit branch' }).parentElement;
+    expect(header).toHaveClass('items-center');
+    expect(header).toContainElement(screen.getByRole('button', { name: 'Close' }));
+  });
+
   it('has no accessibility violations', async () => {
     renderWithProviders(<DialogHarness />);
     await userEvent.click(screen.getByRole('button', { name: 'Edit branch' }));

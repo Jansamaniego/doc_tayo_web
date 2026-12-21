@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { useSession } from '@/api/session/session-store.ts';
-import { AppLink } from '@/lib/app-link.tsx';
-import { cn } from '@/lib/cn.ts';
+import { LinkTabs } from '@/design-system/components/tabs.tsx';
+import { renderRouterLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 
 /**
@@ -22,22 +22,11 @@ export function ClinicTabs({ current }: { current: 'profile' | 'branches' | 'ser
       : []),
   ];
   return (
-    <nav aria-label={t`Clinic sections`} className="flex flex-wrap gap-1 border-b-2 border-divider">
-      {tabs.map((tab) => (
-        <AppLink
-          key={tab.id}
-          href={tab.href}
-          aria-current={tab.id === current ? 'page' : undefined}
-          className={cn(
-            '-mb-0.5 inline-flex min-h-target items-center border-b-4 px-4 font-semibold no-underline hover:bg-hover',
-            tab.id === current
-              ? 'border-primary text-ink'
-              : 'border-transparent text-ink-secondary',
-          )}
-        >
-          {tab.label}
-        </AppLink>
-      ))}
-    </nav>
+    <LinkTabs
+      label={t`Clinic sections`}
+      items={tabs}
+      current={current}
+      renderLink={renderRouterLink}
+    />
   );
 }

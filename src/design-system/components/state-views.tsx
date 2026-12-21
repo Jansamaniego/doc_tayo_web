@@ -1,23 +1,48 @@
 import { useLingui } from '@lingui/react/macro';
-import { Inbox, TriangleAlert } from 'lucide-react';
+import {
+  CalendarDays,
+  ChartColumn,
+  FileText,
+  Inbox,
+  Search,
+  TriangleAlert,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/cn.ts';
 
 import { Button } from './button.tsx';
-import { Spinner } from './spinner.tsx';
+
+const TOPICS = {
+  calendar: CalendarDays,
+  people: Users,
+  chart: ChartColumn,
+  document: FileText,
+  search: Search,
+  list: Inbox,
+} as const;
 
 export interface EmptyStateProps {
   title: string;
   description?: string;
   /** Only pass an action the person is allowed to take. */
   action?: ReactNode;
+  /** The picture: what the empty place is for. Default `list`. */
+  topic?: keyof typeof TOPICS;
 }
 
-export function EmptyState({ title, description, action }: EmptyStateProps) {
+export function EmptyState({ title, description, action, topic = 'list' }: EmptyStateProps) {
+  const Icon = TOPICS[topic];
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-control px-6 py-12 text-center">
-      <Inbox aria-hidden="true" className="size-12 text-ink-muted" />
+      <span
+        data-illustration
+        aria-hidden="true"
+        className="inline-flex size-16 items-center justify-center rounded-full bg-accent-cool text-on-accent-cool"
+      >
+        <Icon aria-hidden="true" className="size-8" />
+      </span>
       <p className="text-h3 font-bold">{title}</p>
       {description && <p className="max-w-reading text-ink-secondary">{description}</p>}
       {action}
@@ -28,11 +53,54 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
 export interface LoadingStateProps {
   /** For example "Loading branches…". Always read out; shown after 1 second to avoid flicker. */
   label: string;
-  variant?: 'spinner' | 'skeleton';
+  /** The shape of what is coming: a list (default), a record or a form. */
+  variant?: 'list' | 'record' | 'form';
+  /** Rows of a list. */
   rows?: number;
 }
 
-export function LoadingState({ label, variant = 'spinner', rows = 3 }: LoadingStateProps) {
+const BLOCK = 'animate-pulse rounded-md bg-subtle';
+
+function Skeleton({
+  variant,
+  rows,
+}: {
+  variant: NonNullable<LoadingStateProps['variant']>;
+  rows: number;
+}) {
+  if (variant === 'record') {
+    return (
+      <div data-skeleton="record" aria-hidden="true" className="flex flex-col gap-4">
+        <div className={cn(BLOCK, 'h-10 w-2/3')} />
+        <div className={cn(BLOCK, 'h-6 w-1/3')} />
+        <div className={cn(BLOCK, 'h-40')} />
+        <div className={cn(BLOCK, 'h-28')} />
+      </div>
+    );
+  }
+  if (variant === 'form') {
+    return (
+      <div data-skeleton="form" aria-hidden="true" className="flex flex-col gap-6">
+        {Array.from({ length: 3 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-2">
+            <div className={cn(BLOCK, 'h-6 w-40')} />
+            <div className={cn(BLOCK, 'h-12')} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div data-skeleton="list" aria-hidden="true" className="flex flex-col gap-3">
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} data-testid="skeleton-row" className={cn(BLOCK, 'h-12')} />
+      ))}
+    </div>
+  );
+}
+
+/** The shape of the page while it loads (no spinner: that is for buttons). */
+export function LoadingState({ label, variant = 'list', rows = 3 }: LoadingStateProps) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -45,19 +113,8 @@ export function LoadingState({ label, variant = 'spinner', rows = 3 }: LoadingSt
 
   return (
     <div role="status" aria-busy="true" className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 text-ink-secondary">
-        <Spinner />
-        <span className={cn(!visible && 'sr-only')}>{label}</span>
-      </div>
-      {variant === 'skeleton' &&
-        Array.from({ length: rows }, (_, index) => (
-          <div
-            key={index}
-            data-testid="skeleton-row"
-            aria-hidden="true"
-            className="h-12 animate-pulse rounded-md bg-subtle"
-          />
-        ))}
+      <span className={cn('text-ink-secondary', !visible && 'sr-only')}>{label}</span>
+      <Skeleton variant={variant} rows={rows} />
     </div>
   );
 }

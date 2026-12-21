@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render.tsx';
 
 import { Button } from './button.tsx';
-import { DataTable, type Column } from './data-table.tsx';
+import { DataTable, EmailText, type Column } from './data-table.tsx';
 
 interface Branch {
   id: string;
@@ -143,6 +143,47 @@ describe('DataTable (table layout)', () => {
     });
   });
 
+  it('keeps dates, times, numbers and statuses on one line, and right-aligns numbers', () => {
+    interface Visit {
+      id: string;
+      when: string;
+      at: string;
+      count: number;
+      state: string;
+      note: string;
+    }
+    renderWithProviders(
+      <DataTable<Visit>
+        caption="Visits"
+        layout="table"
+        rowKey={(row) => row.id}
+        rows={[
+          {
+            id: '1',
+            when: 'Dec 21, 2026',
+            at: '9:00 AM',
+            count: 3,
+            state: 'Checked in',
+            note: 'Long text',
+          },
+        ]}
+        columns={[
+          { id: 'when', header: 'Date', kind: 'date', cell: (row) => row.when },
+          { id: 'at', header: 'Time', kind: 'time', cell: (row) => row.at },
+          { id: 'count', header: 'Visits', kind: 'number', cell: (row) => row.count },
+          { id: 'state', header: 'Status', kind: 'status', cell: (row) => row.state },
+          { id: 'note', header: 'Note', cell: (row) => row.note },
+        ]}
+      />,
+    );
+    for (const text of ['Dec 21, 2026', '9:00 AM', 'Checked in']) {
+      expect(screen.getByText(text)).toHaveClass('whitespace-nowrap');
+    }
+    expect(screen.getByText('3')).toHaveClass('whitespace-nowrap', 'num', 'justify-end');
+    expect(screen.getByRole('columnheader', { name: 'Visits' })).toHaveClass('text-right');
+    expect(screen.getByText('Long text')).not.toHaveClass('whitespace-nowrap');
+  });
+
   it('has no accessibility violations (plain, sorted, selected, with actions)', async () => {
     const { container } = renderTable({
       sort: { columnId: 'name', direction: 'ascending' },
@@ -236,5 +277,18 @@ describe('DataTable headings', () => {
     );
     expect(screen.getByRole('columnheader', { name: 'No-show rate' })).toBeInTheDocument();
     expect(screen.getByText('No-show')).toHaveClass('whitespace-nowrap');
+  });
+});
+
+describe('EmailText', () => {
+  it('breaks an address only after its @ and dots, never at a hyphen', () => {
+    const { container } = renderWithProviders(<EmailText email="clinic-admin@sunrise.test" />);
+    expect(container).toHaveTextContent('clinic-admin@sunrise.test');
+    expect(container.querySelectorAll('wbr')).toHaveLength(2);
+    const parts = [...container.querySelectorAll('span > span')].map((part) => part.textContent);
+    expect(parts).toEqual(['clinic-admin@', 'sunrise.', 'test']);
+    for (const part of container.querySelectorAll('span > span')) {
+      expect(part).toHaveClass('whitespace-nowrap');
+    }
   });
 });

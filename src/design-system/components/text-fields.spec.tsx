@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { axe } from 'vitest-axe';
@@ -92,6 +92,20 @@ describe('PasswordField', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  it('puts a short Show/Hide toggle inside the field, at least 44 px, still named for the password', () => {
+    renderWithProviders(<PasswordField label="Password" />);
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    // A short visible word; "password" is read out but not shown. The name comes from the text, not
+    // aria-label, so the button is never a second match for the field's label.
+    expect(toggle).not.toHaveAttribute('aria-label');
+    expect(within(toggle).getByText('password')).toHaveClass('sr-only');
+    expect(screen.getAllByLabelText(/password/i)).toHaveLength(1);
+    const box = screen.getByLabelText('Password').parentElement;
+    expect(box).toHaveClass('relative');
+    expect(box).toContainElement(toggle);
+    expect(toggle).toHaveClass('absolute', 'min-h-target', 'min-w-target');
   });
 
   it('keeps the typed value when toggling', async () => {

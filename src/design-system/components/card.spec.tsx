@@ -41,6 +41,34 @@ describe('Card', () => {
     expect(link).toHaveFocus();
   });
 
+  it('pads its parts with the card spacing tokens (16 px, 24 px from md)', () => {
+    render(
+      <Card>
+        <CardHeader title="Main branch" />
+        <CardBody>Quezon City</CardBody>
+        <CardFooter>Updated today</CardFooter>
+      </Card>,
+    );
+    const header = screen.getByRole('heading', { name: 'Main branch' }).parentElement;
+    expect(header).toHaveClass('px-card', 'md:px-card-wide', 'pt-card', 'md:pt-card-wide');
+    expect(screen.getByText('Quezon City')).toHaveClass('px-card', 'md:px-card-wide');
+    expect(screen.getByText('Updated today')).toHaveClass('px-card', 'md:px-card-wide');
+  });
+
+  it('can be a plain padded box, for content that has no header', () => {
+    render(<Card padded>Plain content</Card>);
+    expect(screen.getByText('Plain content')).toHaveClass('p-card', 'md:p-card-wide');
+  });
+
+  it('a linked card answers hover with a primary border, not only a colour change of the fill', () => {
+    render(
+      <Card href="/branches/1">
+        <CardHeader title="Main branch" />
+      </Card>,
+    );
+    expect(screen.getByRole('link')).toHaveClass('hover:border-primary');
+  });
+
   it('has no accessibility violations (plain and linked)', async () => {
     const { container } = render(
       <>

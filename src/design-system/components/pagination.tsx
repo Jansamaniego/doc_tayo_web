@@ -2,6 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useId } from 'react';
 
+import { cn } from '@/lib/cn.ts';
+
 import { Button } from './button.tsx';
 import { controlClass } from './field.tsx';
 
@@ -40,48 +42,50 @@ export function Pagination({
     : [...pageSizeOptions, pageSize].sort((a, b) => a - b);
   return (
     <nav aria-label={t`Pagination`} className="flex flex-wrap items-center justify-between gap-4">
-      <p className="text-ink-secondary">{t`Showing ${from} to ${to} of ${totalItems}`}</p>
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="secondary"
-          icon={<ChevronLeft className="size-5" />}
-          disabled={page <= 1}
-          onClick={() => {
-            onPageChange(page - 1);
-          }}
-        >
-          {t`Previous`}
-        </Button>
-        <span className="font-semibold">{t`Page ${page} of ${totalPages}`}</span>
-        <Button
-          variant="secondary"
-          icon={<ChevronRight className="size-5" />}
-          disabled={page >= totalPages}
-          onClick={() => {
-            onPageChange(page + 1);
-          }}
-        >
-          {t`Next`}
-        </Button>
-      </div>
-      <div className="flex items-center gap-3">
-        <label htmlFor={selectId} className="font-semibold">
-          {t`Per page`}
-        </label>
-        <select
-          id={selectId}
-          value={pageSize}
-          onChange={(event) => {
-            onPageSizeChange(Number(event.target.value));
-          }}
-          className={controlClass()}
-        >
-          {sizes.map((size) => (
-            <option key={size} value={size}>
-              {size}
-            </option>
-          ))}
-        </select>
+      <p className="num text-ink-secondary">{t`Showing ${from} to ${to} of ${totalItems}`}</p>
+      <div data-pagination-controls className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <label htmlFor={selectId} className="whitespace-nowrap font-semibold">
+            {t`Per page`}
+          </label>
+          <select
+            id={selectId}
+            value={pageSize}
+            onChange={(event) => {
+              onPageSizeChange(Number(event.target.value));
+            }}
+            className={cn(controlClass(), 'w-auto')}
+          >
+            {sizes.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="secondary"
+            icon={<ChevronLeft className="size-5" />}
+            disabled={page <= 1}
+            onClick={() => {
+              onPageChange(page - 1);
+            }}
+          >
+            {t`Previous`}
+          </Button>
+          <span className="whitespace-nowrap font-semibold">{t`Page ${page} of ${totalPages}`}</span>
+          <Button
+            variant="secondary"
+            icon={<ChevronRight className="size-5" />}
+            disabled={page >= totalPages}
+            onClick={() => {
+              onPageChange(page + 1);
+            }}
+          >
+            {t`Next`}
+          </Button>
+        </div>
       </div>
     </nav>
   );

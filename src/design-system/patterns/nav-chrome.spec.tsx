@@ -27,6 +27,46 @@ describe('Avatar', () => {
   });
 });
 
+describe('Avatar tints (plans/17-ui-revamp.md §2.7)', () => {
+  const TINTS = ['bg-accent-green', 'bg-accent-cool', 'bg-accent-warm'];
+  const tintOf = (element: HTMLElement): string | undefined =>
+    TINTS.find((tint) => element.classList.contains(tint));
+
+  it('takes one of three tints with its matching text colour', () => {
+    renderWithProviders(<Avatar name="Ana Cruz" id="user-1" />);
+    const avatar = screen.getByText('AC');
+    const tint = tintOf(avatar);
+    expect(tint).toBeDefined();
+    expect(avatar).toHaveClass(tint?.replace('bg-', 'text-on-') ?? 'missing');
+  });
+
+  it('keeps the same tint for the same person, even after a rename', () => {
+    const { rerender } = renderWithProviders(<Avatar name="Ana Cruz" id="user-7" />);
+    const before = tintOf(screen.getByText('AC'));
+    rerender(<Avatar name="Ana Reyes" id="user-7" />);
+    expect(tintOf(screen.getByText('AR'))).toBe(before);
+  });
+
+  it('spreads people over all three tints', () => {
+    const seen = new Set<string | undefined>();
+    for (let index = 0; index < 30; index += 1) {
+      const { unmount } = renderWithProviders(<Avatar name="Ana Cruz" id={`user-${index}`} />);
+      seen.add(tintOf(screen.getByText('AC')));
+      unmount();
+    }
+    expect([...seen].sort()).toEqual([...TINTS].sort());
+  });
+
+  it.each([
+    ['sm', 'size-8'],
+    ['md', 'size-10'],
+    ['lg', 'size-14'],
+  ] as const)('comes in size %s', (size, className) => {
+    renderWithProviders(<Avatar name="Ana Cruz" size={size} />);
+    expect(screen.getByText('AC')).toHaveClass(className);
+  });
+});
+
 describe('ClinicSwitcher', () => {
   const CLINICS = [
     { id: 'a', name: 'Sunrise Clinic', status: 'active' as const },
@@ -114,6 +154,36 @@ describe('UserMenu', () => {
     expect(handlers.onSignOut).toHaveBeenCalled();
   });
 
+  it('keeps the avatar, the name and the chevron on one line (plans/17-ui-revamp.md R11)', () => {
+    renderWithProviders(
+      <UserMenu
+        name="Dr. Olivia Owner"
+        onSignOut={() => undefined}
+        onSignOutEverywhere={() => undefined}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Dr. Olivia Owner' });
+    expect(button).toHaveClass('flex-nowrap', 'whitespace-nowrap');
+    expect(screen.getByText('Dr. Olivia Owner', { selector: 'button span' })).toHaveClass(
+      'truncate',
+    );
+  });
+
+  it('on a phone shows the avatar and the chevron, keeps the name for screen readers, and names the person at the top of the menu', async () => {
+    renderWithProviders(
+      <UserMenu
+        name="Dr. Olivia Owner"
+        onSignOut={() => undefined}
+        onSignOutEverywhere={() => undefined}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Dr. Olivia Owner' });
+    expect(within(button).getByText('Dr. Olivia Owner')).toHaveClass('sr-only', 'sm:not-sr-only');
+    await userEvent.click(button);
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText('Dr. Olivia Owner')).toBeInTheDocument();
+  });
+
   it('works from the keyboard and returns focus to its button', async () => {
     renderWithProviders(
       <UserMenu
@@ -154,19 +224,34 @@ describe('PageHeader', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Branches' })).toBeInTheDocument();
   });
 
-  it('shows a breadcrumb with the current page marked', () => {
+  it('puts a back link above the title, and a lead line and details under it (plans/17-ui-revamp.md §4)', () => {
     renderWithProviders(
       <PageHeader
-        title="Edit branch"
-        breadcrumbs={[{ label: 'Branches', href: '/branches' }, { label: 'Main' }]}
+        title="Pedro Bautista"
+        back={<a href="/patients">All patients</a>}
+        lead="Front desk and visits"
+        details={<span>P-000006</span>}
       />,
     );
-    const nav = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    expect(within(nav).getByRole('link', { name: 'Branches' })).toHaveAttribute(
-      'href',
-      '/branches',
+    const back = screen.getByRole('link', { name: 'All patients' });
+    const heading = screen.getByRole('heading', { level: 1, name: 'Pedro Bautista' });
+    expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Front desk and visits')).toBeInTheDocument();
+    expect(screen.getByText('P-000006')).toBeInTheDocument();
+  });
+
+  it('gives the back link a 44 px target, whatever link the page passes in', () => {
+    renderWithProviders(
+      <PageHeader title="Pedro Bautista" back={<a href="/patients">All patients</a>} />,
     );
-    expect(within(nav).getByText('Main')).toHaveAttribute('aria-current', 'page');
+    const wrapper = screen.getByRole('link', { name: 'All patients' }).parentElement;
+    expect(wrapper).toHaveClass('*:min-h-target', '*:inline-flex', '*:items-center');
+  });
+
+  it('keeps the title and the actions on one row from md, and stacks them on phones', () => {
+    renderWithProviders(<PageHeader title="Patients" primaryAction={<button>Register</button>} />);
+    const row = screen.getByRole('heading', { level: 1 }).closest('[data-page-header-row]');
+    expect(row).toHaveClass('flex-col', 'md:flex-row', 'md:items-start', 'md:justify-between');
   });
 
   it('has one primary action, and the others in a labelled "More actions" overflow', async () => {
@@ -196,7 +281,8 @@ describe('PageHeader', () => {
     const { container } = renderWithProviders(
       <PageHeader
         title="Edit branch"
-        breadcrumbs={[{ label: 'Branches', href: '/branches' }, { label: 'Main' }]}
+        back={<a href="/branches">All branches</a>}
+        lead="Main branch"
         primaryAction={<button>Save</button>}
         moreActions={[{ label: 'Archive', onSelect: () => undefined }]}
       />,

@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import type { AnchorHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/lib/cn.ts';
 
@@ -23,4 +23,12 @@ export function TextLink({ standalone = false, className, children, ...props }: 
       {standalone && <ArrowRight aria-hidden="true" className="size-5" />}
     </a>
   );
+}
+
+/** What a navigation component passes to `renderLink`, so the app can render links through its router. */
+export interface RenderLinkProps {
+  href: string;
+  className: string;
+  children: ReactNode;
+  current: boolean;
 }

@@ -72,6 +72,29 @@ describe('Pagination (the API meta: page, pageSize, totalItems, totalPages)', ()
     expect(screen.getByRole('button', { name: 'Next' }).className).toContain('min-h-control-md');
   });
 
+  it('keeps "Per page", Previous, the page and Next together on one row, none of them wrapping', () => {
+    renderPagination();
+    const controls = screen
+      .getByRole('button', { name: 'Previous' })
+      .closest('[data-pagination-controls]');
+    expect(controls).not.toBeNull();
+    expect(controls).toContainElement(screen.getByLabelText('Per page'));
+    expect(controls).toContainElement(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Per page')).toHaveClass('whitespace-nowrap');
+    expect(screen.getByText('Page 2 of 7')).toHaveClass('whitespace-nowrap');
+    expect(screen.getByText('Showing 21 to 40 of 132')).toHaveClass('num');
+  });
+
+  it('lets the controls wrap when the screen is narrower than the row (reflow at 320 px)', () => {
+    renderPagination();
+    const controls = screen
+      .getByRole('button', { name: 'Previous' })
+      .closest('[data-pagination-controls]');
+    expect(controls).toHaveClass('flex-wrap');
+    expect(screen.getByRole('button', { name: 'Previous' }).parentElement).toHaveClass('flex-wrap');
+    expect(screen.getByLabelText('Per page').parentElement).toHaveClass('flex-wrap');
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = renderPagination();
     expect(await axe(container)).toHaveNoViolations();

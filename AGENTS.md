@@ -57,7 +57,9 @@ tests/e2e/          Playwright, <feature>.spec.ts
   `z.optional(z.string())`, `z.string().check(z.minLength(1))`. Code that runs before the first screen
   uses plain checks (`src/lib/guards.ts`), never zod: it would join the startup JavaScript.
 - No `dangerouslySetInnerHTML`. No hard-coded text in JSX: use `<Trans>` / `` t`...` `` (Lingui) and run
-  `npm run i18n:extract`. Brand names are not translated.
+  `npm run i18n:extract`. Brand names are not translated. Text in an element inside `<Trans>` is allowed (it is
+  part of the message: `<Trans>Show <span className="sr-only">password</span></Trans>`).
+- No `accent-*` or `surface-tint-*` class on a `Button`: accents are decoration only.
 - The design system must not import from features, api, routes or app.
 - Spacing stays on the 4 px base, 8 px rhythm: no `5`, `7`, `9`, `10`, `11` steps, no half steps in padding or
   gaps, no arbitrary values (`p-[13px]`). Use `1, 2, 3, 4, 6, 8, 12, 16` or the layout tokens (`px-page-x`,
@@ -92,6 +94,12 @@ tests/e2e/          Playwright, <feature>.spec.ts
   icon-only buttons (a visible label is required), 44 px targets. Every component has a `*.spec.tsx` (with axe) and
   a `*.stories.tsx` showing every state; `stories.spec.tsx` runs axe over every story. Merge classes with `cn()` from
   `@/lib/cn.ts` (it knows our type scale: plain `twMerge` drops colours next to `text-body-lg`).
+- **Pages** (Phase 17): `PageLayout width="content|reading|form"` sets the width and section gap; `PageHeader`
+  takes `title`, `back`, `lead`, `details`, `primaryAction`, `moreActions` (no breadcrumbs); filters go in one
+  `FilterBar` with the count as its `summary`. `DataTable` columns set a `kind` (`date`, `time`, `number`, `status`
+  never wrap; numbers align right); show an email with `EmailText`. Sections that are pages use `LinkTabs` with
+  `renderLink={renderRouterLink}` (`src/lib/app-link.tsx`). `LoadingState variant` is `list` (default), `record`
+  or `form`; `EmptyState` takes a `topic` icon.
 - **Nothing may inject styles at runtime** (the CSP has no `'unsafe-inline'`): no Sonner, no CSS-in-JS. Radix's scroll lock does, so the build aliases `react-remove-scroll` to `src/design-system/scroll-lock.tsx`; keep that alias in `vite.config.ts`, `vitest.config.ts` and `.storybook/main.ts`. Toasts are
   `notify.success/info` only, for confirmations; errors and actions stay on the page until dismissed.
 - A long form on its own page renders `<LeaveGuard>` (`src/lib/leave-guard.tsx`), which asks before its typed input is lost.

@@ -1,4 +1,4 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { Search, X } from 'lucide-react';
 import {
   useEffect,
@@ -111,22 +111,34 @@ export function PasswordField({
     <Field label={label} hint={hint} error={error} optional={optional}>
       {(control) => (
         <>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="relative">
             <input
               {...control}
               {...input}
               type={shown ? 'text' : 'password'}
-              className={cn(controlClass({ invalid: !!error }), 'min-w-48 flex-1', className)}
+              className={cn(controlClass({ invalid: !!error }), 'pr-24', className)}
             />
-            <Button
-              variant="secondary"
+            {/* Inside the field: a short visible word. Its name says what it shows, from its own text
+                (not aria-label, which would make it a second match for the field's label). One
+                message each, so a translation can reorder the words. */}
+            <button
+              type="button"
               aria-pressed={shown}
               onClick={() => {
                 setShown((current) => !current);
               }}
+              className="absolute inset-y-0.5 right-0.5 min-h-target min-w-target rounded-md px-3 font-semibold text-link hover:bg-hover"
             >
-              {shown ? t`Hide password` : t`Show password`}
-            </Button>
+              {shown ? (
+                <Trans>
+                  Hide <span className="sr-only">password</span>
+                </Trans>
+              ) : (
+                <Trans>
+                  Show <span className="sr-only">password</span>
+                </Trans>
+              )}
+            </button>
           </div>
           {rules && (
             <ul className="flex flex-col gap-1 text-small">

@@ -1113,10 +1113,6 @@ msgstr "Branches"
 msgid "Brand name"
 msgstr "Brand name"
 
-#: src/design-system/patterns/page-header.tsx
-msgid "Breadcrumb"
-msgstr "Breadcrumb"
-
 #: src/features/consultations/vital-signs-display.ts
 msgid "Breathing rate"
 msgstr "Breathing rate"
@@ -1504,6 +1500,10 @@ msgstr "Clinic's time zone"
 msgid "Clinic's time zone ({clinicTimeZone})"
 msgstr "Clinic's time zone ({clinicTimeZone})"
 
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Clinical"
+msgstr "Clinical"
+
 #: src/features/audit/ActionFilter.tsx
 #: src/features/clinical-summary/ClinicalSummary.tsx
 msgid "Clinical summary"
@@ -1531,6 +1531,10 @@ msgstr "Clinics at a glance"
 #: src/design-system/components/toast.tsx
 msgid "Close"
 msgstr "Close"
+
+#: src/design-system/patterns/app-shell.tsx
+msgid "Collapse menu"
+msgstr "Collapse menu"
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "Complete the birth date with a real date, or leave it empty."
@@ -2285,6 +2289,10 @@ msgstr "Everyone at {name} loses access until you reactivate it."
 msgid "Everyone on your staff is already a practitioner."
 msgstr "Everyone on your staff is already a practitioner."
 
+#: src/design-system/patterns/app-shell.tsx
+msgid "Expand menu"
+msgstr "Expand menu"
+
 #: src/features/staff/invitations/InvitationsPage.tsx
 #: src/features/staff/invitations/InvitationStatusPill.tsx
 msgid "Expired"
@@ -2520,13 +2528,13 @@ msgstr "Height (cm)"
 msgid "Here is where your day at the clinic will start."
 msgstr "Here is where your day at the clinic will start."
 
+#: src/design-system/components/text-fields.tsx
+msgid "Hide <0>password</0>"
+msgstr "Hide <0>password</0>"
+
 #: src/features/clinical-summary/ClinicalSummary.tsx
 msgid "Hide conditions, medications and history"
 msgstr "Hide conditions, medications and history"
-
-#: src/design-system/components/text-fields.tsx
-msgid "Hide password"
-msgstr "Hide password"
 
 #: src/features/consultations/lists/PastConsultations.tsx
 msgid "Hide past consultations"
@@ -2618,6 +2626,10 @@ msgstr "Include medical records"
 #: src/design-system/components/toast.tsx
 msgid "Information"
 msgstr "Information"
+
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Insights"
+msgstr "Insights"
 
 #: src/features/clinical-summary/record/use-entry-forms.ts
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
@@ -2996,6 +3008,10 @@ msgstr "Make sure the name and time zone are right."
 msgid "Male"
 msgstr "Male"
 
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Management"
+msgstr "Management"
+
 #: src/features/appointments/actions/use-status-actions.tsx
 msgid "Mark {askedName} as a no-show?"
 msgstr "Mark {askedName} as a no-show?"
@@ -3052,10 +3068,6 @@ msgstr "Medicine {number}: {partLabel}"
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "Medicines are printed in this order. Drug names are not checked against the patient’s allergies."
 msgstr "Medicines are printed in this order. Drug names are not checked against the patient’s allergies."
-
-#: src/design-system/patterns/app-shell.tsx
-msgid "Menu"
-msgstr "Menu"
 
 #: src/features/prescriptions/sharing/EmailDialog.tsx
 msgid "Message"
@@ -3889,6 +3901,10 @@ msgstr "Place the stored signature"
 #: src/features/consultations/record/RecordSections.tsx
 msgid "Plan"
 msgstr "Plan"
+
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Platform"
+msgstr "Platform"
 
 #: src/features/admin/users/UserDetailPage.tsx
 #: src/features/admin/users/UsersListPage.tsx
@@ -4724,6 +4740,10 @@ msgstr "Share…"
 msgid "Show"
 msgstr "Show"
 
+#: src/design-system/components/text-fields.tsx
+msgid "Show <0>password</0>"
+msgstr "Show <0>password</0>"
+
 #: src/features/audit/AccessHistory.tsx
 msgid "Show access history"
 msgstr "Show access history"
@@ -4759,10 +4779,6 @@ msgstr "Show inactive services"
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Show open invitations"
 msgstr "Show open invitations"
-
-#: src/design-system/components/text-fields.tsx
-msgid "Show password"
-msgstr "Show password"
 
 #: src/features/consultations/lists/PastConsultations.tsx
 msgid "Show past consultations"

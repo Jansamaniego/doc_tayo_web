@@ -37,6 +37,14 @@ describe('preferences', () => {
     expect(readPreference('sharedComputer')).toBe(false);
   });
 
+  it('remembers whether the side bar is collapsed, and follows the screen until it is chosen', () => {
+    expect(readPreference('sidebarCollapsed')).toBeNull();
+    writePreference('sidebarCollapsed', true);
+    expect(readPreference('sidebarCollapsed')).toBe(true);
+    window.localStorage.setItem('doctayo.pref.sidebarCollapsed', JSON.stringify('yes'));
+    expect(readPreference('sidebarCollapsed')).toBeNull();
+  });
+
   it('survives storage that throws (private mode, blocked storage)', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('blocked');

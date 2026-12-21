@@ -12,10 +12,12 @@ import { forgetEmailToken } from '@/features/auth/fragment-token.ts';
 import { sessionStore, type SessionState } from '@/api/session/session-store.ts';
 import { SessionControllerProvider } from '@/features/auth/session-context.tsx';
 import { i18n } from '@/i18n/index.ts';
+import { readPreference } from '@/lib/preferences.ts';
 import { fakeController } from '@/test/fake-session.tsx';
 import { appointmentAnswer } from '@/test/appointments.ts';
 import { server } from '@/test/msw/server.ts';
 import { printDocument } from '@/test/prescription-print.ts';
+import { mockWideScreen } from '@/test/wide-screen.ts';
 
 import { createQueryClient } from './query-client.ts';
 import { createAppRouter } from './router.ts';
@@ -284,6 +286,69 @@ describe('app shell', () => {
   });
 });
 
+describe('side bar (plans/17-ui-revamp.md §2.8)', () => {
+  mockWideScreen();
+  const EVERYTHING = [
+    'appointments.read',
+    'encounters.read',
+    'patients.read',
+    'directory.read',
+    'members.read',
+    'reports.read',
+    'audit.read',
+    'tenant.read',
+  ];
+
+  it('lists Home first, then the Clinical, Management and Insights groups', async () => {
+    signedIn({ permissions: EVERYTHING, practitionerProfileId: 'p1' });
+    renderAt('/');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    const names = (list: HTMLElement) =>
+      within(list)
+        .getAllByRole('link')
+        .map((link) => link.textContent);
+    const [first] = within(nav).getAllByRole('list');
+    if (!first) throw new Error('no list in the navigation');
+    expect(names(first)).toEqual(['Home']);
+    expect(names(within(nav).getByRole('list', { name: 'Clinical' }))).toEqual([
+      'Appointments',
+      'Consultations',
+      'Patients',
+      'My schedule',
+    ]);
+    expect(names(within(nav).getByRole('list', { name: 'Management' }))).toEqual([
+      'Practitioners',
+      'Staff',
+      'Clinic',
+    ]);
+    expect(names(within(nav).getByRole('list', { name: 'Insights' }))).toEqual([
+      'Reports',
+      'Audit log',
+    ]);
+  });
+
+  it('shows the product name at the top of the side bar', async () => {
+    signedIn();
+    renderAt('/');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    const aside = nav.closest('aside');
+    if (!aside) throw new Error('no side bar');
+    expect(within(aside).getByText('DocTayo')).toBeInTheDocument();
+  });
+
+  it('remembers on this device that the side bar was collapsed', async () => {
+    signedIn();
+    const first = renderAt('/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Collapse menu' }));
+    expect(readPreference('sidebarCollapsed')).toBe(true);
+    first.unmount();
+    renderAt('/');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    expect(nav.closest('aside')).toHaveAttribute('data-collapsed', 'true');
+    window.localStorage.clear();
+  });
+});
+
 describe('platform admin tabs', () => {
   const API = 'http://localhost:3000/api/v1';
   const EMPTY_PAGE = { data: [], meta: { page: 1, pageSize: 20, totalItems: 0, totalPages: 0 } };
@@ -343,9 +408,16 @@ describe('platform admin tabs', () => {
     signedIn({ platformRole: 'platform_admin' });
     renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: /Welcome/ })).toBeInTheDocument();
+    // A phone shows four tabs at most: the rest are behind "More".
     const nav = screen.getByRole('navigation', { name: 'Main' });
+    await userEvent.click(within(nav).getByRole('button', { name: 'More' }));
+    const more = await screen.findByRole('dialog', { name: 'More' });
     for (const name of ['Home', 'Overview', 'Clinics', 'Users']) {
-      expect(within(nav).getByRole('link', { name })).toBeInTheDocument();
+      expect(
+        // The open sheet hides the tab bar from assistive technology, so look past that.
+        within(nav).queryByRole('link', { name, hidden: true }) ??
+          within(more).getByRole('link', { name }),
+      ).toBeInTheDocument();
     }
   });
 

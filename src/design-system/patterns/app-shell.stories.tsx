@@ -17,18 +17,33 @@ type Story = StoryObj;
 
 const ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: <Home />, href: '/' },
-  { id: 'patients', label: 'Patients', icon: <UserRound />, href: '/patients' },
-  { id: 'appointments', label: 'Appointments', icon: <Calendar />, href: '/appointments' },
-  { id: 'billing', label: 'Billing', icon: <ClipboardList />, href: '/billing' },
   {
+    id: 'appointments',
+    label: 'Appointments',
+    icon: <Calendar />,
+    href: '/appointments',
+    group: 'Clinical',
+  },
+  { id: 'patients', label: 'Patients', icon: <UserRound />, href: '/patients', group: 'Clinical' },
+  { id: 'billing', label: 'Billing', icon: <ClipboardList />, href: '/billing', group: 'Insights' },
+  {
+    group: 'Management',
     id: 'branches',
     label: 'Branches',
     icon: <Building2 />,
     href: '/branches',
     requires: 'branches.read',
   },
-  { id: 'staff', label: 'Staff', icon: <Users />, href: '/staff', requires: 'members.invite' },
   {
+    id: 'staff',
+    label: 'Staff',
+    icon: <Users />,
+    href: '/staff',
+    requires: 'members.invite',
+    group: 'Management',
+  },
+  {
+    group: 'Management',
     id: 'settings',
     label: 'Clinic settings',
     icon: <Settings />,
@@ -67,19 +82,25 @@ const user = (
 const page = (
   <PageHeader
     title="Branches"
-    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Branches' }]}
+    lead="Where your clinic sees patients."
     primaryAction={<Button>Add branch</Button>}
     moreActions={[{ label: 'Export list', onSelect: () => undefined }]}
   />
 );
 
-function shell(layout: 'desktop' | 'tablet' | 'mobile', permissions: string[]) {
+function shell(
+  layout: 'desktop' | 'tablet' | 'mobile',
+  permissions: string[],
+  sidebarCollapsed: boolean | null = null,
+) {
   return (
     <AppShell
       items={ITEMS}
       permissions={permissions}
       currentId="branches"
       layout={layout}
+      brand="DocTayo"
+      sidebarCollapsed={sidebarCollapsed}
       clinic={clinic}
       user={user}
     >
@@ -90,6 +111,8 @@ function shell(layout: 'desktop' | 'tablet' | 'mobile', permissions: string[]) {
 
 export const DesktopOwner: Story = { render: () => shell('desktop', OWNER) };
 export const DesktopReceptionist: Story = { render: () => shell('desktop', RECEPTIONIST) };
+export const DesktopCollapsed: Story = { render: () => shell('desktop', OWNER, true) };
 export const TabletOwner: Story = { render: () => shell('tablet', OWNER) };
+export const TabletOpened: Story = { render: () => shell('tablet', OWNER, false) };
 export const MobileOwner: Story = { render: () => shell('mobile', OWNER) };
 export const MobileReceptionist: Story = { render: () => shell('mobile', RECEPTIONIST) };

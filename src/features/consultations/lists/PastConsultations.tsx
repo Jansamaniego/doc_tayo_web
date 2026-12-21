@@ -29,7 +29,7 @@ function Entries({ patientId, encounterId }: { patientId: string; encounterId: s
 
   if (error) return <ErrorState {...error} />;
   if (loading || !history.data) {
-    return <LoadingState label={t`Loading consultations…`} variant="skeleton" />;
+    return <LoadingState label={t`Loading consultations…`} variant="list" />;
   }
   const { data: rows, meta } = history.data;
   // The open consultation is in the patient's history too: alone, it is no past one.

@@ -8,11 +8,42 @@ import { StatusPill } from './badge.tsx';
 import { EmptyState, ErrorState, LoadingState } from './state-views.tsx';
 import { useMediaQuery } from './use-media-query.ts';
 
+/**
+ * What a column holds decides how it wraps (plans/17-ui-revamp.md R6): dates, times, numbers and
+ * statuses stay on one line, numbers line up on the right, text takes the room that is left.
+ */
+export type ColumnKind = 'text' | 'date' | 'time' | 'number' | 'status';
+
 export interface Column<Row> {
   id: string;
   header: string;
   cell: (row: Row) => ReactNode;
   sortable?: boolean;
+  /** Default `text`. */
+  kind?: ColumnKind;
+}
+
+const CELL: Record<ColumnKind, string> = {
+  text: 'flex flex-wrap items-center gap-2',
+  date: 'flex items-center gap-2 whitespace-nowrap',
+  time: 'flex items-center gap-2 whitespace-nowrap',
+  status: 'flex items-center gap-2 whitespace-nowrap',
+  number: 'num flex items-center justify-end gap-2 whitespace-nowrap',
+};
+
+/** An email address that breaks only after its @ and dots, never at a hyphen ("clinic-|admin"). */
+export function EmailText({ email }: { email: string }) {
+  const parts = email.split(/(?<=[@.])/);
+  return (
+    <span>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && <wbr />}
+          <span className="whitespace-nowrap">{part}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
 }
 
 export interface Sort {
@@ -78,7 +109,7 @@ export function DataTable<Row>({
   const asTable = layout === 'table' || (layout === 'auto' && wide);
 
   if (error) return <ErrorState {...error} />;
-  if (loading) return <LoadingState label={loading} variant="skeleton" />;
+  if (loading) return <LoadingState label={loading} variant="list" />;
   if (rows.length === 0) return <>{empty ?? <EmptyState title={t`Nothing to show yet`} />}</>;
 
   const selectedPill = <StatusPill status="info">{t`Selected`}</StatusPill>;
@@ -99,7 +130,14 @@ export function DataTable<Row>({
               {columns.map((column) => (
                 <div key={column.id} className="flex flex-col">
                   <dt className="text-small text-ink-muted">{column.header}</dt>
-                  <dd className="font-semibold">{column.cell(row)}</dd>
+                  <dd
+                    className={cn(
+                      'font-semibold',
+                      column.kind && column.kind !== 'text' && 'whitespace-nowrap',
+                    )}
+                  >
+                    {column.cell(row)}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -139,7 +177,10 @@ export function DataTable<Row>({
                   key={column.id}
                   scope="col"
                   aria-sort={column.sortable ? (sorted ?? 'none') : undefined}
-                  className="px-4 py-2 text-label font-bold"
+                  className={cn(
+                    'px-4 py-2 text-label font-bold',
+                    column.kind === 'number' && 'text-right',
+                  )}
                 >
                   {column.sortable ? (
                     <button
@@ -181,7 +222,7 @@ export function DataTable<Row>({
               >
                 {columns.map((column, index) => (
                   <td key={column.id} className="px-4 py-3 align-middle">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className={CELL[column.kind ?? 'text']}>
                       {column.cell(row)}
                       {selected && index === 0 && selectedPill}
                     </div>

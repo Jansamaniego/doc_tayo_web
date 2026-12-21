@@ -4,15 +4,22 @@ export interface Preferences {
   /** "This is a shared computer": turns on the inactivity sign-out (plan.md §5.3.1). */
   sharedComputer: boolean;
   lastBranchId: string | null;
+  /** The side bar: collapsed or open; `null` follows the screen (plans/17-ui-revamp.md §2.8). */
+  sidebarCollapsed: boolean | null;
 }
 
 /** Whether a stored value has the preference's type: anything else reads as the default. */
 const checks: { [Key in keyof Preferences]: (value: unknown) => value is Preferences[Key] } = {
   sharedComputer: (value) => typeof value === 'boolean',
   lastBranchId: (value) => value === null || typeof value === 'string',
+  sidebarCollapsed: (value) => value === null || typeof value === 'boolean',
 };
 
-const defaults: Preferences = { sharedComputer: false, lastBranchId: null };
+const defaults: Preferences = {
+  sharedComputer: false,
+  lastBranchId: null,
+  sidebarCollapsed: null,
+};
 
 export type PreferenceKey = keyof Preferences;
 

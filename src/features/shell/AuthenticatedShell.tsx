@@ -22,32 +22,15 @@ import { isApiError, networkError, type ApiError } from '@/api/errors.ts';
 import { activeMembership, useSession } from '@/api/session/session-store.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { ConfirmDialog } from '@/design-system/components/confirm-dialog.tsx';
-import {
-  AppShell,
-  type NavItem,
-  type RenderLinkProps,
-} from '@/design-system/patterns/app-shell.tsx';
+import { AppShell, type NavItem } from '@/design-system/patterns/app-shell.tsx';
 import { ClinicSwitcher } from '@/design-system/patterns/clinic-switcher.tsx';
 import { UserMenu } from '@/design-system/patterns/user-menu.tsx';
 import { useSessionController } from '@/features/auth/session-context.tsx';
-import { useSpaClick } from '@/lib/app-link.tsx';
+import { renderRouterLink } from '@/lib/app-link.tsx';
+import { readPreference, writePreference } from '@/lib/preferences.ts';
 
 // A brand name is not translated.
 const PRODUCT_NAME = 'DocTayo';
-
-function RouterNavLink({ href, className, children, current }: RenderLinkProps) {
-  const onClick = useSpaClick({ href });
-  return (
-    <a
-      href={href}
-      className={className}
-      aria-current={current ? 'page' : undefined}
-      onClick={onClick}
-    >
-      {children}
-    </a>
-  );
-}
 
 /** The frame around every page inside a clinic: navigation, the clinic, and the person's menu. */
 export function AuthenticatedShell() {
@@ -76,6 +59,7 @@ export function AuthenticatedShell() {
           },
           {
             id: 'appointments',
+            group: t`Clinical`,
             label: t`Appointments`,
             icon: <CalendarDays aria-hidden="true" className="size-6" />,
             href: '/appointments',
@@ -83,6 +67,7 @@ export function AuthenticatedShell() {
           },
           {
             id: 'consultations',
+            group: t`Clinical`,
             label: t`Consultations`,
             icon: <ClipboardList aria-hidden="true" className="size-6" />,
             href: '/consultations',
@@ -90,6 +75,7 @@ export function AuthenticatedShell() {
           },
           {
             id: 'patients',
+            group: t`Clinical`,
             label: t`Patients`,
             icon: <ContactRound aria-hidden="true" className="size-6" />,
             href: '/patients',
@@ -97,6 +83,7 @@ export function AuthenticatedShell() {
           },
           {
             id: 'practitioners',
+            group: t`Management`,
             label: t`Practitioners`,
             icon: <Stethoscope aria-hidden="true" className="size-6" />,
             href: '/practitioners',
@@ -108,6 +95,7 @@ export function AuthenticatedShell() {
             ? [
                 {
                   id: 'my-schedule',
+                  group: t`Clinical`,
                   label: t`My schedule`,
                   icon: <CalendarClock aria-hidden="true" className="size-6" />,
                   href: `/practitioners/${session.practitionerProfileId}`,
@@ -117,6 +105,7 @@ export function AuthenticatedShell() {
             : []),
           {
             id: 'staff',
+            group: t`Management`,
             label: t`Staff`,
             icon: <UsersRound aria-hidden="true" className="size-6" />,
             href: '/staff',
@@ -124,6 +113,7 @@ export function AuthenticatedShell() {
           },
           {
             id: 'reports',
+            group: t`Insights`,
             label: t`Reports`,
             icon: <ChartColumn aria-hidden="true" className="size-6" />,
             href: '/reports',
@@ -131,6 +121,7 @@ export function AuthenticatedShell() {
           },
           {
             id: 'audit-log',
+            group: t`Insights`,
             label: t`Audit log`,
             icon: <ScrollText aria-hidden="true" className="size-6" />,
             href: '/audit-log',
@@ -138,6 +129,7 @@ export function AuthenticatedShell() {
           },
           {
             id: 'clinic',
+            group: t`Management`,
             label: t`Clinic`,
             icon: <Hospital aria-hidden="true" className="size-6" />,
             href: '/clinic',
@@ -149,18 +141,21 @@ export function AuthenticatedShell() {
       ? [
           {
             id: 'admin-overview',
+            group: t`Platform`,
             label: t`Overview`,
             icon: <LayoutDashboard aria-hidden="true" className="size-6" />,
             href: '/admin',
           },
           {
             id: 'admin-clinics',
+            group: t`Platform`,
             label: t`Clinics`,
             icon: <Building2 aria-hidden="true" className="size-6" />,
             href: '/admin/clinics',
           },
           {
             id: 'admin-users',
+            group: t`Platform`,
             label: t`Users`,
             icon: <Users aria-hidden="true" className="size-6" />,
             href: '/admin/users',
@@ -202,7 +197,12 @@ export function AuthenticatedShell() {
       items={items}
       permissions={session.permissions}
       currentId={currentId}
-      renderLink={(props) => <RouterNavLink {...props} />}
+      renderLink={renderRouterLink}
+      brand={PRODUCT_NAME}
+      sidebarCollapsed={readPreference('sidebarCollapsed')}
+      onSidebarCollapsedChange={(collapsed) => {
+        writePreference('sidebarCollapsed', collapsed);
+      }}
       clinic={
         membership ? (
           <ClinicSwitcher
@@ -224,6 +224,7 @@ export function AuthenticatedShell() {
       user={
         <UserMenu
           name={session.user.fullName}
+          userId={session.user.id}
           onAccount={() => {
             void router.navigate({ to: '/account' });
           }}

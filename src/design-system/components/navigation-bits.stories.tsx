@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { Button } from './button.tsx';
 import { Stepper } from './stepper.tsx';
-import { Tabs } from './tabs.tsx';
+import { LinkTabs, Tabs } from './tabs.tsx';
 import { Tooltip } from './tooltip.tsx';
 
 const meta: Meta = { title: 'Components/Tabs, stepper and tooltip' };
@@ -36,5 +36,19 @@ export const ExtraInformationTooltip: Story = {
         <Button variant="secondary">Open record</Button>
       </Tooltip>
     </div>
+  ),
+};
+
+export const SectionLinkTabs: Story = {
+  render: () => (
+    <LinkTabs
+      label="Report types"
+      current="consultations"
+      items={[
+        { id: 'appointments', label: 'Appointments', href: '#appointments' },
+        { id: 'consultations', label: 'Consultations', href: '#consultations' },
+        { id: 'patients', label: 'Patients', href: '#patients' },
+      ]}
+    />
   ),
 };

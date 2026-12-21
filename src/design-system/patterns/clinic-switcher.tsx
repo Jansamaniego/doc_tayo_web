@@ -26,7 +26,7 @@ export function ClinicSwitcher({ clinics, currentId, onSelect }: ClinicSwitcherP
   const name = current?.name ?? '';
   if (clinics.length <= 1) {
     return (
-      <span className="flex items-center gap-2 font-bold">
+      <span className="flex items-center gap-2 font-bold leading-tight">
         <Building2 aria-hidden="true" className="size-5" />
         {name}
       </span>

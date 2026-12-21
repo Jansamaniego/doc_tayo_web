@@ -2,7 +2,11 @@ import { useRouter } from '@tanstack/react-router';
 import type { MouseEvent, ReactNode } from 'react';
 
 import { Button } from '@/design-system/components/button.tsx';
-import { TextLink, type TextLinkProps } from '@/design-system/components/link.tsx';
+import {
+  TextLink,
+  type RenderLinkProps,
+  type TextLinkProps,
+} from '@/design-system/components/link.tsx';
 
 /**
  * A link that moves inside the app without reloading the page (a reload would sign the person in
@@ -54,3 +58,20 @@ export function AppButtonLink({
     </Button>
   );
 }
+
+/** A navigation link (side bar, tab row) that moves inside the app: pass it as `renderLink`. */
+export function RouterLink({ href, className, children, current }: RenderLinkProps) {
+  const onClick = useSpaClick({ href });
+  return (
+    <a
+      href={href}
+      className={className}
+      aria-current={current ? 'page' : undefined}
+      onClick={onClick}
+    >
+      {children}
+    </a>
+  );
+}
+
+export const renderRouterLink = (props: RenderLinkProps): ReactNode => <RouterLink {...props} />;

@@ -19,8 +19,9 @@ const RESTRICTED_GLOBALS = [
   },
 ];
 
+// Text anywhere inside <Trans> is part of its message (Lingui extracts "Show <0>password</0>").
 const JSX_TEXT_SELECTOR =
-  "JSXElement:not([openingElement.name.name='Trans']) > JSXText[value=/[A-Za-z]{2,}/]";
+  "JSXText[value=/[A-Za-z]{2,}/]:not(JSXElement[openingElement.name.name='Trans'] JSXText)";
 
 // Spacing scale (plans/17-ui-revamp.md §2.3): 4 px base, 8 px rhythm. Rejects off-rhythm steps
 // (5, 7, 9, 10, 11), half steps in padding and gaps, and arbitrary values. Half-step margins stay
@@ -34,7 +35,18 @@ const OFF_SCALE = [
 const SPACING_MESSAGE =
   'Off the spacing scale: use 1, 2, 3, 4, 6, 8, 12, 16 or a layout token such as p-card (plans/17-ui-revamp.md §2.3).';
 
+// Q12 of plans/17-ui-revamp.md: accents and tints are decoration, never an action or a status.
+const ACCENT_ON_BUTTON = String.raw`(?:^|[\s:])[a-z]+-(?:on-)?(?:accent|surface-tint)-`;
+const ACCENT_MESSAGE =
+  'No accent or tint colour on a Button: accents are decoration only (plans/17-ui-revamp.md Q12).';
+const BUTTON_CLASS = "JSXOpeningElement[name.name='Button'] JSXAttribute[name.name='className']";
+
 const BASE_SYNTAX = [
+  { selector: `${BUTTON_CLASS} Literal[value=/${ACCENT_ON_BUTTON}/]`, message: ACCENT_MESSAGE },
+  {
+    selector: `${BUTTON_CLASS} TemplateElement[value.raw=/${ACCENT_ON_BUTTON}/]`,
+    message: ACCENT_MESSAGE,
+  },
   {
     selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
     message: 'dangerouslySetInnerHTML is not allowed (XSS).',

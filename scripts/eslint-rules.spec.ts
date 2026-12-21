@@ -47,3 +47,51 @@ describe('the spacing lint rule', () => {
     ).toEqual([]);
   });
 }, 60_000);
+
+describe('the hard-coded text rule', () => {
+  async function textErrors(code: string) {
+    const [result] = await eslint.lintText(code, {
+      filePath: 'src/design-system/components/text-fields.tsx',
+    });
+    return (result?.messages ?? []).filter((message) => message.message.includes('hard-coded'));
+  }
+
+  it('rejects words outside <Trans>', async () => {
+    expect(await textErrors('export const a = <p>Show password</p>;\n')).toHaveLength(1);
+  });
+
+  it('accepts words inside <Trans>, also inside an element within it (one message, "Show <0>password</0>")', async () => {
+    expect(
+      await textErrors(
+        'import { Trans } from \'@lingui/react/macro\';\nexport const a = <Trans>Show <span className="sr-only">password</span></Trans>;\n',
+      ),
+    ).toEqual([]);
+  });
+}, 60_000);
+
+// Q12 of plans/17-ui-revamp.md: an accent or tint is decoration, never a button or a status.
+describe('the accent-on-Button rule', () => {
+  async function accentErrors(code: string) {
+    const [result] = await eslint.lintText(
+      `import { Button } from '@/design-system/components/button.tsx';\n${code}`,
+      { filePath: 'src/features/home/HomePage.tsx' },
+    );
+    return (result?.messages ?? []).filter((message) => message.message.includes('accent'));
+  }
+
+  it.each([
+    'export const a = <Button className="bg-accent-cool text-on-accent-cool" />;\n',
+    'export const a = <Button className={"md:bg-accent-warm"} />;\n',
+    'export const a = <Button className={`w-full bg-surface-tint-green`} />;\n',
+  ])('rejects an accent or tint class on a Button: %s', async (code) => {
+    expect(await accentErrors(code)).toHaveLength(1);
+  });
+
+  it('accepts an accent on other elements, and plain classes on a Button', async () => {
+    expect(
+      await accentErrors(
+        'export const a = <span className="bg-accent-cool text-on-accent-cool" />;\nexport const b = <Button className="w-full" />;\n',
+      ),
+    ).toEqual([]);
+  });
+}, 60_000);

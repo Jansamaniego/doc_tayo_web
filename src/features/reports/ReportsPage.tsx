@@ -6,10 +6,10 @@ import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
 import { Button } from '@/design-system/components/button.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
+import { LinkTabs } from '@/design-system/components/tabs.tsx';
 import { EmptyState, ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
-import { AppLink } from '@/lib/app-link.tsx';
-import { cn } from '@/lib/cn.ts';
+import { renderRouterLink } from '@/lib/app-link.tsx';
 import { todayInZone } from '@/lib/datetime/index.ts';
 import { comparePlainDates, formatPlainDate, formatPlainMonth } from '@/lib/datetime/plain-date.ts';
 import { saveBlob } from '@/lib/download.ts';
@@ -144,23 +144,12 @@ function ReportTabs({ current, search }: { current: ReportKind; search: ReportSe
     { id: 'patients', label: t`Patients` },
   ];
   return (
-    <nav aria-label={t`Report types`} className="flex flex-wrap gap-1 border-b-2 border-divider">
-      {tabs.map((tab) => (
-        <AppLink
-          key={tab.id}
-          href={`/reports/${tab.id}${kept && `?${kept}`}`}
-          aria-current={tab.id === current ? 'page' : undefined}
-          className={cn(
-            '-mb-0.5 inline-flex min-h-target items-center border-b-4 px-4 font-semibold no-underline hover:bg-hover',
-            tab.id === current
-              ? 'border-primary text-ink'
-              : 'border-transparent text-ink-secondary',
-          )}
-        >
-          {tab.label}
-        </AppLink>
-      ))}
-    </nav>
+    <LinkTabs
+      label={t`Report types`}
+      items={tabs.map((tab) => ({ ...tab, href: `/reports/${tab.id}${kept && `?${kept}`}` }))}
+      current={current}
+      renderLink={renderRouterLink}
+    />
   );
 }
 
