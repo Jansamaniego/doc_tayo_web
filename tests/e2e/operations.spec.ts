@@ -11,7 +11,7 @@ import {
 
 // Clinic operations against the real API (plans/13-operations.md, M33). Read-only: it uses the seed of
 // `npm run db:seed:dev`. Each account signs in once per run (the API allows 5 per 15 minutes). The audit
-// log and the access history are covered; the export is added with 13.5.
+// log and the access history are here; the export is in clinic-settings.spec.ts, which creates a clinic.
 test.describe.configure({ mode: 'serial' });
 
 const contexts: BrowserContext[] = [];
@@ -143,3 +143,31 @@ test("the owner asks for a patient's access history", async () => {
   );
   expect(scrollsSideways).toBe(false);
 });
+
+for (const [who, account] of [
+  ['reception', accounts.receptionist],
+  ['the doctor', accounts.doctor],
+] as const) {
+  test(`${who} has no Reports or Audit log, and "no access" for a typed address`, async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext(baseURL ? { baseURL } : {});
+    contexts.push(context);
+    const page = await context.newPage();
+    await watchCsp(page);
+    await page.goto('/login');
+    await page.getByLabel('Email').fill(account.email);
+    await page.getByLabel('Password').fill(account.password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+    const menu = page.getByRole('navigation', { name: 'Main' });
+    await expect(menu.getByRole('link', { name: 'Reports' })).toHaveCount(0);
+    await expect(menu.getByRole('link', { name: 'Audit log' })).toHaveCount(0);
+    await page.goto('/audit-log');
+    await expect(
+      page.getByRole('heading', { name: "You don't have access to this page" }),
+    ).toBeVisible();
+    await expectNoCspViolations(page);
+  });
+}

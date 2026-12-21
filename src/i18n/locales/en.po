@@ -180,6 +180,7 @@ msgstr "{fullName} will lose access to {clinicName} on their next request. Their
 msgid "{fullName} will lose access to {clinicName} on their next request. You cannot undo this here: to bring them back, invite them again."
 msgstr "{fullName} will lose access to {clinicName} on their next request. You cannot undo this here: to bring them back, invite them again."
 
+#: src/features/auth/countdown.ts
 #: src/lib/duration.ts
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# hour} other {# hours}}"
@@ -485,6 +486,10 @@ msgstr "A stored signature is needed to sign with this prescription. Store one, 
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "A week can have at most {most} blocks of hours. This one has {count}."
 msgstr "A week can have at most {most} blocks of hours. This one has {count}."
+
+#: src/features/clinic/export/ExportSection.tsx
+msgid "A ZIP file of spreadsheets with the clinic’s records. It can be downloaded three times a day."
+msgstr "A ZIP file of spreadsheets with the clinic’s records. It can be downloaded three times a day."
 
 #: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
 msgid "A4 (210 × 297 mm)"
@@ -1128,6 +1133,7 @@ msgstr "Busiest clinics today (sample)"
 #: src/features/appointments/form/BookingForm.tsx
 #: src/features/appointments/form/EditForm.tsx
 #: src/features/clinic/branches/BranchForm.tsx
+#: src/features/clinic/export/ExportDialog.tsx
 #: src/features/clinic/profile/ClinicProfileForm.tsx
 #: src/features/clinical-summary/record/EntryDialog.tsx
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
@@ -1710,6 +1716,7 @@ msgid "Current"
 msgstr "Current"
 
 #: src/features/account/change-password-form.tsx
+#: src/features/clinic/export/ExportDialog.tsx
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "Current password"
 msgstr "Current password"
@@ -1853,6 +1860,10 @@ msgstr "Does not contain your email address"
 msgid "Done"
 msgstr "Done"
 
+#: src/features/clinic/export/ExportDialog.tsx
+msgid "Download"
+msgstr "Download"
+
 #: src/features/reports/ReportsPage.tsx
 msgid "Download CSV"
 msgstr "Download CSV"
@@ -1861,6 +1872,14 @@ msgstr "Download CSV"
 #: src/features/prescriptions/sharing/SendPrescription.tsx
 msgid "Download PDF"
 msgstr "Download PDF"
+
+#: src/features/clinic/export/ExportDialog.tsx
+msgid "Download the clinic’s data"
+msgstr "Download the clinic’s data"
+
+#: src/features/clinic/export/ExportSection.tsx
+msgid "Download the clinic’s data…"
+msgstr "Download the clinic’s data…"
 
 #: src/features/prescriptions/print/SheetPage.tsx
 msgid "DRAFT – not a valid prescription"
@@ -2219,6 +2238,7 @@ msgstr "Enter your name."
 
 #: src/features/account/change-email-form.tsx
 #: src/features/auth/login-form.tsx
+#: src/features/clinic/export/ExportDialog.tsx
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "Enter your password."
 msgstr "Enter your password."
@@ -2589,6 +2609,10 @@ msgstr "In the patient’s own words. Saved as you type."
 #: src/features/services/list/ServicesPage.tsx
 msgid "Inactive"
 msgstr "Inactive"
+
+#: src/features/clinic/export/ExportDialog.tsx
+msgid "Include medical records"
+msgstr "Include medical records"
 
 #: src/design-system/components/alert.tsx
 #: src/design-system/components/toast.tsx
@@ -3948,6 +3972,10 @@ msgstr "PRC license number"
 msgid "PRC No. {prc}"
 msgstr "PRC No. {prc}"
 
+#: src/features/clinic/export/ExportDialog.tsx
+msgid "Preparing the file…"
+msgstr "Preparing the file…"
+
 #: src/features/prescription-public/SharedPrescriptionPage.tsx
 #: src/features/prescriptions/sharing/SendPrescription.tsx
 msgid "Preparing…"
@@ -5204,6 +5232,10 @@ msgstr "The clinic must keep at least one active owner."
 msgid "The clinic sends it with the prescription attached as a PDF."
 msgstr "The clinic sends it with the prescription attached as a PDF."
 
+#: src/features/clinic/export/ExportSection.tsx
+msgid "The clinic’s data"
+msgstr "The clinic’s data"
+
 #: src/features/clinical-summary/ClinicalSummary.tsx
 msgid "The clinical summary could not be loaded."
 msgstr "The clinical summary could not be loaded."
@@ -5228,6 +5260,14 @@ msgstr "The end date must be on or after the start date."
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
 msgid "The end must be after the start."
 msgstr "The end must be after the start."
+
+#: src/features/clinic/export/ExportDialog.tsx
+msgid "The file holds patients’ personal data: keep it somewhere safe. Every owner gets an email about each download."
+msgstr "The file holds patients’ personal data: keep it somewhere safe. Every owner gets an email about each download."
+
+#: src/features/clinic/export/ExportDialog.tsx
+msgid "The file was downloaded."
+msgstr "The file was downloaded."
 
 #: src/api/error-messages.ts
 msgid "The information could not be read. Please try again."
@@ -5255,6 +5295,7 @@ msgid "The Owner role is given from the person's page, not by invitation."
 msgstr "The Owner role is given from the person's page, not by invitation."
 
 #: src/api/error-messages.ts
+#: src/features/clinic/export/ExportDialog.tsx
 msgid "The password is incorrect."
 msgstr "The password is incorrect."
 

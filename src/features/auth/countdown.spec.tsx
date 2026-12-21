@@ -12,6 +12,9 @@ describe('formatWait (plain words for "please wait")', () => {
     [61, '2 minutes'],
     [120, '2 minutes'],
     [900, '15 minutes'],
+    [3600, '1 hour'],
+    [3601, '2 hours'],
+    [86400, '24 hours'],
     [0, '0 seconds'],
   ])('%i seconds is "%s"', (seconds, expected) => {
     expect(formatWait(seconds)).toBe(expected);

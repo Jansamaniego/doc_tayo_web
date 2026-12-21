@@ -1,8 +1,12 @@
 import { plural } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 
-/** "45 seconds", "2 minutes": plain words for how long to wait. Minutes round up. */
+/** "45 seconds", "2 minutes", "3 hours": plain words for how long to wait, rounded up. */
 export function formatWait(seconds: number): string {
+  if (seconds >= 3600) {
+    const hours = Math.ceil(seconds / 3600);
+    return plural(hours, { one: '# hour', other: '# hours' });
+  }
   if (seconds >= 60) {
     const minutes = Math.ceil(seconds / 60);
     return plural(minutes, { one: '# minute', other: '# minutes' });

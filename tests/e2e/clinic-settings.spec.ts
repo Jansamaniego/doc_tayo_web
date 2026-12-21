@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 import type { Browser, BrowserContext, Page } from '@playwright/test';
 
 import { accounts } from './fixtures/accounts.ts';
@@ -298,3 +300,30 @@ for (const width of [1280, 360]) {
     await checkPage(BRANCH);
   });
 }
+
+test('the owner downloads the clinic’s data, and the audit log records it', async () => {
+  await owner.setViewportSize({ width: 360, height: 800 });
+  await owner.goto('/clinic');
+  await owner.getByRole('button', { name: 'Download the clinic’s data…' }).click();
+  const dialog = owner.getByRole('dialog', { name: 'Download the clinic’s data' });
+  await expectNoAxeViolations(owner);
+  // A new owner holds no clinical role: there is no medical records box.
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+
+  await dialog.getByLabel('Current password').fill('not-the-password-at-all');
+  await dialog.getByRole('button', { name: 'Download' }).click();
+  await expect(dialog.getByText('The password is incorrect.')).toBeVisible();
+
+  await dialog.getByLabel('Current password').fill(OWNER_PASSWORD);
+  const downloading = owner.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download' }).click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toMatch(/^doctayo-export-.+-\d{4}-\d{2}-\d{2}\.zip$/);
+  expect((await readFile(await file.path())).subarray(0, 2).toString()).toBe('PK');
+  await expect(owner.getByText('The file was downloaded.', { exact: true })).toBeVisible();
+
+  await owner.goto('/audit-log');
+  await expect(
+    owner.getByRole('list', { name: 'Entries' }).getByText("Exported the clinic's data"),
+  ).toBeVisible();
+});

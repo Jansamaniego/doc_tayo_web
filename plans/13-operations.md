@@ -1,6 +1,6 @@
 # Phase 13: Clinic operations (reminders, reports, audit log, data export)
 
-Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 to 13.4 are built** (2026-12-21, see "As Built"); 13.5 is not, and M33 covers the reports, the audit log and the access history so far.
+Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **built** (13.0 to 13.5 and M33, 2026-12-21, see "As Built").
 
 Backend: **available** since 2026-12-18, backend Phase 6 (6.1 to 6.4). The guide is [docs/operations-integration.md](../docs/operations-integration.md). Shapes are in `docs/openapi.json` (tags `audit`, `reports`, `tenant`, `patients`, `appointments`). The contract is already synced (`npm run api:check` passes). Billing is **not planned** on the backend (postponed 2026-12-18), so master-plan Phase 12 waits.
 
@@ -54,8 +54,8 @@ The order follows the guide's part F. Each is usable on its own.
 | 13.2 Reports (built) | M29 | owner, clinic admin | `/reports`: appointments, consultations and patients; dates, grouping, branch; a table, a chart, CSV. |
 | 13.3 Audit log (built) | M30 | owner, clinic admin | `/audit-log`: filters, the list, **Load more**. |
 | 13.4 Access history (built) | M31 | owner, clinic admin | "Access history" on the patient page. |
-| 13.5 Data export | M32 | owner | "Download the clinic's data" on the Clinic page. |
-| End-to-end | M33 | | The real API, Chromium. |
+| 13.5 Data export (built) | M32 | owner | "Download the clinic's data" on the Clinic page. |
+| End-to-end (built) | M33 | | The real API, Chromium. |
 
 ### 13.0 Catch-up and budget room
 
@@ -106,11 +106,11 @@ The order follows the guide's part F. Each is usable on its own.
 
 ### M33: End-to-end (real API)
 
-Chromium, `tests/e2e/operations.spec.ts`, against a freshly seeded API. Sunrise is read; writes happen in a clinic the spec creates.
+Chromium, against a freshly seeded API. Sunrise is read; writes happen in a clinic the spec creates, or on a patient the spec registers.
 
-1. Sunrise as `owner@sunrise.test`: the reports show the seed's appointments; the audit log shows the seed's actions and **Load more**; a seeded patient's access history; reception and the doctor see no Reports or Audit log menu, and a typed `/audit-log` shows "no access".
-2. The created clinic as its owner: switch reminders on, then the patient opt-out, then reload and see both. Export without medical records: the ZIP starts with `PK` and has the header's name; a wrong password shows the field error.
-3. The export appears in the audit log as an entry.
+1. `operations.spec.ts`, Sunrise as `owner@sunrise.test`: the reports show the seed's appointments; the audit log shows entries and **Load more**; a seeded patient's access history. Reception and the doctor see no Reports or Audit log menu, and a typed `/audit-log` shows "no access".
+2. `clinic-settings.spec.ts`, the created clinic as its owner: reminders switched on and kept after a reload; a wrong password shows the field error; the export without medical records starts with `PK`, has the server's name and appears in the audit log. (A new owner holds no clinical role, so there is no medical records box.)
+3. `patient-registration.spec.ts`: the reminder opt-out, set and cleared, kept after a reload.
 
 **Not testable here:** a reminder email arriving (the API's job runs every 10 minutes, outside 9 PM to 7 AM).
 
@@ -118,12 +118,12 @@ Chromium, `tests/e2e/operations.spec.ts`, against a freshly seeded API. Sunrise 
 
 ```
 src/features/clinic/profile/RemindersSection.tsx       (13.1, built)
-src/features/clinic/export/ExportSection.tsx, ExportDialog.tsx   (13.5)
-src/features/clinic/api/export.ts                          (13.5)
+src/features/clinic/export/ExportSection.tsx, ExportDialog.tsx   (13.5, built)
+src/features/clinic/api/export.ts                          (13.5, built)
 src/features/reports/                                     (13.2, built) api/reports.ts, ReportsPage.tsx, ReportFilters.tsx, BarChart.tsx, csv.ts, period.ts, report-search.ts
 src/features/audit/                                       (13.3, 13.4 built) api/audit.ts, AuditLogPage.tsx, AuditEntry.tsx, ActionFilter.tsx, AccessHistory.tsx
 src/routes/_app/_clinic/reports.tsx, reports/{index,$report}.tsx, audit-log.tsx (built)
-tests/e2e/operations.spec.ts                              (M33; the reports, audit log and access history parts are built)
+tests/e2e/operations.spec.ts                              (M33; built; the export and the reminder writes are in clinic-settings.spec.ts and patient-registration.spec.ts)
 ```
 
 ## 6. Acceptance
@@ -237,3 +237,18 @@ Built as planned (OP-2, OP-3, the tests of M31), with these choices:
 Verified (2026-12-21): the new specs failed first, then passed; 199 Vitest files, 3010 specs (New York); the Manila pass of `lib`, `app`, `features/audit` and `features/patients`; typecheck, lint, format check, `i18n:extract` and `build` pass; startup JavaScript 165.6 kB of 170 kB. Chromium e2e against the real API on a throwaway database: `operations` (7 tests) and `patients` (9) pass.
 
 Not verified: Firefox, WebKit and the other e2e specs.
+
+### 13.5 Data export and the end of M33 (2026-12-21)
+
+Built as planned (OP-10, OP-11, Q76, the tests of M32), with these differences and choices:
+
+- **The dialog stays open while the file is prepared** (Close, Escape and Cancel do nothing then), so a file is never saved after the person has left.
+- **The password** is asked for on each opening, sent once, and dropped with the dialog; the request's cache entry has `gcTime: 0` and is never retried.
+- **The clinic** the dialog was opened for is sent with the request; a switch in another tab closes the dialog.
+- **`formatWait` now says hours** ("Please wait 2 hours…") from one hour up, because the export's limit is per day. The sign-in waits are shorter and read as before.
+- **A broken download** is reported as a connection failure and saves nothing.
+- **Files:** `features/clinic/export/*` (+ spec), `features/clinic/api/export.ts`, `ClinicProfilePage.tsx`, `features/auth/countdown.ts` (+ spec), the catalogues, `tests/e2e/clinic-settings.spec.ts` and `operations.spec.ts`.
+
+Verified (2026-12-21): the new specs failed first, then passed; 200 Vitest files, 3023 specs (New York); the Manila pass of `lib`, `app`, `features/clinic` and `features/auth`; typecheck, lint, format check, `i18n:extract`, `api:check`, `build` and `storybook:build` pass; startup JavaScript 165.8 kB of 170 kB. Chromium e2e against the real API on a throwaway database: `clinic-settings` (11 tests, with a real export) and `operations` (9) pass.
+
+Not verified: Firefox, WebKit and the other e2e specs after this change. The export with medical records against the real API, and the contents of the ZIP beyond its first two bytes. The `429` answer against the real API (unit spec only).
