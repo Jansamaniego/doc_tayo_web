@@ -128,6 +128,7 @@ export function LoginForm({ notice, onSignedIn }: LoginFormProps) {
             setShared(next === true);
           }}
         />
+        {/* eslint-disable-next-line no-restricted-syntax -- lines up with the label: box (24 px) + gap (12 px) */}
         <p className="pl-9 text-small text-ink-muted">
           {t`Choose this on a computer other people also use. You will be signed out after 10 minutes without use.`}
         </p>

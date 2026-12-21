@@ -34,6 +34,12 @@
     line-height: var(--text-h3--line-height);
     font-weight: 700;
   }
+  /* A title never leaves one word alone on its last line. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 
   /* Focus ring: 3 px green outline, 2 px offset, plus a white inner ring so it shows on every background. */
   :focus-visible {
@@ -124,6 +130,12 @@ html:has(.print-half-letter) {
   body {
     background: white;
   }
+}
+
+/* Times, amounts and counts: figures line up in columns, and "9:30 AM" or "Dec 21, 2026" never breaks. */
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* While a modal is open the page behind does not scroll (src/design-system/scroll-lock.tsx). */

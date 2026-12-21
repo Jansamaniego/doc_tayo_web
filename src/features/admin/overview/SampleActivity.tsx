@@ -38,7 +38,7 @@ export function SampleActivity() {
         {FIGURES.map(({ id, count }) => (
           <div
             key={id}
-            className="flex flex-col gap-1 rounded-lg border border-dashed border-control bg-surface p-5"
+            className="flex flex-col gap-1 rounded-lg border border-dashed border-control bg-surface p-6"
           >
             <dt className="font-semibold text-ink-secondary">{labels[id]}</dt>
             <dd className="text-display font-bold">

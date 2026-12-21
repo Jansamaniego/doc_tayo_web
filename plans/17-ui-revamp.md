@@ -1,6 +1,6 @@
 # Phase 17: UI revamp
 
-Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). Not started: no code has changed yet. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
+Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1 built** (2026-12-22, see "As Built" at the end); P2 to P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
 
 Date: 2026-12-21.
 
@@ -234,7 +234,7 @@ Rules:
 
 ### 2.2 One status map
 
-A single file, `src/design-system/patterns/status-tones.ts`, holds every status the app shows. Each feature's pill reads from it. The 7 pill files shrink to one `StatusPill` call with a `kind` and a `status`.
+A single file, `src/design-system/patterns/status-tones.ts` (`STATUS_TONES`), holds every status the app shows. Since P1 each feature's pill reads its tones from it, typed against the API's status union, so a new status fails the build until it is mapped. P4 shrinks the 7 pill files to one `StatusPill` call with a `kind` and a `status`, and adds the per-status icons below (today the icon follows the tone).
 
 | Kind | Status | Tone | Icon |
 | --- | --- | --- | --- |
@@ -248,7 +248,9 @@ A single file, `src/design-system/patterns/status-tones.ts`, holds every status 
 | consultation | voided | neutral | ban |
 | member | active / suspended / removed / invited | success / warning / neutral / info | – |
 | invitation | pending / accepted / revoked / expired | info / success / neutral / warning | – |
-| branch, clinic, user | active / inactive | success / neutral | – |
+| branch | active / inactive | success / neutral | – |
+| clinic | active / suspended / deactivated | success / warning / neutral | – |
+| user | pending / active / deactivated | info / success / neutral | – |
 
 Rule: a status always shows its word and its icon. Colour is never the only signal. The labels stay in each feature's Lingui messages, so the copy does not move.
 
@@ -267,17 +269,17 @@ The base is 4 px and the rhythm is 8 px. Tailwind's own scale already gives thes
 | 12 | 48 | `py-12` | Empty-state padding |
 | 16 | 64 | – | Auth brand panel padding |
 
-Named layout tokens, added to `tokens.json` under `spacing.layout` and emitted as CSS variables so components use them by name:
+Named layout tokens, in `tokens.json` under `layout` and emitted as `--spacing-*`, so components use them by name. A token holds one value; the wider step from `md` is its own token:
 
-| Token | Value | CSS variable |
+| Token | Value | Class |
 | --- | --- | --- |
-| `page-x` | 16 px, 32 px from `md` | `--spacing-page-x` |
-| `page-y` | 24 px, 32 px from `md` | `--spacing-page-y` |
-| `section-gap` | 32 px | `--spacing-section-gap` |
-| `card-pad` | 16 px, 24 px from `md` | `--spacing-card-pad` |
-| `field-gap` | 24 px | `--spacing-field-gap` |
+| `page-x`, `page-x-wide` | 16 px, 32 px | `px-page-x md:px-page-x-wide` |
+| `page-y`, `page-y-wide` | 24 px, 32 px | `py-page-y md:py-page-y-wide` |
+| `section` | 32 px | `gap-section` |
+| `card`, `card-wide` | 16 px, 24 px | `p-card md:p-card-wide` |
+| `field` | 24 px | `gap-field` |
 
-Banned: half steps (`0.5`, `1.5`, `2.5`), 20 px (`5`), 40 px (`10`) and arbitrary values (`[13px]`). A small ESLint rule (`no-restricted-syntax` on class strings, or a `tailwindcss` class regex in a lint spec) catches them. Existing uses (about 40) move to the nearest allowed step in P1.
+Banned in class strings: the off-rhythm steps `5`, `7`, `9`, `10`, `11` (padding, margin, gap, space), half steps (`0.5`, `1.5` ...) in padding and gaps, and arbitrary values (`p-[13px]`). Half-step margins stay allowed: they nudge an icon onto the first line of text or overlap a tab's border. An ESLint `no-restricted-syntax` rule checks string and template literals (`eslint.config.js`, specced in `scripts/eslint-rules.spec.ts`). Printed documents (`src/features/prescriptions/print/`) and the TV display (`src/design-system/tv/`) are exempt. Two alignment offsets keep a commented exemption: the ₱ sign in `MoneyField` and the hint under the login page's checkbox.
 
 ### 2.4 Layout
 
@@ -289,7 +291,7 @@ Fix R1 first: rename the container tokens so the classes the code already uses s
 | `--container-reading-max` | `--container-reading` | `max-w-reading` | 45rem (720 px) |
 | – | `--container-form` | `max-w-form` | 40rem (640 px) |
 
-Note: this changes how every page looks in one step. Pages that were stretched become 720 px wide. That is the approved design, but some of them (for example, a record with a side panel) may want `content` instead. P1 checks each of the 34 pages and picks `reading` or `content` per page.
+Note: this changed how every page using `max-w-reading` looks in one step: those pages became 720 px wide. Every page that uses it is a record, a form or a message (no list used `max-w-reading`), so all keep `reading`. P1 looked at a sample in the browser at 1280 and 390 px: My account, the patient and practitioner records, the register-patient, book-appointment and add-practitioner forms, Clinic, Audit log, Reports and Not found. The other pages and the 820 px width were not looked at.
 
 Page layout rules:
 
@@ -330,12 +332,12 @@ Keep Inter and the current scale. It reads well, and 18 px body text is a delibe
 
 Two additions:
 
-- `font-variant-numeric: tabular-nums` on `.num` (times, money, counts), so columns of numbers line up.
+- `.num` (in `src/index.css`): `font-variant-numeric: tabular-nums` and `white-space: nowrap`, so columns of numbers line up and "9:30 AM" never breaks. Components start using it in P2.
 - `text-wrap: balance` on h1 to h3, so a title never leaves one word alone on its last line.
 
 ### 2.6 Motion
 
-Emit both durations from `tokens.json` (today only 150 ms is emitted):
+All durations are emitted from `tokens.json` as plain CSS variables (use `duration-(--duration-base)`); the easing is a Tailwind theme value (`ease-standard`) and also the default transition timing:
 
 | Token | Value | CSS variable | Use |
 | --- | --- | --- | --- |
@@ -580,7 +582,7 @@ Record:
 
 Each phase is its own branch and review. Each keeps `npm test`, lint, typecheck, `tokens:check`, `size`, Storybook axe and the Chromium e2e suite green. Specs come first, as the project requires.
 
-### P1: tokens and foundations (no visual breakage, except R1)
+### P1: tokens and foundations (built 2026-12-22)
 
 - Add the teal ramp, accent roles, tints, layout spacing and motion tokens. Add pairings and contrast specs.
 - Fix R1 (container names). Check all 34 pages at 1280, 820 and 390 px; pick `reading` or `content` per page.
@@ -709,3 +711,54 @@ Run for every phase on the pages it touches. P5 runs all of it.
 - [ ] Menus and actions follow the same permissions per role (owner, doctor, reception, nurse, clinic admin).
 - [ ] Routes and URLs unchanged.
 - [ ] Cross-clinic switch still reloads data with no mix-up.
+
+---
+
+## As Built
+
+### P1 (2026-12-22)
+
+What was built:
+
+- **Tokens:** the teal ramp, the accent and tint roles, the `layout` spacing, the motion durations and easing, and the width limits renamed to `content`, `reading` and `form` (`tokens.json`, `generate.ts`). Every new colour pair is in `pairings.ts`.
+- **R1 fixed:** `max-w-content` and `max-w-reading` now exist. A spec fails if any `max-w-*` class names a width that does not exist.
+- **R4 fixed:** `Button` adds `no-underline`, so a link shaped as a button is not underlined.
+- **Type:** headings balance; `.num` added.
+- **Spacing lint rule**, and the off-scale values moved:
+  - card and tile padding `p-5` to `p-6`;
+  - `Card` `px-5 pt-5` to `px-6 pt-6`;
+  - button padding `px-5` to `px-6`;
+  - tab padding `px-5` to `px-4` (it gives tabs a little more room on phones);
+  - `py-10` to `py-12` (pages outside the shell, the auth layout, the empty state, the shared prescription);
+  - `gap-10` to `gap-12` (platform overview);
+  - `gap-1.5` to `gap-2` (field label to control, date parts, status pill).
+- **`STATUS_TONES`**, read by all 7 status pill files. The mapping did not change.
+- **My account** lost its `mx-auto`: with the width limit working it showed centred, unlike every other page.
+
+Tests added (written first, seen failing):
+
+- `tokens.build.spec.ts`: the revamp foundations, and the check that every `max-w-*` class exists.
+- `tokens.contrast.spec.ts`: the accent and tint pairings; accents and tints are never a foreground.
+- `status-tones.spec.ts`: the map, one tone per word, red only for a cancelled appointment.
+- `button.spec.tsx`: a button-shaped link has `no-underline`.
+- `src/index-css.spec.ts`: heading balance and `.num`.
+- `scripts/eslint-rules.spec.ts`: what the spacing rule rejects and accepts, and the print and TV exemptions.
+
+Deviations from the plan above:
+
+- **Layout tokens:** one value per token (`card`, `card-wide`) instead of responsive values, because a CSS variable holds one value. They are not used yet; P2's `PageLayout` and `Card` use them.
+- **Half-step margins:** allowed, not banned. They are optical nudges (`mt-0.5` on icons next to text, `-mb-0.5` under tabs), not layout rhythm.
+- **The lint rule** exempts printed documents and the TV display, which use points and screen units.
+- **Status icons:** the per-status icons in §2.2 wait for P4. P1 changes no visible status.
+
+Not done in P1, by design: no component uses the new accents, tints or layout tokens yet (P2). The `accent-*`-on-`Button` lint of Q12 comes with P2, when accents are first used.
+
+Checks run:
+
+- `npm test`: 203 files, 3,077 specs pass. The Manila time-zone pass (`src/lib`, `src/test`) also passes.
+- `lint`, `format:check`, `typecheck` and `tokens:check` pass. Storybook builds, and axe passes on every story.
+- The startup JavaScript is unchanged at 165.8 of 170 kB.
+- Chromium e2e against the real API: every spec passes except one test.
+  - The failing test is `consultations.spec.ts` › "the nurse": "Past consultations" shows none. It fails the same way on the code before P1 (checked by running it on that commit), so it is not caused by P1. It is not investigated here.
+
+Not verified: Firefox and WebKit, the 820 px width, and most pages in the browser (see §2.4).

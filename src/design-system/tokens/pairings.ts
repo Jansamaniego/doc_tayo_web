@@ -76,6 +76,41 @@ export const PAIRINGS: readonly Pairing[] = [
   pair('non-text', 'color.danger-border', 'color.danger-bg', 'Error message border'),
   pair('non-text', 'color.danger-border', 'color.page', 'Error border on the page'),
   pair('non-text', 'color.info-border', 'color.info-bg', 'Info message border'),
+  // Revamp accents (avatars) and tinted surfaces (plans/17-ui-revamp.md §2.1). Accents and tints
+  // are fills: never a foreground, never a primary action.
+  pair('body', 'color.on-accent-cool', 'color.accent-cool', 'Initials on the cool (teal) accent'),
+  pair('body', 'color.on-accent-warm', 'color.accent-warm', 'Initials on the warm (coral) accent'),
+  pair('body', 'color.on-accent-green', 'color.accent-green', 'Initials on the green accent'),
+  pair('body', 'color.ink', 'color.surface-tint-green', 'Body text on the green tint'),
+  pair(
+    'body',
+    'color.ink-secondary',
+    'color.surface-tint-green',
+    'Secondary text on the green tint',
+  ),
+  pair('text', 'color.ink-muted', 'color.surface-tint-green', 'Muted text on the green tint'),
+  pair('text', 'color.link', 'color.surface-tint-green', 'Link on the green tint'),
+  pair('non-text', 'color.focus', 'color.surface-tint-green', 'Focus ring on the green tint'),
+  pair('body', 'color.ink', 'color.surface-tint-cool', 'Body text on the cool (teal) tint'),
+  pair(
+    'body',
+    'color.ink-secondary',
+    'color.surface-tint-cool',
+    'Secondary text on the cool (teal) tint',
+  ),
+  pair('text', 'color.ink-muted', 'color.surface-tint-cool', 'Muted text on the cool (teal) tint'),
+  pair('text', 'color.link', 'color.surface-tint-cool', 'Link on the cool (teal) tint'),
+  pair('non-text', 'color.focus', 'color.surface-tint-cool', 'Focus ring on the cool (teal) tint'),
+  pair('body', 'color.ink', 'color.surface-tint-warm', 'Body text on the warm (coral) tint'),
+  pair(
+    'body',
+    'color.ink-secondary',
+    'color.surface-tint-warm',
+    'Secondary text on the warm (coral) tint',
+  ),
+  pair('text', 'color.ink-muted', 'color.surface-tint-warm', 'Muted text on the warm (coral) tint'),
+  pair('text', 'color.link', 'color.surface-tint-warm', 'Link on the warm (coral) tint'),
+  pair('non-text', 'color.focus', 'color.surface-tint-warm', 'Focus ring on the warm (coral) tint'),
   // TV display (light and dark variants), read from 3-5 m: everything is AAA except the status line.
   pair('body', 'tv.color.text', 'tv.color.bg', 'TV: text on the background'),
   pair(

@@ -24,7 +24,7 @@ export function Tabs({ label, tabs, value, onValueChange }: TabsProps) {
           <RadixTabs.Trigger
             key={tab.value}
             value={tab.value}
-            className="-mb-0.5 min-h-target border-b-4 border-transparent px-5 font-semibold text-ink-secondary hover:bg-hover data-[state=active]:border-primary data-[state=active]:text-ink"
+            className="-mb-0.5 min-h-target border-b-4 border-transparent px-4 font-semibold text-ink-secondary hover:bg-hover data-[state=active]:border-primary data-[state=active]:text-ink"
           >
             {tab.label}
           </RadixTabs.Trigger>

@@ -35,6 +35,16 @@
   --palette-coral-700: #A93A22;
   --palette-coral-800: #86301E;
   --palette-coral-900: #6A2919;
+  --palette-teal-50: #F0F8F9;
+  --palette-teal-100: #E3F3F5;
+  --palette-teal-200: #C3E5EA;
+  --palette-teal-300: #94CFD8;
+  --palette-teal-400: #5FB2BF;
+  --palette-teal-500: #3E8E9C;
+  --palette-teal-600: #2A7583;
+  --palette-teal-700: #1B5E6B;
+  --palette-teal-800: #134650;
+  --palette-teal-900: #0E3840;
   --palette-status-success-bg: #E8F6EC;
   --palette-status-warning: #7A4A00;
   --palette-status-warning-bg: #FFF4D6;
@@ -44,6 +54,11 @@
   --palette-status-danger-bg: #FDEDEB;
   --palette-status-info: #1F5FA6;
   --palette-status-info-bg: #EAF2FC;
+
+  /* Motion durations, for duration-(--duration-base) and the like */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
 }
 
 @theme {
@@ -71,6 +86,15 @@
   --color-on-brand-light: #0A2A1A;
   --color-brand-accent: #FA7F62;
   --color-on-brand-accent: #1B211E;
+  --color-accent-cool: #E3F3F5;
+  --color-on-accent-cool: #0E3840;
+  --color-accent-warm: #FFE4DD;
+  --color-on-accent-warm: #6A2919;
+  --color-accent-green: #DCF3E3;
+  --color-on-accent-green: #12452B;
+  --color-surface-tint-green: #F0FAF3;
+  --color-surface-tint-cool: #F0F8F9;
+  --color-surface-tint-warm: #FFF4F1;
   --color-disabled-bg: #E5E9E4;
   --color-disabled-ink: #68746C;
   --color-success: #1D6E41;
@@ -196,13 +220,25 @@
   --shadow-2: 0 4px 12px rgb(27 33 30 / 0.12);
   --shadow-3: 0 12px 32px rgb(27 33 30 / 0.18);
 
-  /* Sizes: control heights and the minimum touch target (usable as h-control-md, min-h-target, ...) */
+  /* Sizes: control heights, the minimum touch target and the page width limits
+     (usable as h-control-md, min-h-target, max-w-reading, ...) */
   --spacing-control-sm: 2.75rem;
   --spacing-control-md: 3rem;
   --spacing-control-lg: 3.5rem;
   --spacing-target: 2.75rem;
-  --container-content-max: 80rem;
-  --container-reading-max: 45rem;
+  --container-content: 80rem;
+  --container-reading: 45rem;
+  --container-form: 40rem;
+
+  /* Layout spacing (usable as px-page-x, gap-section, p-card, md:p-card-wide, ...) */
+  --spacing-page-x: 1rem;
+  --spacing-page-x-wide: 2rem;
+  --spacing-page-y: 1.5rem;
+  --spacing-page-y-wide: 2rem;
+  --spacing-section: 2rem;
+  --spacing-card: 1rem;
+  --spacing-card-wide: 1.5rem;
+  --spacing-field: 1.5rem;
 
   /* Layout: breakpoints in em so zooming triggers the smaller layout */
   --breakpoint-*: initial;
@@ -212,5 +248,7 @@
   --breakpoint-xl: 80em;
 
   /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-standard);
 }

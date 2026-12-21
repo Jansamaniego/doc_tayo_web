@@ -22,7 +22,7 @@ export function StatusPill({ status, children }: { status: Status; children: Rea
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-small font-semibold',
+        'inline-flex items-center gap-2 rounded-full border px-3 py-1 text-small font-semibold',
         box,
       )}
     >

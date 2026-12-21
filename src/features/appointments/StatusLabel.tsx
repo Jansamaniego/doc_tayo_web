@@ -1,16 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { StatusPill, type Status } from '@/design-system/components/badge.tsx';
+import { STATUS_TONES } from '@/design-system/patterns/status-tones.ts';
 
 import type { Appointment } from './api/appointments.ts';
 
-const STYLES: Record<Appointment['status'], Status> = {
-  scheduled: 'info',
-  checked_in: 'success',
-  completed: 'neutral',
-  cancelled: 'danger',
-  no_show: 'warning',
-};
+const STYLES: Record<Appointment['status'], Status> = STATUS_TONES.appointment;
 
 export function StatusLabel({ status }: { status: Appointment['status'] }) {
   const { t } = useLingui();

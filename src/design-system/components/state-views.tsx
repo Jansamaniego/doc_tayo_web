@@ -16,7 +16,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-control px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-control px-6 py-12 text-center">
       <Inbox aria-hidden="true" className="size-12 text-ink-muted" />
       <p className="text-h3 font-bold">{title}</p>
       {description && <p className="max-w-reading text-ink-secondary">{description}</p>}
@@ -82,7 +82,7 @@ export function ErrorState({ message, onRetry, requestId }: ErrorStateProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col gap-4 rounded-lg border-2 border-danger-border bg-danger-bg p-5"
+      className="flex flex-col gap-4 rounded-lg border-2 border-danger-border bg-danger-bg p-6"
     >
       <p className="flex items-start gap-3 font-semibold">
         <TriangleAlert aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-danger" />

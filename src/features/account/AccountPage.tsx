@@ -28,7 +28,7 @@ export function AccountPage({ fullName, email, clinicName, roleNames }: AccountP
   const { t } = useLingui();
   usePageTitle(t`My account`);
   return (
-    <div className="mx-auto flex max-w-reading flex-col gap-8">
+    <div className="flex max-w-reading flex-col gap-8">
       <h1>{t`My account`}</h1>
 
       <section

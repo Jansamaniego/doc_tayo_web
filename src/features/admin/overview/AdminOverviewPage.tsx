@@ -19,7 +19,7 @@ export function AdminOverviewPage() {
   const { t } = useLingui();
   usePageTitle(t`Platform overview`);
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-12">
       <div className="flex flex-col gap-2">
         <h1>{t`Platform overview`}</h1>
         <p className="text-body-lg text-ink-secondary">{t`All clinics on DocTayo`}</p>

@@ -10,7 +10,7 @@ const PRODUCT_NAME = 'DocTayo';
 export function AuthPage({ title, children }: { title?: string; children: ReactNode }) {
   usePageTitle(title ? `${title} · ${PRODUCT_NAME}` : PRODUCT_NAME);
   return (
-    <div className="flex min-h-screen flex-col items-center gap-8 bg-page px-4 py-10 md:py-16">
+    <div className="flex min-h-screen flex-col items-center gap-8 bg-page px-4 py-12 md:py-16">
       <div className="flex items-center gap-3 text-h2 font-bold text-primary">
         <span className="flex size-12 items-center justify-center rounded-lg bg-primary text-on-primary">
           <Stethoscope aria-hidden="true" className="size-7" />

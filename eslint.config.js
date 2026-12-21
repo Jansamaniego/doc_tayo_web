@@ -22,6 +22,34 @@ const RESTRICTED_GLOBALS = [
 const JSX_TEXT_SELECTOR =
   "JSXElement:not([openingElement.name.name='Trans']) > JSXText[value=/[A-Za-z]{2,}/]";
 
+// Spacing scale (plans/17-ui-revamp.md §2.3): 4 px base, 8 px rhythm. Rejects off-rhythm steps
+// (5, 7, 9, 10, 11), half steps in padding and gaps, and arbitrary values. Half-step margins stay
+// allowed: they nudge an icon onto the first line of text or overlap a tab's border.
+const SPACING_PROPERTY = String.raw`(?:[pm][trblxyse]?|gap(?:-[xy])?|space-[xy])`;
+const OFF_SCALE = [
+  String.raw`(?:^|[\s:])-?${SPACING_PROPERTY}-(?:5|7|9|10|11)(?=\s|$)`,
+  String.raw`(?:^|[\s:])(?:p[trblxyse]?|gap(?:-[xy])?|space-[xy])-\d+\.5(?=\s|$)`,
+  String.raw`(?:^|[\s:])-?${SPACING_PROPERTY}-\[`,
+].join('|');
+const SPACING_MESSAGE =
+  'Off the spacing scale: use 1, 2, 3, 4, 6, 8, 12, 16 or a layout token such as p-card (plans/17-ui-revamp.md §2.3).';
+
+const BASE_SYNTAX = [
+  {
+    selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+    message: 'dangerouslySetInnerHTML is not allowed (XSS).',
+  },
+  {
+    selector: JSX_TEXT_SELECTOR,
+    message: 'No hard-coded text: use <Trans> or t`...` from Lingui (plan.md §5.6.1).',
+  },
+];
+
+const SPACING_SYNTAX = [
+  { selector: `Literal[value=/${OFF_SCALE}/]`, message: SPACING_MESSAGE },
+  { selector: `TemplateElement[value.raw=/${OFF_SCALE}/]`, message: SPACING_MESSAGE },
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -52,17 +80,7 @@ export default tseslint.config(
     },
     rules: {
       'no-restricted-globals': ['error', ...RESTRICTED_GLOBALS],
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          message: 'dangerouslySetInnerHTML is not allowed (XSS).',
-        },
-        {
-          selector: JSX_TEXT_SELECTOR,
-          message: 'No hard-coded text: use <Trans> or t`...` from Lingui (plan.md §5.6.1).',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...BASE_SYNTAX, ...SPACING_SYNTAX],
       'no-restricted-imports': [
         'error',
         {
@@ -111,6 +129,11 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  // Printed documents are laid out in points, and the TV display scales with the screen.
+  {
+    files: ['src/features/prescriptions/print/**', 'src/design-system/tv/**'],
+    rules: { 'no-restricted-syntax': ['error', ...BASE_SYNTAX] },
   },
   // Tests, scripts and tool config may use Node, fetch (MSW, Playwright) and literal text.
   {

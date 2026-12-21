@@ -36,7 +36,7 @@ export interface CardHeaderProps {
 
 export function CardHeader({ title, headingLevel = 3, action }: CardHeaderProps) {
   return (
-    <div className="flex items-center justify-between gap-3 px-5 pt-5">
+    <div className="flex items-center justify-between gap-3 px-6 pt-6">
       {createElement(`h${headingLevel}`, { className: 'text-h3 font-bold' }, title)}
       {action}
     </div>
@@ -44,11 +44,11 @@ export function CardHeader({ title, headingLevel = 3, action }: CardHeaderProps)
 }
 
 export function CardBody({ children }: { children: ReactNode }) {
-  return <div className="px-5 py-4">{children}</div>;
+  return <div className="px-6 py-4">{children}</div>;
 }
 
 export function CardFooter({ children }: { children: ReactNode }) {
   return (
-    <div className="border-t border-divider px-5 py-3 text-small text-ink-muted">{children}</div>
+    <div className="border-t border-divider px-6 py-3 text-small text-ink-muted">{children}</div>
   );
 }

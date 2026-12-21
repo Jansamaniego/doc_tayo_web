@@ -10,7 +10,7 @@ import { Spinner } from './spinner.tsx';
 // below the 44 px target), 18 px text, no icon-only size (a visible label is required), a loading
 // state, and an `unavailable` state that stays focusable so its reason can be read.
 const buttonVariants = cva(
-  'inline-flex min-w-target items-center justify-center gap-2 rounded-md border-2 px-5 text-body font-semibold transition-colors',
+  'inline-flex min-w-target items-center justify-center gap-2 rounded-md border-2 px-6 text-body font-semibold no-underline transition-colors',
   {
     variants: {
       variant: {

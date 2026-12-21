@@ -26,7 +26,7 @@ export function RouteErrorPage({ error, reset }: { error: unknown; reset: () => 
     <main
       id="main"
       tabIndex={-1}
-      className="mx-auto flex max-w-reading flex-col gap-4 px-4 py-10 outline-none"
+      className="mx-auto flex max-w-reading flex-col gap-4 px-4 py-12 outline-none"
     >
       <h1>
         <Trans>Something went wrong</Trans>

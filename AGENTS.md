@@ -59,6 +59,9 @@ tests/e2e/          Playwright, <feature>.spec.ts
 - No `dangerouslySetInnerHTML`. No hard-coded text in JSX: use `<Trans>` / `` t`...` `` (Lingui) and run
   `npm run i18n:extract`. Brand names are not translated.
 - The design system must not import from features, api, routes or app.
+- Spacing stays on the 4 px base, 8 px rhythm: no `5`, `7`, `9`, `10`, `11` steps, no half steps in padding or
+  gaps, no arbitrary values (`p-[13px]`). Use `1, 2, 3, 4, 6, 8, 12, 16` or the layout tokens (`px-page-x`,
+  `gap-section`, `p-card`). Print and the TV display are exempt.
 
 ## Code patterns
 
@@ -82,6 +85,9 @@ tests/e2e/          Playwright, <feature>.spec.ts
 - **Design tokens:** colours, type, spacing, radius and shadows come from `tokens.json` only. Use role classes
   (`bg-primary`, `text-ink-muted`, `border-control`); Tailwind's default colours do not exist. A new colour
   combination needs a line in `tokens/pairings.ts`; `tokens.contrast.spec.ts` must stay green.
+  Page widths: `max-w-content` (lists), `max-w-reading` (records, forms). Teal and coral accents and the
+  `surface-tint-*` fills are never a primary action or a status. A status's pill tone comes from `STATUS_TONES`
+  (`src/design-system/patterns/status-tones.ts`), never a new local map.
 - **Components:** shadcn/ui style (Radix), in `src/design-system/components/`: 48 px controls, 18 px text, no
   icon-only buttons (a visible label is required), 44 px targets. Every component has a `*.spec.tsx` (with axe) and
   a `*.stories.tsx` showing every state; `stories.spec.tsx` runs axe over every story. Merge classes with `cn()` from

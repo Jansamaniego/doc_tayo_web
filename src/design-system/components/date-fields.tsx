@@ -49,7 +49,7 @@ function PartsGroup({
     [hint ? `${id}-h` : undefined, error ? `${id}-e` : undefined].filter(Boolean).join(' ') ||
     undefined;
   return (
-    <fieldset className="flex flex-col gap-1.5">
+    <fieldset className="flex flex-col gap-2">
       <legend className="mb-1.5 text-label font-semibold">
         {legend}
         {optional && <span className="ml-2 font-normal text-ink-muted">{t`Optional`}</span>}

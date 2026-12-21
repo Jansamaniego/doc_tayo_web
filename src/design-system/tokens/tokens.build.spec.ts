@@ -122,3 +122,90 @@ describe('the numbers the plan fixes', () => {
     }
   });
 });
+
+// Phase 17 P1 (plans/17-ui-revamp.md §2): the revamp foundations.
+describe('revamp foundations', () => {
+  const { css } = generateTokens(tokens);
+
+  it('names the width limits so max-w-content, max-w-reading and max-w-form exist', () => {
+    expect(css).toContain('--container-content: 80rem;');
+    expect(css).toContain('--container-reading: 45rem;');
+    expect(css).toContain('--container-form: 40rem;');
+    expect(css).not.toMatch(/--container-[\w-]+-max:/);
+  });
+
+  it('every max-w-* class in src names a width that exists (no class that generates nothing)', async () => {
+    const { readdir } = await import('node:fs/promises');
+    const files = (await readdir('src', { recursive: true })).filter(
+      (file) => /\.tsx?$/.test(file) && !/\.(spec|stories)\.tsx?$/.test(file),
+    );
+    // Tailwind's own max-width keywords and its default --container-* scale.
+    const builtIn = new Set(
+      'none full screen min max fit prose px 3xs 2xs xs sm md lg xl 2xl 3xl 4xl 5xl 6xl 7xl'.split(
+        ' ',
+      ),
+    );
+    const containers = new Set([...css.matchAll(/--container-([\w-]+):/g)].map((m) => m[1]));
+    const unknown: string[] = [];
+    for (const file of files) {
+      const source = await readFile(`src/${file}`, 'utf8');
+      for (const [, name = ''] of source.matchAll(/\bmax-w-([a-z][\w-]*)/g)) {
+        if (!builtIn.has(name) && !containers.has(name)) unknown.push(`${file}: max-w-${name}`);
+      }
+    }
+    expect(unknown).toEqual([]);
+  });
+
+  it('adds the teal accent ramp', () => {
+    expect(tokens.palette.teal).toEqual({
+      '50': { $value: '#F0F8F9' },
+      '100': { $value: '#E3F3F5' },
+      '200': { $value: '#C3E5EA' },
+      '300': { $value: '#94CFD8' },
+      '400': { $value: '#5FB2BF' },
+      '500': { $value: '#3E8E9C' },
+      '600': { $value: '#2A7583' },
+      '700': { $value: '#1B5E6B' },
+      '800': { $value: '#134650' },
+      '900': { $value: '#0E3840' },
+    });
+  });
+
+  it('adds the accent and tint roles on the agreed palette steps', () => {
+    expect(resolveTokenValue('color.accent-cool')).toBe('#E3F3F5');
+    expect(resolveTokenValue('color.on-accent-cool')).toBe('#0E3840');
+    expect(resolveTokenValue('color.accent-warm')).toBe('#FFE4DD');
+    expect(resolveTokenValue('color.on-accent-warm')).toBe('#6A2919');
+    expect(resolveTokenValue('color.accent-green')).toBe('#DCF3E3');
+    expect(resolveTokenValue('color.on-accent-green')).toBe('#12452B');
+    expect(resolveTokenValue('color.surface-tint-green')).toBe('#F0FAF3');
+    expect(resolveTokenValue('color.surface-tint-cool')).toBe('#F0F8F9');
+    expect(resolveTokenValue('color.surface-tint-warm')).toBe('#FFF4F1');
+    expect(css).toContain('--color-accent-cool: #E3F3F5;');
+  });
+
+  it('emits the named layout spacing (usable as px-page-x, gap-section, p-card ...)', () => {
+    expect(css).toContain('--spacing-page-x: 1rem;');
+    expect(css).toContain('--spacing-page-x-wide: 2rem;');
+    expect(css).toContain('--spacing-page-y: 1.5rem;');
+    expect(css).toContain('--spacing-page-y-wide: 2rem;');
+    expect(css).toContain('--spacing-section: 2rem;');
+    expect(css).toContain('--spacing-card: 1rem;');
+    expect(css).toContain('--spacing-card-wide: 1.5rem;');
+    expect(css).toContain('--spacing-field: 1.5rem;');
+  });
+
+  it('keeps every layout spacing value on the 4 px grid', () => {
+    for (const [name, value] of Object.entries(tokens.layout)) {
+      expect((Number(value.replace('rem', '')) * 16) % 4, name).toBe(0);
+    }
+  });
+
+  it('emits all motion durations and the standard easing', () => {
+    expect(css).toContain('--duration-fast: 150ms;');
+    expect(css).toContain('--duration-base: 200ms;');
+    expect(css).toContain('--duration-slow: 250ms;');
+    expect(css).toContain('--ease-standard: cubic-bezier(0.2, 0, 0, 1);');
+    expect(css).toContain('--default-transition-duration: 150ms;');
+  });
+});

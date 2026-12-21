@@ -10,7 +10,7 @@ export function NotFoundPage() {
     <main
       id="main"
       tabIndex={-1}
-      className="mx-auto flex max-w-reading flex-col gap-4 px-4 py-10 outline-none"
+      className="mx-auto flex max-w-reading flex-col gap-4 px-4 py-12 outline-none"
     >
       <h1>
         <Trans>We could not find this page</Trans>

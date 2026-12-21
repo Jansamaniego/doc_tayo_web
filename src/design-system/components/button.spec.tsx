@@ -119,6 +119,16 @@ describe('Button', () => {
     expect(screen.getByRole('link', { name: 'Patients' })).toHaveAttribute('href', '/patients');
   });
 
+  it('a link styled as a button is not underlined, so it looks like the buttons beside it', () => {
+    // index.css underlines every <a>; a button-shaped link opts out (plans/17-ui-revamp.md R4).
+    render(
+      <Button asChild variant="secondary">
+        <a href="/patients/new">Register a patient</a>
+      </Button>,
+    );
+    expect(screen.getByRole('link', { name: 'Register a patient' })).toHaveClass('no-underline');
+  });
+
   it('has a distinct look for each variant (never colour alone: text label always present)', () => {
     const variants = ['primary', 'secondary', 'tertiary', 'danger', 'danger-secondary'] as const;
     const classes = variants.map((variant) => {

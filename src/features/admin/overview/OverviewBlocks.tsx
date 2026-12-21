@@ -132,7 +132,7 @@ export function NeedsAttention() {
   return (
     <Block id="needs-attention" title={t`Needs attention`} queries={[suspended, pending]}>
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-5">
+        <div className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-6">
           <h3 className="text-h3">{t`Suspended clinics`}</h3>
           {suspended.data?.data.length === 0 && <p>{t`No clinics are suspended.`}</p>}
           <ul className="flex flex-col gap-2">
@@ -150,7 +150,7 @@ export function NeedsAttention() {
             {t`View all`}
           </AppLink>
         </div>
-        <div className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-5">
+        <div className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-6">
           <h3 className="text-h3">{t`Accounts waiting to set a password`}</h3>
           {pending.data?.data.length === 0 && <p>{t`Nobody is waiting.`}</p>}
           <ul className="flex flex-col gap-2">

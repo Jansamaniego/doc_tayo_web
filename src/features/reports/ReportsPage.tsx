@@ -151,7 +151,7 @@ function ReportTabs({ current, search }: { current: ReportKind; search: ReportSe
           href={`/reports/${tab.id}${kept && `?${kept}`}`}
           aria-current={tab.id === current ? 'page' : undefined}
           className={cn(
-            '-mb-0.5 inline-flex min-h-target items-center border-b-4 px-5 font-semibold no-underline hover:bg-hover',
+            '-mb-0.5 inline-flex min-h-target items-center border-b-4 px-4 font-semibold no-underline hover:bg-hover',
             tab.id === current
               ? 'border-primary text-ink'
               : 'border-transparent text-ink-secondary',

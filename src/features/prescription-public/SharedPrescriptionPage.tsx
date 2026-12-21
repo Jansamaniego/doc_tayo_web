@@ -25,7 +25,7 @@ function Frame({ children }: { children: ReactNode }) {
     <main
       id="main"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-reading flex-col gap-6 px-4 py-6 outline-none md:py-10 print:max-w-none print:p-0"
+      className="mx-auto flex w-full max-w-reading flex-col gap-6 px-4 py-6 outline-none md:py-12 print:max-w-none print:p-0"
     >
       {/* React puts these in the document head while the page is shown, and removes them after. */}
       <meta name="referrer" content="no-referrer" />

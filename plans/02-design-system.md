@@ -6,7 +6,7 @@ Status: **built** (2026-11-21), **awaiting the product owner's approval** and th
 
 The owner has **confirmed** the third colour (warm coral, Q7) and the look-and-feel keywords (Q13). The exact values below are still proposals for review at the approval gate. Every contrast ratio below was computed with the WCAG 2.x relative-luminance formula while writing this plan. Phase 2 turns them into an automated test.
 
-**Planned revision (Phase 17, [plans/17-ui-revamp.md](17-ui-revamp.md), approved 2026-12-21, not started):** a teal accent ramp, named layout spacing tokens, the container token rename, a single status map, sidebar groups and a narrow labelled collapse. Until it is built, this plan describes the code.
+**Revision in progress (Phase 17, [plans/17-ui-revamp.md](17-ui-revamp.md)):** its P1 (foundations) is built (2026-12-22) and is written into this plan: the teal accent ramp, the accent and tint roles, the named layout spacing, the width-limit rename, the spacing lint rule, the motion tokens and the one status map. P2 to P5 (shared components, the shell with sidebar groups and a narrow labelled collapse, then the pages) are planned and not built; where they change this plan, the text here still describes the code.
 
 ---
 
@@ -91,6 +91,8 @@ Look-and-feel keywords (confirmed, Q13): **calm, clean, trustworthy, warm, unhur
 
 **Rule: coral is never used to mean "error".** Coral is close to the danger red, so coral is reserved for warm, positive accents and danger always uses its own red _plus_ an icon _plus_ a word ("Error", "Cannot be undone"). If the owner picks another third colour, the same rule applies to any colour close to a semantic one.
 
+**Cool accent: teal (Phase 17).** One more ramp, for avatars, illustrations and tinted sections. Like coral it is never a primary action and never a status: teal-50 `#F0F8F9`, 100 `#E3F3F5`, 200 `#C3E5EA`, 300 `#94CFD8`, 400 `#5FB2BF` (decoration only, 2.44:1 on white), 500 `#3E8E9C`, 600 `#2A7583` (icons, 5.29:1 on white), 700 `#1B5E6B`, 800 `#134650`, 900 `#0E3840` (text on teal-100, 11.10:1).
+
 **Semantic colours** (each pair passes AA; always shown with an icon and text)
 
 | Meaning       | Text / icon           | Background | Border                     | Text on bg | Text on page bg |
@@ -106,6 +108,8 @@ Look-and-feel keywords (confirmed, Q13): **calm, clean, trustworthy, warm, unhur
 Components never use palette names directly. They use role tokens, so a palette change is one edit:
 
 `color.bg.page` (neutral-25), `color.bg.surface` (white), `color.bg.subtle` (neutral-50), `color.bg.selected` (green-100), `color.text.default` (neutral-900), `color.text.secondary` (neutral-700), `color.text.muted` (neutral-600), `color.text.onPrimary` (white), `color.text.link` (green-700), `color.action.primary` / `.hover` / `.pressed` (green-700 / 800 / 900), `color.action.secondaryBorder` (green-700), `color.border.control` (neutral-500), `color.border.divider` (neutral-200), `color.focus` (green-700, with a white inner ring), `color.brand.light` (green-300), `color.brand.accent` (coral-400), and `color.status.{success,warning,danger,info}.{fg,bg,border}`.
+
+Phase 17 added fills for avatars and friendly sections, each with its own text colour; they are never a foreground, a boundary or a primary action (`tokens.contrast.spec.ts` checks the first two): `accent-cool` / `on-accent-cool` (teal-100 / teal-900, 11.10:1), `accent-warm` / `on-accent-warm` (coral-100 / coral-900, 8.95:1), `accent-green` / `on-accent-green` (green-100 / green-900, 9.40:1), and the tints `surface-tint-green` (green-50), `surface-tint-cool` (teal-50), `surface-tint-warm` (coral-50), which carry ink, secondary, muted and link text and the focus ring.
 
 ### 3.3 Never colour alone
 
@@ -157,13 +161,17 @@ Not in scope (not requested). The semantic-token layer leaves room for it later.
 | `text.label`     | 18 / 1.125      | 1.4         | 600/700 | Form labels, table headers                       |
 | `text.small`     | 16 / 1.0        | 1.5         | 400     | Hints, metadata, dense tables. **Floor.**        |
 
+Headings h1 to h3 use `text-wrap: balance`, so a title never leaves one word alone on its last line. The `.num` class (in `src/index.css`) gives tabular figures and keeps a time, an amount or a date on one line (Phase 17).
+
 TV sizes are separate (§9).
 
 ---
 
 ## 5. Spacing, radius, elevation, layout, motion
 
-**Spacing** (4 px base, in rem): `0`, `1`=4, `2`=8, `3`=12, `4`=16, `5`=20, `6`=24, `8`=32, `10`=40, `12`=48, `16`=64, `20`=80.
+**Spacing** (4 px base, 8 px rhythm, in rem; Phase 17): `0`, `1`=4, `2`=8, `3`=12, `4`=16, `6`=24, `8`=32, `12`=48, `16`=64, `20`=80. A lint rule rejects the off-rhythm steps (`5`, `7`, `9`, `10`, `11`), half steps in padding and gaps, and arbitrary values. Half-step margins stay allowed (they nudge an icon onto the first line of text or overlap a tab's border). Printed documents and the TV display are exempt: they are laid out in points and in screen units.
+
+Named layout spacing (`tokens.json` `layout`, generated as `--spacing-*`): `page-x` 16 px / `page-x-wide` 32 px, `page-y` 24 px / `page-y-wide` 32 px, `section` 32 px, `card` 16 px / `card-wide` 24 px, `field` 24 px. Use them as `px-page-x md:px-page-x-wide`, `gap-section`, `p-card md:p-card-wide`.
 
 - Default gap between form fields: 24 px.
 - Default gap between controls side by side: at least 12 px. With 44 px targets this avoids mis-taps, beyond WCAG 2.5.8.
@@ -191,11 +199,11 @@ TV sizes are separate (§9).
 | `lg`   | 64em (1024 px) | 12 / 24 / 32              | tablet landscape, small laptop     |
 | `xl`   | 80em (1280 px) | 12 / 32 / 40              | desktop                            |
 
-The maximum content width is 1280 px (reading content 720 px).
+The maximum content width is 1280 px (`max-w-content`), reading content 720 px (`max-w-reading`) and a form 640 px (`max-w-form`). Until Phase 17 the tokens were named `content-max` and `reading-max`, so the classes the code used generated no CSS and every page was as wide as the window.
 
 **Motion:**
 
-- Short (150–200 ms) and only to show cause and effect.
+- Short (150–250 ms) and only to show cause and effect. Tokens: `--duration-fast` 150 ms, `--duration-base` 200 ms, `--duration-slow` 250 ms (use `duration-(--duration-base)`), and `ease-standard` (`cubic-bezier(0.2, 0, 0, 1)`), which is also the default transition timing.
 - `prefers-reduced-motion` turns transitions off.
 - Nothing flashes.
 - No auto-advancing carousels.
@@ -543,7 +551,7 @@ Built 2026-11-21. 53 Vitest files with 749 specs; 19 story files with 99 stories
 
 1. **Radix Toast instead of Sonner** (CSP, ADR-0004). **No cmdk**: the Combobox is a Radix Popover with our own listbox. **No TanStack Table**: sorting is controlled by the server. `sonner`, `cmdk` and `@tanstack/react-table` were installed and removed.
 2. **The font is our own subset** built from the Google Fonts Inter (`npm run font:build`): the ready-made fontsource subsets put ₱ in a separate file and lack `cv05`/`cv08`.
-3. **Tokens:** `tokens.json` mixes `$value` leaves (colours, fonts, radius, shadow) with plain strings (type, sizes, breakpoints, TV text). Tailwind's default colours are switched off. Spacing is Tailwind's 4 px scale. The shadcn colour names (`--color-background`, `--color-input`, ...) are generated into the same `@theme`; no shadcn CLI was run.
+3. **Tokens:** `tokens.json` mixes `$value` leaves (colours, fonts, radius, shadow) with plain strings (type, sizes, breakpoints, TV text). Tailwind's default colours are switched off. Spacing is Tailwind's 4 px scale, limited by a lint rule and extended with the named layout spacing (Phase 17). The shadcn colour names (`--color-background`, `--color-input`, ...) are generated into the same `@theme`; no shadcn CLI was run.
 4. **Length stress is CSS, not text.** Lingui's pseudo-locale still only accents letters. `stress.css` widens letters and words by about 40% (Storybook toolbar and the `?stretch=1` e2e gallery), which catches overflow and clipping the way longer Filipino text would. This closes the gap noted in plans/01-foundation.md §7.
 5. **TV sizes:** "Next" entries are 6vh (not 8vh), group labels 4.5vh, at most 3 numbers per group and 3 groups; physical constraints at 1080p. Read from 5 m on a 43" screen the entries are smaller than the 1 inch per 10 feet rule would like; **only "Now serving" (26vh) meets it**. The display is stories plus components; the `/display` route and live data wait for Phase 11.
 6. **TV keep-alive:** built and specced: the optional chime (two tones, at most 0.9 s, once per call), wake lock, pixel shift of the clock. **Not built:** the daily reload and the stale-data watchdog (they need Phase 11's live connection).

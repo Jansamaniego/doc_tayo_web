@@ -40,6 +40,10 @@ export function generateTokens(root: TokensFile): { css: string; ts: string } {
     '  /* Raw palette. It has no utility classes: components use the role tokens below. */',
   );
   for (const [name, value] of palette(root)) add(`  --palette-${name}: ${value};`);
+  add('', '  /* Motion durations, for duration-(--duration-base) and the like */');
+  for (const [name, value] of Object.entries(root.motion)) {
+    if (name.startsWith('duration-')) add(`  --${name}: ${value};`);
+  }
   add(
     '}',
     '',
@@ -98,13 +102,17 @@ export function generateTokens(root: TokensFile): { css: string; ts: string } {
 
   add(
     '',
-    '  /* Sizes: control heights and the minimum touch target (usable as h-control-md, min-h-target, ...) */',
+    '  /* Sizes: control heights, the minimum touch target and the page width limits',
+    '     (usable as h-control-md, min-h-target, max-w-reading, ...) */',
   );
   for (const [name, value] of Object.entries(root.size)) {
     const prefix =
       name.startsWith('control') || name === 'target-min' ? '--spacing-' : '--container-';
     add(`  ${prefix}${name === 'target-min' ? 'target' : name}: ${value};`);
   }
+
+  add('', '  /* Layout spacing (usable as px-page-x, gap-section, p-card, md:p-card-wide, ...) */');
+  for (const [name, value] of Object.entries(root.layout)) add(`  --spacing-${name}: ${value};`);
 
   add(
     '',
@@ -117,7 +125,9 @@ export function generateTokens(root: TokensFile): { css: string; ts: string } {
   add(
     '',
     '  /* Motion */',
+    `  --ease-standard: ${root.motion['ease-standard']};`,
     `  --default-transition-duration: ${root.motion['duration-fast']};`,
+    '  --default-transition-timing-function: var(--ease-standard);',
     '}',
     '',
   );
@@ -133,6 +143,8 @@ export function generateTokens(root: TokensFile): { css: string; ts: string } {
     radius: Object.fromEntries(resolved(root, 'radius', root.radius)),
     shadow: Object.fromEntries(resolved(root, 'shadow', root.shadow)),
     size: root.size,
+    layout: root.layout,
+    motion: root.motion,
     breakpoint: root.breakpoint,
   };
   const ts = [

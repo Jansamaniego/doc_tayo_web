@@ -1,15 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { StatusPill, type Status } from '@/design-system/components/badge.tsx';
+import { STATUS_TONES } from '@/design-system/patterns/status-tones.ts';
 
 import type { Member } from '../api/members.ts';
 
-const PILL: Record<Member['status'], Status> = {
-  active: 'success',
-  suspended: 'warning',
-  removed: 'neutral',
-  invited: 'info',
-};
+const PILL: Record<Member['status'], Status> = STATUS_TONES.member;
 
 /** The status in words (the colour is a second cue, never the only one). */
 export function MemberStatusPill({ status }: { status: Member['status'] }) {

@@ -70,7 +70,7 @@ function RolesList() {
         <section
           key={role.id}
           aria-labelledby={`role-${role.id}`}
-          className="flex flex-col gap-2 rounded-lg border border-divider bg-surface p-5 shadow-1"
+          className="flex flex-col gap-2 rounded-lg border border-divider bg-surface p-6 shadow-1"
         >
           <h3 id={`role-${role.id}`} className="text-h3">
             {role.name}

@@ -33,7 +33,7 @@ export function Field({ label, hint, error, optional = false, className, childre
     .filter(Boolean)
     .join(' ');
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
+    <div className={cn('flex flex-col gap-2', className)}>
       <label htmlFor={id} className="text-label font-semibold">
         {label}
         {optional && <span className="ml-2 font-normal text-ink-muted">{t`Optional`}</span>}

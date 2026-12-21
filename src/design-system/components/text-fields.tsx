@@ -220,6 +220,7 @@ export function MoneyField({
             onBlur={() => {
               if (parsed !== 'invalid' && parsed !== null) setText(AMOUNT.format(parsed / 100));
             }}
+            // eslint-disable-next-line no-restricted-syntax -- clears the ₱ sign placed at left-4
             className={cn(controlClass({ invalid: !!message }), 'pl-10')}
           />
         </div>

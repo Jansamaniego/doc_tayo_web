@@ -51,7 +51,7 @@ export function HomePage({ fullName, clinicName }: HomePageProps) {
           {figures.map(({ label, icon }) => (
             <div
               key={label}
-              className="flex flex-col gap-2 rounded-lg border border-divider bg-surface p-5 shadow-1"
+              className="flex flex-col gap-2 rounded-lg border border-divider bg-surface p-6 shadow-1"
             >
               <dt className="flex items-center gap-2 font-semibold text-ink-secondary">
                 {icon}
@@ -76,7 +76,7 @@ export function HomePage({ fullName, clinicName }: HomePageProps) {
           {steps.map((step, index) => (
             <li
               key={step.title}
-              className="flex items-start gap-4 rounded-lg border border-divider bg-surface p-5"
+              className="flex items-start gap-4 rounded-lg border border-divider bg-surface p-6"
             >
               <span
                 aria-hidden="true"

@@ -74,6 +74,28 @@ describe('declared pairings (every colour combination a component uses)', () => 
   });
 });
 
+describe('revamp accents and tints (plans/17-ui-revamp.md §2.1)', () => {
+  const declared = PAIRINGS.map((pairing) => `${pairing.kind}: ${pairing.fg} on ${pairing.bg}`);
+
+  it.each(['cool', 'warm', 'green'])('holds initials on the %s accent to AAA', (name) => {
+    expect(declared).toContain(`body: color.on-accent-${name} on color.accent-${name}`);
+  });
+
+  it.each(['green', 'cool', 'warm'])('declares text and the focus ring on the %s tint', (name) => {
+    expect(declared).toContain(`body: color.ink on color.surface-tint-${name}`);
+    expect(declared).toContain(`body: color.ink-secondary on color.surface-tint-${name}`);
+    expect(declared).toContain(`text: color.ink-muted on color.surface-tint-${name}`);
+    expect(declared).toContain(`text: color.link on color.surface-tint-${name}`);
+    expect(declared).toContain(`non-text: color.focus on color.surface-tint-${name}`);
+  });
+
+  it('never uses an accent or a tint as a foreground (they are fills, not text or boundaries)', () => {
+    for (const pairing of PAIRINGS) {
+      expect(pairing.fg).not.toMatch(/^color\.(accent-|surface-tint-)/);
+    }
+  });
+});
+
 describe('palette facts the plan states', () => {
   it('uses the agreed anchor colours', () => {
     expect(colorValue('color.page')).toBe('#F9FAF7');

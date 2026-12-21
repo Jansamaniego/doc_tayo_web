@@ -49,14 +49,14 @@ function Boot({ children }: { children: React.ReactNode }) {
 
   if (session.status === 'booting') {
     return (
-      <main id="main" className="mx-auto max-w-reading px-4 py-10">
+      <main id="main" className="mx-auto max-w-reading px-4 py-12">
         <LoadingState label={t`Loading…`} />
       </main>
     );
   }
   if (session.status === 'boot-failed') {
     return (
-      <main id="main" className="mx-auto max-w-reading px-4 py-10">
+      <main id="main" className="mx-auto max-w-reading px-4 py-12">
         <ErrorState
           message={messageForError(session.error)}
           requestId={session.error.requestId}
