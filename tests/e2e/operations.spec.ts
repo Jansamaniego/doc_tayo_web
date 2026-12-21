@@ -11,7 +11,7 @@ import {
 
 // Clinic operations against the real API (plans/13-operations.md, M33). Read-only: it uses the seed of
 // `npm run db:seed:dev`. Each account signs in once per run (the API allows 5 per 15 minutes). The audit
-// log, the access history and the export are added with 13.3 to 13.5.
+// log is covered; the access history and the export are added with 13.4 and 13.5.
 test.describe.configure({ mode: 'serial' });
 
 const contexts: BrowserContext[] = [];
@@ -80,5 +80,50 @@ for (const width of [1280, 360]) {
       );
       expect(scrollsSideways, `${name} scrolls sideways at ${String(width)} px`).toBe(false);
     }
+  });
+}
+
+test('the owner searches the audit log, and loads more', async () => {
+  await owner.setViewportSize({ width: 1280, height: 800 });
+  await owner
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Audit log' })
+    .click();
+  await expect(owner.getByRole('heading', { level: 1, name: 'Audit log' })).toBeVisible();
+  const entries = owner.getByRole('list', { name: 'Entries' });
+  // The sign-in of this run is in the clinic's log.
+  await expect(entries.getByRole('listitem').first()).toBeVisible();
+
+  await owner.getByRole('button', { name: 'Actions: all' }).click();
+  const dialog = owner.getByRole('dialog', { name: 'Choose actions' });
+  await dialog.getByRole('checkbox').first().click();
+  await expectNoAxeViolations(owner);
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(owner.getByRole('button', { name: 'Actions: 1 chosen' })).toBeVisible();
+  await owner.getByRole('button', { name: 'Actions: 1 chosen' }).click();
+  await dialog.getByRole('button', { name: 'Clear' }).click();
+  await dialog.getByRole('button', { name: 'Done' }).click();
+
+  // Each search is an entry of its own, so enough of them make a second page (50 a page).
+  const showing = owner.getByText(/^Showing \d+ entr/);
+  const apply = owner.getByRole('button', { name: 'Apply' });
+  const loadMore = owner.getByRole('button', { name: 'Load more' });
+  for (let tries = 0; tries < 60 && !(await loadMore.isVisible()); tries += 1) {
+    await apply.click();
+    await expect(showing).toBeVisible();
+  }
+  await loadMore.click();
+  await expect(showing).not.toHaveText('Showing 50 entries');
+});
+
+for (const width of [1280, 360]) {
+  test(`the audit log has no accessibility violations or sideways scrolling at ${String(width)} px`, async () => {
+    await owner.setViewportSize({ width, height: 800 });
+    await expect(owner.getByRole('list', { name: 'Entries' })).toBeVisible();
+    await expectNoAxeViolations(owner);
+    const scrollsSideways = await owner.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(scrollsSideways).toBe(false);
   });
 }

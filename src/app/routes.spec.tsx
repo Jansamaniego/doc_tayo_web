@@ -2040,3 +2040,33 @@ describe('report pages', () => {
     expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument();
   });
 });
+
+describe('audit log page', () => {
+  it('is in the navigation and opens with audit.read', async () => {
+    server.use(
+      http.get('http://localhost:3000/api/v1/audit-logs', () =>
+        HttpResponse.json({ data: [], meta: { nextCursor: null } }),
+      ),
+      http.get('http://localhost:3000/api/v1/audit-logs/actions', () =>
+        HttpResponse.json({ data: [] }),
+      ),
+      http.get('http://localhost:3000/api/v1/tenant', () =>
+        HttpResponse.json({ data: { timezone: 'Asia/Manila' } }),
+      ),
+    );
+    signedIn({ permissions: ['audit.read'] });
+    renderAt('/audit-log');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Audit log' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Audit log', current: 'page' })[0]).toBeDefined();
+    await screen.findByText('Nothing was recorded for these filters');
+  });
+
+  it('shows no item, and "no access" for a typed address, asking for nothing', async () => {
+    signedIn({ permissions: ['tenant.read'] });
+    renderAt('/audit-log');
+    expect(
+      await screen.findByRole('heading', { name: "You don't have access to this page" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Audit log' })).not.toBeInTheDocument();
+  });
+});

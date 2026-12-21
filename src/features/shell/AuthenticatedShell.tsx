@@ -11,6 +11,7 @@ import {
   Hospital,
   House,
   LayoutDashboard,
+  ScrollText,
   Users,
   UsersRound,
 } from 'lucide-react';
@@ -129,6 +130,13 @@ export function AuthenticatedShell() {
             requires: 'reports.read',
           },
           {
+            id: 'audit-log',
+            label: t`Audit log`,
+            icon: <ScrollText aria-hidden="true" className="size-6" />,
+            href: '/audit-log',
+            requires: 'audit.read',
+          },
+          {
             id: 'clinic',
             label: t`Clinic`,
             icon: <Hospital aria-hidden="true" className="size-6" />,
@@ -166,26 +174,28 @@ export function AuthenticatedShell() {
       ? 'admin-clinics'
       : pathname.startsWith('/admin')
         ? 'admin-overview'
-        : pathname.startsWith('/reports')
-          ? 'reports'
-          : pathname.startsWith('/consultations')
-            ? 'consultations'
-            : pathname.startsWith('/appointments')
-              ? 'appointments'
-              : pathname.startsWith('/patients')
-                ? 'patients'
-                : session.practitionerProfileId &&
-                    pathname === `/practitioners/${session.practitionerProfileId}`
-                  ? 'my-schedule'
-                  : pathname.startsWith('/practitioners')
-                    ? 'practitioners'
-                    : pathname.startsWith('/staff')
-                      ? 'staff'
-                      : pathname.startsWith('/clinic')
-                        ? 'clinic'
-                        : pathname === '/'
-                          ? 'home'
-                          : '';
+        : pathname.startsWith('/audit-log')
+          ? 'audit-log'
+          : pathname.startsWith('/reports')
+            ? 'reports'
+            : pathname.startsWith('/consultations')
+              ? 'consultations'
+              : pathname.startsWith('/appointments')
+                ? 'appointments'
+                : pathname.startsWith('/patients')
+                  ? 'patients'
+                  : session.practitionerProfileId &&
+                      pathname === `/practitioners/${session.practitionerProfileId}`
+                    ? 'my-schedule'
+                    : pathname.startsWith('/practitioners')
+                      ? 'practitioners'
+                      : pathname.startsWith('/staff')
+                        ? 'staff'
+                        : pathname.startsWith('/clinic')
+                          ? 'clinic'
+                          : pathname === '/'
+                            ? 'home'
+                            : '';
 
   return (
     <AppShell

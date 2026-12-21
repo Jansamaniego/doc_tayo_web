@@ -1,6 +1,6 @@
 # Phase 13: Clinic operations (reminders, reports, audit log, data export)
 
-Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 to 13.2 are built** (2026-12-21, see "As Built"); 13.3 to 13.5 are not, and M33 covers only the reports so far.
+Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 to 13.3 are built** (2026-12-21, see "As Built"); 13.4 and 13.5 are not, and M33 covers the reports and the audit log so far.
 
 Backend: **available** since 2026-12-18, backend Phase 6 (6.1 to 6.4). The guide is [docs/operations-integration.md](../docs/operations-integration.md). Shapes are in `docs/openapi.json` (tags `audit`, `reports`, `tenant`, `patients`, `appointments`). The contract is already synced (`npm run api:check` passes). Billing is **not planned** on the backend (postponed 2026-12-18), so master-plan Phase 12 waits.
 
@@ -52,7 +52,7 @@ The order follows the guide's part F. Each is usable on its own.
 | 13.0 Catch-up and budget room (built) | M27 | | The fixture fixed (typecheck green). The startup room of Q69. |
 | 13.1 Reminders (built) | M28 | owner, clinic admin; every role for the opt-out and the mark | The clinic switch, the patient opt-out, "Reminder sent" on the appointment page. |
 | 13.2 Reports (built) | M29 | owner, clinic admin | `/reports`: appointments, consultations and patients; dates, grouping, branch; a table, a chart, CSV. |
-| 13.3 Audit log | M30 | owner, clinic admin | `/audit-log`: filters, the list, **Load more**. |
+| 13.3 Audit log (built) | M30 | owner, clinic admin | `/audit-log`: filters, the list, **Load more**. |
 | 13.4 Access history | M31 | owner, clinic admin | "Access history" on the patient page. |
 | 13.5 Data export | M32 | owner | "Download the clinic's data" on the Clinic page. |
 | End-to-end | M33 | | The real API, Chromium. |
@@ -86,7 +86,7 @@ The order follows the guide's part F. Each is usable on its own.
 - Filters (OP-3, OP-5): dates (default the last 7 clinic days; at most 92), actions (`GET /audit-logs/actions`, grouped by category, a `CheckboxGroup` in a dialog or a `Combobox`, Q74), staff member (`GET /members`). **Apply** reads; nothing reads while choosing.
 - Each entry: the date and time in the clinic's zone, `actionLabel`, who ("System or public link" for `null`), the changed field names, the record (a patient link per OP-8), and under "Details" the request id and IP address.
 - **Load more** appends the next page with the same filters. The count shown is "Showing {n} entries".
-- **Tests (M30):** one read on open, one per **Apply**, one per **Load more**, none on focus or reconnect; repeated `action` parameters; the cursor sent with unchanged filters; a range over 92 days refused before sending; `null` actor; patient rows link, encounter rows do not; a `500` offers **Try again** (it can mean the look could not be logged); axe at 1280 and 360 px.
+- **Tests (M30):** one read on open, one per **Apply**, one per **Load more**, none on focus or reconnect; repeated `action` parameters; the cursor sent with unchanged filters; a range over 92 days (both ends counted) refused before sending; `null` actor; patient rows link, encounter rows do not; a `500` offers **Try again** (it can mean the look could not be logged); axe at 1280 and 360 px.
 
 ### 13.4 Access history
 
@@ -121,9 +121,9 @@ src/features/clinic/profile/RemindersSection.tsx       (13.1, built)
 src/features/clinic/export/ExportSection.tsx, ExportDialog.tsx   (13.5)
 src/features/clinic/api/export.ts                          (13.5)
 src/features/reports/                                     (13.2, built) api/reports.ts, ReportsPage.tsx, ReportFilters.tsx, BarChart.tsx, csv.ts, period.ts, report-search.ts
-src/features/audit/                                       (13.3, 13.4) api/, AuditLogPage.tsx, AuditEntry.tsx, AccessHistory.tsx
-src/routes/_app/_clinic/reports.tsx, reports/{index,$report}.tsx (built), audit-log.tsx
-tests/e2e/operations.spec.ts                              (M33; the reports part is built)
+src/features/audit/                                       (13.3 built: api/audit.ts, AuditLogPage.tsx, AuditEntry.tsx, ActionFilter.tsx) (13.4: AccessHistory.tsx)
+src/routes/_app/_clinic/reports.tsx, reports/{index,$report}.tsx, audit-log.tsx (built)
+tests/e2e/operations.spec.ts                              (M33; the reports and audit log parts are built)
 ```
 
 ## 6. Acceptance
@@ -206,3 +206,19 @@ Built as planned (OP-5 to OP-7, Q70 to Q73, the tests of M29), with these differ
 Verified (2026-12-21): the new specs failed first, then passed; 197 Vitest files, 2983 specs (New York); the Manila pass of `lib` and `features/reports`; typecheck, lint, format check, `i18n:extract`, `tokens:check`, `build` and `storybook:build` pass; startup JavaScript 164.9 kB of 170 kB; the report page is its own 4.7 kB chunk. Chromium e2e against the real API on a throwaway database: `operations` (3 tests, 1280 and 360 px) and `smoke` pass.
 
 Not verified: Firefox, WebKit and the other e2e specs. A period with several practitioners, services or branches against the real API (the seed has one practitioner; unit specs only). Opening the CSV in a spreadsheet program.
+
+### 13.3 Audit log (2026-12-21)
+
+Built as planned (OP-3, OP-5, OP-8, Q70, Q74, the tests of M30), with these choices:
+
+- **The range** is at most 92 days with both ends counted, as the backend counts it.
+- **Reading:** once on opening, once per **Apply** (also with unchanged filters) and once per **Load more**, which uses the filters the list was read with, not ones chosen since. No automatic retry of any kind. A `500` or a network failure offers **Try again**; a `4xx` shows the API's message without it. If only the next page fails, the entries already shown stay.
+- **Actions:** a button "Actions: all" or "Actions: {n} chosen" opens a dialog with checkboxes by category, with **Clear** and **Done**.
+- **Staff member:** a select of up to 100 members (`members.read`; hidden without it). Removed members are not in it, because `GET /members` leaves them out by default. A clinic with more than 100 staff would not see the rest: a searchable list is the fix when needed.
+- **Changed fields** are the API's own names (`practitionerMembershipId`), since the API sends no plain-words version. Backend request if this reads badly to clinic staff.
+- **A clinic switch** starts the page afresh.
+- **Files:** `features/audit/*` (+ spec), `routes/_app/_clinic/audit-log.tsx`, `AuthenticatedShell.tsx` (the menu item), `app/routes.spec.tsx`, the catalogues, `routeTree.gen.ts`, `tests/e2e/operations.spec.ts`.
+
+Verified (2026-12-21): the new specs failed first, then passed; 198 Vitest files, 2999 specs (New York); the Manila pass of `lib`, `app`, `features/reports` and `features/audit`; typecheck, lint, format check, `i18n:extract` and `build` pass; startup JavaScript 165.4 kB of 170 kB; the audit log is its own 3.2 kB chunk. Chromium e2e against the real API on a throwaway database: `operations` (6 tests, including a second page loaded, 1280 and 360 px) passes.
+
+Not verified: Firefox, WebKit and the other e2e specs. Filtering by staff member against the real API (unit specs only).

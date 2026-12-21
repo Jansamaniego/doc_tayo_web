@@ -24,6 +24,7 @@ import { Route as AppAdminRouteImport } from './routes/_app/admin'
 import { Route as RxTokenRouteImport } from './routes/rx.$token'
 import { Route as AppClinicIndexRouteImport } from './routes/_app/_clinic/index'
 import { Route as AppClinicAppointmentsRouteImport } from './routes/_app/_clinic/appointments'
+import { Route as AppClinicAuditLogRouteImport } from './routes/_app/_clinic/audit-log'
 import { Route as AppClinicClinicRouteImport } from './routes/_app/_clinic/clinic'
 import { Route as AppClinicConsultationsRouteImport } from './routes/_app/_clinic/consultations'
 import { Route as AppClinicPatientsRouteImport } from './routes/_app/_clinic/patients'
@@ -139,6 +140,11 @@ const AppClinicIndexRoute = AppClinicIndexRouteImport.update({
 const AppClinicAppointmentsRoute = AppClinicAppointmentsRouteImport.update({
   id: '/appointments',
   path: '/appointments',
+  getParentRoute: () => AppClinicRoute,
+} as any)
+const AppClinicAuditLogRoute = AppClinicAuditLogRouteImport.update({
+  id: '/audit-log',
+  path: '/audit-log',
   getParentRoute: () => AppClinicRoute,
 } as any)
 const AppClinicClinicRoute = AppClinicClinicRouteImport.update({
@@ -396,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AppAdminRouteWithChildren
   '/rx/$token': typeof RxTokenRoute
   '/appointments': typeof AppClinicAppointmentsRouteWithChildren
+  '/audit-log': typeof AppClinicAuditLogRoute
   '/clinic': typeof AppClinicClinicRouteWithChildren
   '/consultations': typeof AppClinicConsultationsRouteWithChildren
   '/patients': typeof AppClinicPatientsRouteWithChildren
@@ -452,6 +459,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/account': typeof AppAccountRoute
   '/rx/$token': typeof RxTokenRoute
+  '/audit-log': typeof AppClinicAuditLogRoute
   '/admin': typeof AppAdminIndexRoute
   '/appointments/$appointmentId': typeof AppClinicAppointmentsAppointmentIdRoute
   '/appointments/new': typeof AppClinicAppointmentsNewRoute
@@ -506,6 +514,7 @@ export interface FileRoutesById {
   '/_app/admin': typeof AppAdminRouteWithChildren
   '/rx/$token': typeof RxTokenRoute
   '/_app/_clinic/appointments': typeof AppClinicAppointmentsRouteWithChildren
+  '/_app/_clinic/audit-log': typeof AppClinicAuditLogRoute
   '/_app/_clinic/clinic': typeof AppClinicClinicRouteWithChildren
   '/_app/_clinic/consultations': typeof AppClinicConsultationsRouteWithChildren
   '/_app/_clinic/patients': typeof AppClinicPatientsRouteWithChildren
@@ -567,6 +576,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/rx/$token'
     | '/appointments'
+    | '/audit-log'
     | '/clinic'
     | '/consultations'
     | '/patients'
@@ -623,6 +633,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/account'
     | '/rx/$token'
+    | '/audit-log'
     | '/admin'
     | '/appointments/$appointmentId'
     | '/appointments/new'
@@ -676,6 +687,7 @@ export interface FileRouteTypes {
     | '/_app/admin'
     | '/rx/$token'
     | '/_app/_clinic/appointments'
+    | '/_app/_clinic/audit-log'
     | '/_app/_clinic/clinic'
     | '/_app/_clinic/consultations'
     | '/_app/_clinic/patients'
@@ -840,6 +852,13 @@ declare module '@tanstack/react-router' {
       path: '/appointments'
       fullPath: '/appointments'
       preLoaderRoute: typeof AppClinicAppointmentsRouteImport
+      parentRoute: typeof AppClinicRoute
+    }
+    '/_app/_clinic/audit-log': {
+      id: '/_app/_clinic/audit-log'
+      path: '/audit-log'
+      fullPath: '/audit-log'
+      preLoaderRoute: typeof AppClinicAuditLogRouteImport
       parentRoute: typeof AppClinicRoute
     }
     '/_app/_clinic/clinic': {
@@ -1290,6 +1309,7 @@ const AppClinicStaffRouteWithChildren = AppClinicStaffRoute._addFileChildren(
 
 interface AppClinicRouteChildren {
   AppClinicAppointmentsRoute: typeof AppClinicAppointmentsRouteWithChildren
+  AppClinicAuditLogRoute: typeof AppClinicAuditLogRoute
   AppClinicClinicRoute: typeof AppClinicClinicRouteWithChildren
   AppClinicConsultationsRoute: typeof AppClinicConsultationsRouteWithChildren
   AppClinicPatientsRoute: typeof AppClinicPatientsRouteWithChildren
@@ -1301,6 +1321,7 @@ interface AppClinicRouteChildren {
 
 const AppClinicRouteChildren: AppClinicRouteChildren = {
   AppClinicAppointmentsRoute: AppClinicAppointmentsRouteWithChildren,
+  AppClinicAuditLogRoute: AppClinicAuditLogRoute,
   AppClinicClinicRoute: AppClinicClinicRouteWithChildren,
   AppClinicConsultationsRoute: AppClinicConsultationsRouteWithChildren,
   AppClinicPatientsRoute: AppClinicPatientsRouteWithChildren,

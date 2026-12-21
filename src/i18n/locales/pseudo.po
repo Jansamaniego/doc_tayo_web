@@ -90,6 +90,10 @@ msgstr ""
 msgid "{bookedName} (not in the list)"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
+msgid "{chosen, plural, other {Actions: # chosen}}"
+msgstr ""
+
 #: src/features/consultations/record/ChangedElsewhere.tsx
 msgid "{count, plural, one {# diagnosis} other {# diagnoses}}"
 msgstr ""
@@ -106,10 +110,15 @@ msgstr ""
 msgid "{count, plural, one {# thing needs fixing} other {# things need fixing}}"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
+msgid "{count, plural, one {Showing # entry} other {Showing # entries}}"
+msgstr ""
+
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "{day} at {at}"
 msgstr ""
 
+#: src/features/audit/AuditEntry.tsx
 #: src/features/consultations/record/RecordSections.tsx
 msgid "{day} at {time}"
 msgstr ""
@@ -508,12 +517,20 @@ msgstr ""
 msgid "Access"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
+msgid "Account"
+msgstr ""
+
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "Accounts waiting to set a password"
 msgstr ""
 
 #: src/design-system/components/data-table.tsx
 msgid "Actions"
+msgstr ""
+
+#: src/features/audit/ActionFilter.tsx
+msgid "Actions: all"
 msgstr ""
 
 #: src/features/admin/clinics/ClinicsListPage.tsx
@@ -829,6 +846,10 @@ msgstr ""
 msgid "API reachable"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
+msgid "Apply"
+msgstr ""
+
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Appointment"
 msgstr ""
@@ -855,6 +876,7 @@ msgstr ""
 #: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/day/DayViewPage.tsx
 #: src/features/appointments/view/BranchViewFrame.tsx
+#: src/features/audit/ActionFilter.tsx
 #: src/features/consultations/record/ConsultationNotFound.tsx
 #: src/features/consultations/start/StartConsultationPage.tsx
 #: src/features/home/HomePage.tsx
@@ -962,6 +984,12 @@ msgstr ""
 
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
 msgid "At most {MAX_REASON} characters."
+msgstr ""
+
+#: src/features/audit/ActionFilter.tsx
+#: src/features/audit/AuditLogPage.tsx
+#: src/features/shell/AuthenticatedShell.tsx
+msgid "Audit log"
 msgstr ""
 
 #: src/features/prescriptions/settings/PrescriptionSettingsPage.tsx
@@ -1167,6 +1195,10 @@ msgstr ""
 msgid "Change time zone"
 msgstr ""
 
+#: src/features/audit/AuditEntry.tsx
+msgid "Changed: {fields}"
+msgstr ""
+
 #: src/features/patients/form/EditPatientPage.tsx
 #: src/features/practitioners/form/EditPractitionerPage.tsx
 #: src/features/services/record/EditService.tsx
@@ -1291,12 +1323,20 @@ msgstr ""
 msgid "Choose a practitioner"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
+msgid "Choose a range of at most 92 days."
+msgstr ""
+
 #: src/features/appointments/actions/CancelDialog.tsx
 msgid "Choose a reason."
 msgstr ""
 
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "Choose a role."
+msgstr ""
+
+#: src/features/audit/ActionFilter.tsx
+msgid "Choose actions"
 msgstr ""
 
 #: src/design-system/components/select-fields.tsx
@@ -1317,6 +1357,10 @@ msgstr ""
 
 #: src/features/staff/members/EditMemberForm.tsx
 msgid "Choose at most 5 roles."
+msgstr ""
+
+#: src/features/audit/AuditLogPage.tsx
+msgid "Choose both dates."
 msgstr ""
 
 #: src/features/services/form/service-form-values.ts
@@ -1385,6 +1429,7 @@ msgid "City and province"
 msgstr ""
 
 #: src/design-system/components/text-fields.tsx
+#: src/features/audit/ActionFilter.tsx
 #: src/features/prescriptions/signature/SignaturePad.tsx
 msgid "Clear"
 msgstr ""
@@ -1401,6 +1446,7 @@ msgstr ""
 #: src/features/admin/clinics/ClinicsListPage.tsx
 #: src/features/admin/overview/OverviewBlocks.tsx
 #: src/features/admin/overview/SampleActivity.tsx
+#: src/features/audit/ActionFilter.tsx
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
@@ -1440,6 +1486,7 @@ msgstr ""
 msgid "Clinic's time zone ({clinicTimeZone})"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
 #: src/features/clinical-summary/ClinicalSummary.tsx
 msgid "Clinical summary"
 msgstr ""
@@ -1529,6 +1576,7 @@ msgstr ""
 msgid "Consultation voided."
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
 #: src/features/consultations/lists/ConsultationsPage.tsx
 #: src/features/consultations/lists/PatientConsultations.tsx
 #: src/features/reports/ReportsPage.tsx
@@ -1665,6 +1713,7 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
 #: src/features/reports/ReportFilters.tsx
 msgid "Dates"
 msgstr ""
@@ -1733,6 +1782,7 @@ msgstr ""
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 #: src/features/admin/users/UserDetailPage.tsx
+#: src/features/audit/AuditEntry.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfilePage.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
@@ -1787,6 +1837,7 @@ msgstr ""
 
 #: src/design-system/components/stepper.tsx
 #: src/design-system/components/text-fields.tsx
+#: src/features/audit/ActionFilter.tsx
 msgid "Done"
 msgstr ""
 
@@ -2165,6 +2216,10 @@ msgstr ""
 msgid "Entered in error"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
+msgid "Entries"
+msgstr ""
+
 #: src/features/clinical-summary/record/use-entry-forms.ts
 #: src/features/clinical-summary/sections/AllergySection.tsx
 msgid "Environment"
@@ -2176,6 +2231,10 @@ msgstr ""
 
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Every computer, phone and browser where you are signed in will be signed out."
+msgstr ""
+
+#: src/features/audit/AuditLogPage.tsx
+msgid "Everyone"
 msgstr ""
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
@@ -2559,6 +2618,10 @@ msgstr ""
 msgid "Invited by"
 msgstr ""
 
+#: src/features/audit/AuditEntry.tsx
+msgid "IP address: {ip}"
+msgstr ""
+
 #: src/features/patients/form/DuplicateCandidates.tsx
 msgid "Is this the same person?"
 msgstr ""
@@ -2698,6 +2761,10 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
+msgid "Load more"
+msgstr ""
+
 #: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/view/BranchViewFrame.tsx
 #: src/features/appointments/week/WeekDays.tsx
@@ -2748,9 +2815,17 @@ msgstr ""
 msgid "Loading the account…"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
+msgid "Loading the actions…"
+msgstr ""
+
 #: src/features/appointments/form/EditAppointmentPage.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Loading the appointment…"
+msgstr ""
+
+#: src/features/audit/AuditLogPage.tsx
+msgid "Loading the audit log…"
 msgstr ""
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
@@ -2849,6 +2924,7 @@ msgstr ""
 #: src/app/App.tsx
 #: src/features/admin/overview/CountTile.tsx
 #: src/features/appointments/view/ViewFilters.tsx
+#: src/features/audit/AuditLogPage.tsx
 #: src/features/consultations/lists/AppointmentConsultation.tsx
 #: src/features/consultations/start/StartConsultationPage.tsx
 msgid "Loading…"
@@ -3440,6 +3516,10 @@ msgstr ""
 msgid "Nothing to show yet"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
+msgid "Nothing was recorded for these filters"
+msgstr ""
+
 #: src/design-system/components/toast.tsx
 msgid "Notifications"
 msgstr ""
@@ -3546,6 +3626,10 @@ msgstr ""
 
 #: src/features/consultations/lists/ConsultationsPage.tsx
 msgid "Open one to read it, or to finish and sign an unsigned one."
+msgstr ""
+
+#: src/features/audit/AuditEntry.tsx
+msgid "Open patient record"
 msgstr ""
 
 #: src/features/patients/form/DuplicateCandidates.tsx
@@ -3694,6 +3778,7 @@ msgstr ""
 msgid "Patient summary"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
 #: src/features/patients/list/PatientsPage.tsx
 #: src/features/reports/ReportsPage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
@@ -3884,6 +3969,10 @@ msgstr ""
 msgid "Prescription sheet"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
+msgid "Prescriptions"
+msgstr ""
+
 #: src/features/prescriptions/signature/MySignature.tsx
 msgid "Prescriptions {name} signs from now on will not carry it. Prescriptions already issued keep theirs."
 msgstr ""
@@ -4060,6 +4149,7 @@ msgid "Recorded by {name}, {day}"
 msgstr ""
 
 #: src/design-system/components/state-views.tsx
+#: src/features/audit/AuditEntry.tsx
 msgid "Reference: {requestId}"
 msgstr ""
 
@@ -4519,6 +4609,7 @@ msgstr ""
 msgid "Service name"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
 #: src/features/clinic/ClinicTabs.tsx
 #: src/features/services/list/ServicesPage.tsx
 msgid "Services"
@@ -4830,12 +4921,14 @@ msgstr ""
 msgid "SPECIMEN – not a valid prescription"
 msgstr ""
 
+#: src/features/audit/ActionFilter.tsx
 #: src/features/shell/AuthenticatedShell.tsx
 #: src/features/staff/members/StaffListPage.tsx
 #: src/features/staff/StaffTabs.tsx
 msgid "Staff"
 msgstr ""
 
+#: src/features/audit/AuditLogPage.tsx
 #: src/features/practitioners/list/PractitionersPage.tsx
 #: src/features/practitioners/record/PractitionerPage.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
@@ -5014,6 +5107,10 @@ msgstr ""
 
 #: src/design-system/patterns/clinic-switcher.tsx
 msgid "Switch clinic"
+msgstr ""
+
+#: src/features/audit/AuditEntry.tsx
+msgid "System or public link"
 msgstr ""
 
 #: src/features/admin/overview/OverviewBlocks.tsx
@@ -6002,6 +6099,10 @@ msgstr ""
 
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
 msgid "Why is this entered in error?"
+msgstr ""
+
+#: src/features/audit/ActionFilter.tsx
+msgid "With none chosen, every action is shown."
 msgstr ""
 
 #: src/features/clinic/profile/ClinicProfileForm.tsx
