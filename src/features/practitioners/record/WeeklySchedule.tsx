@@ -34,7 +34,10 @@ export function WeeklySchedule({
                   const branch = branchLabel(block.branchId);
                   return (
                     <li key={`${block.startsAt}-${block.branchId}`}>
-                      <span aria-hidden="true">{`${start} – ${end}, ${branch}`}</span>
+                      <span aria-hidden="true">
+                        <span className="num">{`${start} – ${end}`}</span>
+                        {`, ${branch}`}
+                      </span>
                       <span className="sr-only">{t`${start} to ${end} at ${branch}`}</span>
                     </li>
                   );

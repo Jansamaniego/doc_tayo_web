@@ -1,6 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { useId } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
@@ -17,12 +17,14 @@ import { appointmentTime } from '../appointment-time.ts';
 import { StatusLabel } from '../StatusLabel.tsx';
 
 function Entry({ appointment, timeZone }: { appointment: Appointment; timeZone: string }) {
-  const { shown, spoken } = appointmentTime({ appointment, timeZone });
+  const { short, spoken } = appointmentTime({ appointment, timeZone });
   const { patient, practitioner, status } = appointment;
   return (
     <li className="flex flex-col items-start gap-1 rounded-md border border-divider p-3">
       <AppLink href={`/appointments/${appointment.id}`}>
-        <span aria-hidden="true">{shown}</span>
+        <span aria-hidden="true" className="num">
+          {short}
+        </span>
         <span className="sr-only">{`${spoken}, ${patientFullName(patient)}`}</span>
       </AppLink>
       <span className="break-words font-semibold">{patientListName(patient)}</span>
@@ -38,7 +40,10 @@ function Day({
   href,
   appointments,
   timeZone,
+  todayRef,
 }: {
+  /** Set on today's column, so a row that scrolls sideways can bring it into view. */
+  todayRef?: RefObject<HTMLElement | null> | undefined;
   date: string;
   isToday: boolean;
   /** The day view of this day. */
@@ -53,8 +58,9 @@ function Day({
   const walkIns = appointments.length - booked.length;
   return (
     <section
+      ref={todayRef}
       aria-labelledby={heading}
-      className="flex min-w-0 flex-col gap-3 rounded-lg border border-divider bg-surface p-4"
+      className="flex min-w-0 flex-col gap-3 rounded-lg border border-divider bg-surface p-3 md:w-64 md:shrink-0 @6xl:w-auto"
     >
       <h3 id={heading} className="text-body-lg font-bold">
         <AppLink href={href}>{formatPlainDate({ date, style: 'weekday' })}</AppLink>
@@ -91,6 +97,15 @@ export function WeekDays({
 }) {
   const { t } = useLingui();
   const week = useWeekAppointments(filters);
+  const row = useRef<HTMLDivElement>(null);
+  const todayColumn = useRef<HTMLElement>(null);
+  const loaded = week.data !== undefined;
+  useEffect(() => {
+    const scroller = row.current;
+    const column = todayColumn.current;
+    if (!loaded || !scroller || !column || scroller.scrollWidth <= scroller.clientWidth) return;
+    scroller.scrollLeft = column.offsetLeft - scroller.offsetLeft;
+  }, [loaded]);
   const retry = (): void => {
     void week.refetch();
   };
@@ -129,17 +144,26 @@ export function WeekDays({
       {week.data.length === 0 ? (
         <EmptyState title={t`No appointments this week.`} />
       ) : (
-        <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {days.map((date) => (
-            <Day
-              key={date}
-              date={date}
-              isToday={date === today}
-              href={dayHref(date)}
-              appointments={week.data.filter((item) => dayOf(item) === date)}
-              timeZone={timeZone}
-            />
-          ))}
+        // Seven equal columns only when the page has room for them; a tablet scrolls the row
+        // sideways with today in view, a phone reads the days as a list.
+        <div className="@container">
+          <div
+            data-testid="week-days"
+            ref={row}
+            className="flex flex-col items-start gap-4 md:flex-row md:overflow-x-auto md:pb-2 @6xl:grid @6xl:grid-cols-7 @6xl:overflow-visible"
+          >
+            {days.map((date) => (
+              <Day
+                key={date}
+                date={date}
+                isToday={date === today}
+                todayRef={date === today ? todayColumn : undefined}
+                href={dayHref(date)}
+                appointments={week.data.filter((item) => dayOf(item) === date)}
+                timeZone={timeZone}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>

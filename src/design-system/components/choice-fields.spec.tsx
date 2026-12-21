@@ -146,6 +146,24 @@ describe('RadioGroup', () => {
     expect(onChange).toHaveBeenCalledWith('card');
   });
 
+  it('lists a few short choices in a row from sm, and in a column by default (plans/17-ui-revamp.md §4)', () => {
+    const view = renderWithProviders(
+      <RadioGroup legend="Payment" options={options} value="cash" onChange={() => undefined} />,
+    );
+    expect(screen.getByRole('radiogroup')).not.toHaveClass('sm:flex-row');
+    view.unmount();
+    renderWithProviders(
+      <RadioGroup
+        legend="Payment"
+        layout="row"
+        options={options}
+        value="cash"
+        onChange={() => undefined}
+      />,
+    );
+    expect(screen.getByRole('radiogroup')).toHaveClass('flex-col', 'sm:flex-row', 'sm:flex-wrap');
+  });
+
   it('moves with the arrow keys, like any radio group', async () => {
     const onChange = vi.fn();
     renderWithProviders(

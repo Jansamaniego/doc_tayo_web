@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { asApiError, type ApiError } from '@/api/errors.ts';
 import { Button } from '@/design-system/components/button.tsx';
@@ -13,9 +13,14 @@ import { useUpdatePractitioner, type Practitioner } from '../api/practitioners.t
 
 /**
  * For someone who manages practitioners: edit the profile, deactivate or reactivate it. One primary
- * action: Reactivate on an inactive practitioner, otherwise Edit profile.
+ * action: Reactivate on an inactive practitioner, otherwise Edit profile. Deactivate goes under
+ * More actions (plans/17-ui-revamp.md §4). The page renders `panel` (a failure, the dialog).
  */
-export function PractitionerActions({ practitioner }: { practitioner: Practitioner }) {
+export function usePractitionerActions(practitioner: Practitioner): {
+  primary: ReactNode;
+  more: { label: string; onSelect: () => void; tone?: 'danger' }[];
+  panel: ReactNode;
+} {
   const { t } = useLingui();
   const clinic = useOpenedClinic();
   const controller = useSessionController();
@@ -42,38 +47,37 @@ export function PractitionerActions({ practitioner }: { practitioner: Practition
     );
   }
 
-  return (
-    <div className="flex flex-col gap-3">
+  const primary = active ? (
+    <AppButtonLink href={`/practitioners/${practitioner.id}/edit`}>{t`Edit profile`}</AppButtonLink>
+  ) : (
+    <>
+      <Button
+        loading={update.isPending}
+        onClick={() => {
+          setActive(true);
+        }}
+      >
+        {t`Reactivate`}
+      </Button>
+      <AppButtonLink href={`/practitioners/${practitioner.id}/edit`} variant="secondary">
+        {t`Edit profile`}
+      </AppButtonLink>
+    </>
+  );
+  const more = active
+    ? [
+        {
+          label: t`Deactivate`,
+          tone: 'danger' as const,
+          onSelect: () => {
+            setAsking(true);
+          },
+        },
+      ]
+    : [];
+  const panel = (
+    <>
       {failure && <SaveFailure error={failure} openedIn={clinic} />}
-      <div className="flex flex-wrap gap-3">
-        {!active && (
-          <Button
-            loading={update.isPending}
-            onClick={() => {
-              setActive(true);
-            }}
-          >
-            {t`Reactivate`}
-          </Button>
-        )}
-        <AppButtonLink
-          href={`/practitioners/${practitioner.id}/edit`}
-          variant={active ? 'primary' : 'secondary'}
-        >
-          {t`Edit profile`}
-        </AppButtonLink>
-        {active && (
-          <Button
-            variant="danger-secondary"
-            loading={update.isPending}
-            onClick={() => {
-              setAsking(true);
-            }}
-          >
-            {t`Deactivate`}
-          </Button>
-        )}
-      </div>
       {asking && (
         <ConfirmDialog
           open
@@ -88,6 +92,7 @@ export function PractitionerActions({ practitioner }: { practitioner: Practition
           }}
         />
       )}
-    </div>
+    </>
   );
+  return { primary, more, panel };
 }

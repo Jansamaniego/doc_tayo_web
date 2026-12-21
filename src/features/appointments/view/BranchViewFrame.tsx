@@ -4,13 +4,18 @@ import type { ReactNode } from 'react';
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
 import { EmptyState, ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useBranches, type Branch } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 
 /** The most the API gives at once: more branches than this is not a clinic this app serves. */
 const ALL_BRANCHES = 100;
 
-/** The day and week views: the heading, then the view once the branches and zone are known. */
+/**
+ * The day and week views, once the branches and zone are known. Until then (and on a failure) it shows
+ * the page heading itself; the view brings its own header with its actions.
+ */
 export function BranchViewFrame({
   children,
 }: {
@@ -35,15 +40,23 @@ export function BranchViewFrame({
       );
     }
     if (!branches.data || !clinic.data) return <LoadingState label={t`Loading appointments…`} />;
-    const [first, ...rest] = branches.data.data;
-    if (!first) return <EmptyState title={t`Add an active branch before booking appointments.`} />;
-    return children({ branches: [first, ...rest], clinicZone: clinic.data.timezone });
+    if (branches.data.data.length === 0)
+      return <EmptyState title={t`Add an active branch before booking appointments.`} />;
+    return null;
   }
 
+  const [first, ...rest] = branches.data?.data ?? [];
+  if (first && clinic.data) {
+    return (
+      <PageLayout width="content">
+        {children({ branches: [first, ...rest], clinicZone: clinic.data.timezone })}
+      </PageLayout>
+    );
+  }
   return (
-    <div className="flex flex-col gap-6">
-      <h1>{t`Appointments`}</h1>
+    <PageLayout width="content">
+      <PageHeader title={t`Appointments`} />
       {content()}
-    </div>
+    </PageLayout>
   );
 }

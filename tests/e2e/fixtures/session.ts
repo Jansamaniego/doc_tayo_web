@@ -1,6 +1,6 @@
 import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test';
 
-import { expect, watchCsp } from './test.ts';
+import { expect, HOME_GREETING, watchCsp } from './test.ts';
 
 const API = `${process.env.E2E_API_ORIGIN ?? 'http://localhost:3000'}/api/v1`;
 
@@ -53,7 +53,7 @@ export async function signedInPage({
   await page.getByLabel('Email').fill(account.email);
   await page.getByLabel('Password').fill(account.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   return { context, page };
 }
 

@@ -141,6 +141,28 @@ describe('ConsultationsPage: the lists by status (no clinical text, not logged)'
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('says what the page is for under the title, keeps the picker in a filter bar and dates on one line (plans/17-ui-revamp.md §4)', async () => {
+    asPractitioner();
+    serve();
+    render();
+    const rows = await list('Unsigned consultations');
+    const header = screen.getByRole('heading', { level: 1, name: 'Consultations' }).parentElement;
+    expect(header).toHaveTextContent('Open one to read it, or to finish and sign an unsigned one.');
+    const filters = screen.getByRole('group', { name: 'Choose what to show' });
+    expect(within(filters).getByRole('combobox', { name: 'Practitioner' })).toBeInTheDocument();
+    expect(rows.getByText('Mon, Dec 7, 2026, 9:05 AM')).toHaveClass('whitespace-nowrap');
+    expect(rows.getByText('P-000001')).toHaveClass('num');
+  });
+
+  it('says where unsigned consultations come from when there are none', async () => {
+    signIn();
+    serve({ rows: [] });
+    render();
+    expect(
+      await screen.findByText('They appear here once a doctor starts one.'),
+    ).toBeInTheDocument();
+  });
+
   it('starts on All practitioners for someone who is not one, sending no practitioner', async () => {
     signIn();
     const requests = serve();

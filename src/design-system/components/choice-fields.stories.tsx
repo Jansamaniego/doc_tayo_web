@@ -61,6 +61,24 @@ export const Radios: Story = {
     );
   },
 };
+export const RadiosInARow: Story = {
+  render: function Render() {
+    const [value, setValue] = useState('unknown');
+    return (
+      <RadioGroup
+        legend="Sex"
+        layout="row"
+        options={[
+          { value: 'female', label: 'Female' },
+          { value: 'male', label: 'Male' },
+          { value: 'unknown', label: 'Not recorded' },
+        ]}
+        value={value}
+        onChange={setValue}
+      />
+    );
+  },
+};
 export const Switches: Story = {
   render: function Render() {
     const [on, setOn] = useState(true);

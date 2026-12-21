@@ -505,14 +505,14 @@ describe('DayViewPage: the rows', () => {
   it('says there are no appointments on the day', async () => {
     serve({ appointments: [] });
     renderWithProviders(<Harness initial={{ status: 'all' }} />);
-    expect(await screen.findByText('No appointments on this day')).toBeInTheDocument();
+    expect(await screen.findByText('No appointments on this day yet.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show all' })).not.toBeInTheDocument();
   });
 
   it('names the filters of an empty list and clears them', async () => {
     const { requests } = serve({ appointments: [] });
     renderWithProviders(<Harness initial={{ practitioner: MAYA }} />);
-    expect(await screen.findByText('No appointments on this day')).toBeInTheDocument();
+    expect(await screen.findByText('No appointments on this day yet.')).toBeInTheDocument();
     expect(await screen.findByText('Showing: Active, Dr. Maya Multi, MD.')).toBeInTheDocument();
     await user().click(screen.getByRole('button', { name: 'Show all' }));
     await asked(requests, 'status', null);
@@ -551,10 +551,48 @@ describe('DayViewPage: the week', () => {
       <Harness initial={{ date: '2026-12-10', practitioner: MAYA, status: 'closed' }} />,
     );
     await screen.findByRole('combobox', { name: 'Branch' });
-    expect(screen.getByRole('link', { name: 'Week view' })).toHaveAttribute(
+    const views = screen.getByRole('navigation', { name: 'Calendar view' });
+    expect(within(views).getByRole('link', { name: 'Week' })).toHaveAttribute(
       'href',
       `/appointments/week?branch=${MAIN}&from=2026-12-10&practitioner=${MAYA}&status=closed`,
     );
+    expect(within(views).getByRole('link', { name: 'Day' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+});
+
+describe('DayViewPage: the layout (plans/17-ui-revamp.md §4)', () => {
+  it('keeps the branch, practitioner, day and view choices together in one filter bar', async () => {
+    serve({ branches: [branch(MAIN, 'Main'), branch(ANNEX, 'Quezon City Annex')] });
+    renderWithProviders(<Harness />);
+    await table();
+    const filters = screen.getByRole('group', { name: 'Choose what to show' });
+    expect(within(filters).getByRole('combobox', { name: 'Branch' })).toBeInTheDocument();
+    expect(within(filters).getByRole('combobox', { name: 'Practitioner' })).toBeInTheDocument();
+    expect(within(filters).getByRole('button', { name: 'Next day' })).toBeInTheDocument();
+    expect(within(filters).getByRole('navigation', { name: 'Calendar view' })).toBeInTheDocument();
+  });
+
+  it('keeps times and statuses on one line', async () => {
+    serve();
+    renderWithProviders(<Harness />);
+    const rows = await table();
+    expect(
+      within(rows).getByText('9:00 AM – 9:30 AM').closest('td')?.firstElementChild,
+    ).toHaveClass('whitespace-nowrap');
+    expect(within(rows).getByText('Scheduled').closest('td')?.firstElementChild).toHaveClass(
+      'whitespace-nowrap',
+    );
+  });
+
+  it('offers to book on an empty day', async () => {
+    signIn({ permissions: [...ALL, 'appointments.manage'] });
+    serve({ appointments: [] });
+    renderWithProviders(<Harness />);
+    expect(await screen.findByText('No appointments on this day yet.')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Book an appointment' })).toHaveLength(2);
   });
 });
 
@@ -572,11 +610,10 @@ describe('DayViewPage: booking', () => {
       'href',
       `/appointments/new?branch=${MAIN}&date=2026-12-10`,
     );
-    // A walk-in is here now: it takes no day.
-    expect(screen.getByRole('link', { name: 'Register a walk-in' })).toHaveAttribute(
-      'href',
-      `/appointments/new?branch=${MAIN}&kind=walk_in`,
-    );
+    // A walk-in is here now: it takes no day. It is the page's second action, under More actions.
+    await user().click(screen.getByRole('button', { name: 'More actions' }));
+    expect(await screen.findByRole('menuitem', { name: 'Register a walk-in' })).toBeInTheDocument();
+    await user().keyboard('{Escape}');
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -585,7 +622,7 @@ describe('DayViewPage: booking', () => {
     renderWithProviders(<Harness />);
     await table();
     expect(screen.queryByRole('link', { name: 'Book an appointment' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Register a walk-in' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
   });
 });
 
@@ -594,12 +631,13 @@ describe('DayViewPage: the status buttons', () => {
     signIn({ permissions: [...ALL, 'appointments.manage'] });
   };
 
-  it('offers each row its buttons, and none to someone who may only read', async () => {
+  it('offers each row its next step as a button and the rest under More, and none to someone who may only read', async () => {
     serve();
     const first = renderWithProviders(<Harness />);
     await table();
     expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Check in/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /More actions/ })).not.toBeInTheDocument();
     first.unmount();
     manage();
     const { container } = renderWithProviders(<Harness />);
@@ -608,8 +646,15 @@ describe('DayViewPage: the status buttons', () => {
       within(rows).getByRole('button', { name: 'Check in Juan Dela Cruz' }),
     ).toBeInTheDocument();
     expect(
-      within(rows).getByRole('button', { name: 'Cancel appointment for Juan Dela Cruz' }),
-    ).toBeInTheDocument();
+      within(rows).queryByRole('button', { name: /Cancel appointment/ }),
+    ).not.toBeInTheDocument();
+    await user().click(
+      within(rows).getByRole('button', { name: 'More actions for Juan Dela Cruz' }),
+    );
+    const items = await screen.findAllByRole('menuitem');
+    // Edit first, the destructive action last; No-show only once the time has begun.
+    expect(items.map((item) => item.textContent)).toEqual(['Edit', 'Cancel appointment']);
+    await user().keyboard('{Escape}');
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -633,11 +678,12 @@ describe('DayViewPage: the status buttons', () => {
     );
     renderWithProviders(<Harness />);
     await user().click(
-      await screen.findByRole('button', { name: 'Cancel appointment for Juan Dela Cruz' }),
+      await screen.findByRole('button', { name: 'More actions for Juan Dela Cruz' }),
     );
-    await user().click(screen.getByRole('radio', { name: 'Booked by mistake' }));
+    await user().click(await screen.findByRole('menuitem', { name: 'Cancel appointment' }));
+    await user().click(await screen.findByRole('radio', { name: 'Booked by mistake' }));
     await user().click(screen.getByRole('button', { name: 'Cancel appointment' }));
-    expect(await screen.findByText('No appointments on this day')).toBeInTheDocument();
+    expect(await screen.findByText('No appointments on this day yet.')).toBeInTheDocument();
     expect(requests.length).toBeGreaterThan(1);
   });
 
@@ -666,7 +712,7 @@ describe('DayViewPage: the status buttons', () => {
     );
     renderWithProviders(<Harness />);
     await user().click(await screen.findByRole('button', { name: 'Check in Juan Dela Cruz' }));
-    expect(await screen.findByText('No appointments on this day')).toBeInTheDocument();
+    expect(await screen.findByText('No appointments on this day yet.')).toBeInTheDocument();
     const notice = screen.getByTestId('action-problem');
     expect(notice).toHaveTextContent('Juan Dela Cruz');
     expect(await within(notice).findByText('Cancelled')).toBeInTheDocument();

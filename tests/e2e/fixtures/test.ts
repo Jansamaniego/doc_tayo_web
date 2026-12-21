@@ -98,3 +98,6 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
   );
   expect(summary, 'accessibility violations').toEqual([]);
 }
+
+/** The Home heading, the sign that sign-in landed (plans/17-ui-revamp.md §4: greeting by time of day). */
+export const HOME_GREETING = /^(Good (morning|afternoon|evening)|Hello), /;

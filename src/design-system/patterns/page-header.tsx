@@ -1,9 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { Ellipsis } from 'lucide-react';
-import { DropdownMenu } from 'radix-ui';
 import type { ReactNode } from 'react';
 
-import { Button } from '@/design-system/components/button.tsx';
+import { ActionMenu } from '@/design-system/components/action-menu.tsx';
 
 export interface PageHeaderProps {
   /** The one level-1 heading of the page. */
@@ -17,7 +15,7 @@ export interface PageHeaderProps {
   /** One primary action per screen. */
   primaryAction?: ReactNode;
   /** Everything else goes in a labelled "More actions" menu. */
-  moreActions?: { label: string; onSelect: () => void }[];
+  moreActions?: { label: string; onSelect: () => void; tone?: 'danger' }[];
 }
 
 /**
@@ -42,37 +40,17 @@ export function PageHeader({
         className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between"
       >
         <div className="flex min-w-0 flex-col gap-2">
-          <h1>{title}</h1>
+          <h1 className="break-words">{title}</h1>
           {lead && <div className="text-body-lg text-ink-secondary">{lead}</div>}
           {details && <div className="flex flex-wrap items-center gap-3">{details}</div>}
         </div>
         {hasActions && (
           <div className="flex shrink-0 flex-wrap items-center gap-3">
-            {moreActions && moreActions.length > 0 && (
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger asChild>
-                  <Button variant="secondary" icon={<Ellipsis className="size-5" />}>
-                    {t`More actions`}
-                  </Button>
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Portal>
-                  <DropdownMenu.Content
-                    align="end"
-                    sideOffset={4}
-                    className="z-50 min-w-56 rounded-lg border border-divider bg-surface p-2 shadow-2"
-                  >
-                    {moreActions.map((action) => (
-                      <DropdownMenu.Item
-                        key={action.label}
-                        onSelect={action.onSelect}
-                        className="flex min-h-target cursor-pointer items-center rounded-md px-3 data-[highlighted]:bg-selected"
-                      >
-                        {action.label}
-                      </DropdownMenu.Item>
-                    ))}
-                  </DropdownMenu.Content>
-                </DropdownMenu.Portal>
-              </DropdownMenu.Root>
+            {moreActions && (
+              <ActionMenu
+                label={t`More actions`}
+                items={moreActions.map((action) => ({ key: action.label, ...action }))}
+              />
             )}
             {primaryAction}
           </div>

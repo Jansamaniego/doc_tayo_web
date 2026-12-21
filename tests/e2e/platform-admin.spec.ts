@@ -6,6 +6,7 @@ import {
   expect,
   expectNoAxeViolations,
   expectNoCspViolations,
+  HOME_GREETING,
   test,
   watchCsp,
 } from './fixtures/test.ts';
@@ -150,7 +151,7 @@ test('the new owner opens the emailed link, sets a password, and signs in to the
   await page.getByLabel('Email').fill(OWNER_EMAIL);
   await page.getByLabel('Password').fill(OWNER_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   await expect(page.getByText(CLINIC).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Clinics' })).toHaveCount(0);
   await expectNoCspViolations(page);
@@ -279,7 +280,7 @@ test('a receptionist has no admin tabs, sees "page not found" at /admin, and the
 }) => {
   const { context, page } = await newPage(browser, baseURL);
   await signIn(page, accounts.receptionist);
-  await expect(page.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Clinics' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Users' })).toHaveCount(0);
   await page.goto('/admin/clinics');

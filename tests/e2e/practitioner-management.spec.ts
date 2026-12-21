@@ -6,6 +6,7 @@ import {
   expect,
   expectNoAxeViolations,
   expectNoCspViolations,
+  HOME_GREETING,
   test,
   watchCsp,
 } from './fixtures/test.ts';
@@ -100,7 +101,7 @@ test('a platform admin creates a clinic, and its owner signs in', async ({ brows
   await owner.getByLabel('Email').fill(OWNER_EMAIL);
   await owner.getByLabel('Password').fill(OWNER_PASSWORD);
   await owner.getByRole('button', { name: 'Sign in' }).click();
-  await expect(owner.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(owner.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
 });
 
 test('the owner makes themselves a practitioner, and "My schedule" appears', async () => {
@@ -253,7 +254,9 @@ test('the schedule editor fits a phone screen, and an unchanged week sends nothi
 
 test('deactivating hides them and "My schedule"; reactivating brings both back', async () => {
   await owner.goto(profilePath);
-  await owner.getByRole('button', { name: 'Deactivate' }).click();
+  // Deactivate sits under More actions (plans/17-ui-revamp.md §4).
+  await owner.getByRole('button', { name: 'More actions' }).click();
+  await owner.getByRole('menuitem', { name: 'Deactivate' }).click();
   const dialog = owner.getByRole('alertdialog');
   await expect(dialog).toContainText('will no longer be offered when booking. Nothing is deleted.');
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
@@ -267,7 +270,8 @@ test('deactivating hides them and "My schedule"; reactivating brings both back',
 
   await owner.getByRole('link', { name: DISPLAY_NAME }).click();
   await owner.getByRole('button', { name: 'Reactivate' }).click();
-  await expect(owner.getByRole('button', { name: 'Deactivate' })).toBeVisible();
+  await expect(owner.getByRole('button', { name: 'More actions' })).toBeVisible();
+  await expect(owner.getByRole('button', { name: 'Reactivate' })).toHaveCount(0);
   await expect(owner.getByText('This practitioner is inactive.', { exact: true })).toHaveCount(0);
   await expect(mySchedule(owner)).toBeVisible();
 });
@@ -289,7 +293,7 @@ test('the forms fit a phone screen', async () => {
 test('another clinic cannot open the profile', async ({ browser, baseURL }) => {
   const sunrise = await newPage(browser, baseURL);
   await signIn(sunrise, accounts.owner);
-  await expect(sunrise.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(sunrise.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   for (const path of [profilePath, `${profilePath}/edit`, `${profilePath}/schedule`]) {
     await sunrise.goto(path);
     await expect(

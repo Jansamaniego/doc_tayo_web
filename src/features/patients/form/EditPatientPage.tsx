@@ -10,6 +10,8 @@ import { ErrorState, LoadingState } from '@/design-system/components/state-views
 import { notify } from '@/design-system/components/toast.tsx';
 import { FormErrorSummary } from '@/design-system/patterns/form-error-summary.tsx';
 import { AppButtonLink } from '@/lib/app-link.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { LeaveGuard } from '@/lib/leave-guard.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
@@ -127,11 +129,15 @@ function EditForm({ opened, onSaved }: { opened: Patient; onSaved: () => void })
   const name = patientFullName(base);
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Edit patient`}</h1>
-      <p className="break-words text-body-lg font-semibold">
-        {name} · {base.patientNumber}
-      </p>
+    <PageLayout width="form">
+      <PageHeader
+        title={t`Edit patient`}
+        lead={
+          <span className="break-words font-semibold">
+            {name} · <span className="num">{base.patientNumber}</span>
+          </span>
+        }
+      />
       <ArchivedBanner patient={base} />
       <form
         noValidate
@@ -172,7 +178,7 @@ function EditForm({ opened, onSaved }: { opened: Patient; onSaved: () => void })
             model.birthIncompleteRef.current)
         }
       />
-    </div>
+    </PageLayout>
   );
 }
 

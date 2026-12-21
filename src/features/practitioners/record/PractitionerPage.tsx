@@ -7,6 +7,8 @@ import { useSession } from '@/api/session/session-store.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { branchTimeZone, useBranches } from '@/features/clinic/api/branches.ts';
 import { useClinicTimeZone } from '@/features/staff/api/clinic-time-zone.ts';
 import { maySetUpPrescriptions } from '@/features/prescriptions/settings/settings-access.ts';
@@ -16,7 +18,7 @@ import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { useDirectory } from '../api/directory.ts';
 import { usePractitioner, type Practitioner } from '../api/practitioners.ts';
-import { PractitionerActions } from './PractitionerActions.tsx';
+import { usePractitionerActions } from './use-practitioner-actions.tsx';
 import {
   BackToPractitioners,
   isPractitionerNotFound,
@@ -28,16 +30,28 @@ import { WorkingHours } from './WorkingHours.tsx';
 /** The most the API gives at once: more branches than this is not a clinic this app serves. */
 const ALL_BRANCHES = 100;
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  /** The card's own action, beside its title. */
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   const id = useId();
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-card md:p-card-wide"
     >
-      <h2 id={id} className="text-h3">
-        {title}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id={id} className="text-h3">
+          {title}
+        </h2>
+        {action}
+      </div>
       {children}
     </section>
   );
@@ -77,22 +91,47 @@ function Profile({ practitioner }: { practitioner: Practitioner }) {
     scheduled.size > 0 ? scheduled.has(branch.id) : branch.isActive,
   );
 
+  const own = session.status === 'signed-in' && session.practitionerProfileId === practitioner.id;
+  const actions = usePractitionerActions(practitioner);
+
   return (
-    <div className="flex max-w-reading flex-col gap-8">
-      <BackToPractitioners />
+    <PageLayout width="reading">
+      <PageHeader
+        // My schedule is a page of its own: no way back to a list the person did not come from.
+        {...(!own && { back: <BackToPractitioners /> })}
+        title={practitioner.displayName}
+        primaryAction={mayManage ? actions.primary : undefined}
+        moreActions={mayManage ? actions.more : []}
+      />
       {!practitioner.isActive && (
         <Alert variant="warning">{t`This practitioner is inactive.`}</Alert>
       )}
-      <div className="flex flex-col gap-4">
-        <h1 className="break-words">{practitioner.displayName}</h1>
+      {mayManage && actions.panel}
+
+      <Section
+        title={t`Weekly schedule`}
+        action={
+          mayManage && (
+            <AppButtonLink href={`/practitioners/${practitioner.id}/schedule`} variant="secondary">
+              {t`Edit weekly schedule`}
+            </AppButtonLink>
+          )
+        }
+      >
+        <WeeklySchedule schedule={practitioner.schedule} branchLabel={branchLabel} />
+      </Section>
+
+      <Section title={t`Details`}>
         <dl className="flex flex-col gap-3">
           <DetailRow label={t`Specialization`}>
             {practitioner.specialization ?? notRecorded}
           </DetailRow>
           <DetailRow label={t`PRC license number`}>
-            {practitioner.prcLicenseNumber ?? notRecorded}
+            <span className="num">{practitioner.prcLicenseNumber ?? notRecorded}</span>
           </DetailRow>
-          <DetailRow label={t`PTR number`}>{practitioner.ptrNumber ?? notRecorded}</DetailRow>
+          <DetailRow label={t`PTR number`}>
+            <span className="num">{practitioner.ptrNumber ?? notRecorded}</span>
+          </DetailRow>
           <DetailRow label={t`Staff member`}>
             {person
               ? [person.fullName, person.jobTitle].filter(Boolean).join(' · ')
@@ -101,29 +140,25 @@ function Profile({ practitioner }: { practitioner: Practitioner }) {
                 : ''}
           </DetailRow>
         </dl>
-        {mayManage && <PractitionerActions practitioner={practitioner} />}
-        {mayPrescribe && (
-          <div>
+      </Section>
+
+      {mayPrescribe && (
+        <Section
+          title={t`Prescription settings`}
+          action={
             <AppButtonLink
               href={`/practitioners/${practitioner.id}/prescriptions`}
               variant="secondary"
             >
               {t`Prescription settings`}
             </AppButtonLink>
-          </div>
-        )}
-      </div>
-
-      <Section title={t`Weekly schedule`}>
-        <WeeklySchedule schedule={practitioner.schedule} branchLabel={branchLabel} />
-        {mayManage && (
-          <div>
-            <AppButtonLink href={`/practitioners/${practitioner.id}/schedule`} variant="secondary">
-              {t`Edit weekly schedule`}
-            </AppButtonLink>
-          </div>
-        )}
-      </Section>
+          }
+        >
+          <p className="text-ink-secondary">
+            {t`What prints on this doctor’s prescriptions: the letterhead and the numbers.`}
+          </p>
+        </Section>
+      )}
 
       <Section title={t`Working hours on a day`}>
         {branches.isError ? (
@@ -148,7 +183,7 @@ function Profile({ practitioner }: { practitioner: Practitioner }) {
           <LoadingState label={t`Loading the hours…`} />
         )}
       </Section>
-    </div>
+    </PageLayout>
   );
 }
 

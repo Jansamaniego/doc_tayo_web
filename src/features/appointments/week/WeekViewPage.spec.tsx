@@ -203,7 +203,9 @@ describe('WeekViewPage: the week', () => {
         .map((link) => link.getAttribute('href')),
     ).toEqual(['/appointments/a', '/appointments/b']);
     const row = day('Wed, Dec 9').getByRole('listitem');
-    expect(row).toHaveTextContent('9:00 AM – 9:30 AM');
+    // The week is narrow: a range that shares AM or PM says it once, and never wraps.
+    expect(row).toHaveTextContent('9:00–9:30 AM');
+    expect(within(row).getAllByText('9:00–9:30 AM')[0]).toHaveClass('num'); // tabular figures, no wrap
     expect(row).toHaveTextContent('Tres, Cai');
     expect(row).toHaveTextContent('Dr. Dan Doctor, MD');
     expect(row).toHaveTextContent('Scheduled');
@@ -246,10 +248,45 @@ describe('WeekViewPage: the week', () => {
       'href',
       `/appointments?branch=${ANNEX}&date=2026-12-08&practitioner=${DAN}&status=all`,
     );
-    expect(screen.getByRole('link', { name: 'Day view' })).toHaveAttribute(
+    const views = screen.getByRole('navigation', { name: 'Calendar view' });
+    expect(within(views).getByRole('link', { name: 'Day' })).toHaveAttribute(
       'href',
       `/appointments?branch=${ANNEX}&practitioner=${DAN}&status=all`,
     );
+    expect(within(views).getByRole('link', { name: 'Week' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+});
+
+describe('WeekViewPage: the layout (plans/17-ui-revamp.md §4)', () => {
+  it('keeps the branch, practitioner, week and view choices in one filter bar', async () => {
+    serve();
+    renderWithProviders(<Harness />);
+    await screen.findByText('1 appointment found');
+    const filters = screen.getByRole('group', { name: 'Choose what to show' });
+    expect(within(filters).getByRole('combobox', { name: 'Branch' })).toBeInTheDocument();
+    expect(within(filters).getByRole('button', { name: 'Next week' })).toBeInTheDocument();
+    expect(within(filters).getByRole('navigation', { name: 'Calendar view' })).toBeInTheDocument();
+  });
+
+  it('shows seven equal columns when there is room, a sideways row on tablets, a list on phones', async () => {
+    serve();
+    renderWithProviders(<Harness />);
+    await screen.findByText('1 appointment found');
+    const days = screen.getByTestId('week-days');
+    expect(days.parentElement).toHaveClass('@container');
+    expect(days).toHaveClass(
+      'flex-col',
+      'md:flex-row',
+      'md:overflow-x-auto',
+      '@6xl:grid',
+      '@6xl:grid-cols-7',
+    );
+    for (const day of within(days).getAllByRole('region')) {
+      expect(day).toHaveClass('md:w-64', 'md:shrink-0', '@6xl:w-auto');
+    }
   });
 });
 

@@ -118,6 +118,12 @@ describe('RegisterPatientPage: the form', () => {
     expect(screen.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/patients');
   });
 
+  it('keeps the form at form width and the sex choices in a row from sm (plans/17-ui-revamp.md §4)', () => {
+    setup();
+    expect(screen.getByRole('radiogroup', { name: /^Sex/ })).toHaveClass('sm:flex-row');
+    expect(field(/^First name/).closest('[data-form-column]')).toHaveClass('max-w-form');
+  });
+
   it('sends the trimmed fields only, with a key and the clinic, then tells the page', async () => {
     const { sent, onRegistered } = setup();
     await fill(/^First name/, '  Ana ');

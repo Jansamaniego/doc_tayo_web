@@ -1,6 +1,6 @@
 # Phase 17: UI revamp
 
-Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1 and P2 built** (2026-12-22, see "As Built" at the end); P3 to P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
+Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1, P2 and P3 built** (2026-12-22, see "As Built" at the end); P4 and P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
 
 Date: 2026-12-21.
 
@@ -397,7 +397,8 @@ The existing global `prefers-reduced-motion` rule turns all of these off. Nothin
 | PageHeader | `patterns/page-header.tsx` | Unused | Title, optional lead line, back link, details, primary action right, "More" menu; stacks on phones. Breadcrumbs removed | – |
 | `PageLayout` | new, `patterns/page-layout.tsx` | – | Width, padding, section gap | **New** |
 | `FilterBar` | new, `patterns/filter-bar.tsx` | – | One row of filters aligned at the top; count and help below | **New** |
-| DataTable | `components/data-table.tsx` | Cards below md; `unbroken()` headers | Column `kind` (`text`, `date`, `time`, `number`, `status`) sets wrapping and alignment; `EmailText` breaks an email only after `@` and `.` | – |
+| DataTable | `components/data-table.tsx` | Cards below md; `unbroken()` headers | Column `kind` (`text`, `date`, `time`, `number`, `status`, `code` for identifiers) sets wrapping and alignment; `EmailText` breaks an email only after `@` and `.` | – |
+| ActionMenu | new, `components/action-menu.tsx` | – | "More" menu of a page or a row; PageHeader uses it | **New** |
 | Pagination | `components/pagination.tsx` | Ragged | Left: "Showing 1–20 of 134". Right: Per page, Previous, Next on one line | – |
 | StatusPill | `components/badge.tsx` | 5 tones + icon | Reads `status-tones.ts` | – |
 | 7 status pill files | features | Each maps its own | One `StatusPill kind=… status=…` | **Merge** |
@@ -451,7 +452,8 @@ Getting started (owner and clinic admin only, until done)
 - "Up next" and "Today" read today's list from the existing `useDayAppointments` hook (the same `GET /api/v1/appointments` call the day view makes). No new endpoint. It is still a new request on Home; Q4 allows it.
 - A doctor's "Up next" is their own next patient. Reception sees the clinic's next arrival.
 - Quick actions are permission-driven. One is primary (green); the rest are secondary.
-- "Getting started" shows only to roles that can do the steps.
+- "Getting started" shows only to roles that can do the steps, each step a link, and only the steps the role may do. Nothing records that a step is done, so it stays on Home.
+- "Today" counts the day: booked (all but cancelled), checked in (checked in or seen), no-show.
 - Welcoming because: it greets by name and time of day, and the first thing on the screen is the next person to see.
 
 ### Appointments (day and week)
@@ -468,11 +470,11 @@ Time      Patient          Practitioner     Service     Status
 9:00 AM   Maria Santos     Dr. Dan Doctor   Check-up    ● Scheduled  [Open] [⋯]
 ```
 
-- Walk-in moves into "More" next to Book. Day/Week becomes a two-button switch on the FilterBar.
-- "Go to a day" becomes the date button that opens the existing `DatePicker`.
-- Week: 7 equal columns from 80em; at 64–80em a horizontal scroll with the current day in view; below that a list by day. Time ranges never wrap ("9:00–9:30 AM" when both share AM/PM).
-- Row actions: "Open" plus a "More" menu with Check in, No-show, Cancel. Same permissions as today.
-- An empty day shows a calendar illustration: "No appointments on this day yet." with "Book an appointment".
+- Walk-in moves into "More actions" next to Book. Day/Week becomes a two-link switch on the FilterBar.
+- "Go to a day" stays the typed `DatePicker` with its calendar button, inside the FilterBar.
+- Week: 7 equal columns when the page is at least 72rem wide (a container query); narrower from md, a row that scrolls sideways with today in view; below md a list by day. Time ranges never wrap ("9:00–9:30 AM" when both share AM/PM).
+- Row actions: the row's next step as a button (Start consultation for a checked-in patient, or Check in), then a "More" menu with Edit, No-show and Cancel. The time already opens the appointment. Same permissions as today.
+- An empty day shows a calendar icon: "No appointments on this day yet." with "Book an appointment" (and "Show all" when filtered).
 
 ### Patients and Patient record
 
@@ -497,15 +499,15 @@ Record:
 ┌ Clinical summary (full width) ─────────────────────────────┐
 ```
 
-- "Book a visit" is the one primary action. Edit and Archive go in "More".
-- Two columns from 64em; stacked below.
-- The register form uses `max-w-form`. The sex and civil status radio lists become a two-column radio grid from `sm`.
+- "Book a visit" is the one primary action. Edit and Archive go in "More actions". An archived patient's primary action is Restore; without booking, Edit is.
+- The clinical summary stays first and full width (allergies before anything else, Q43/Q46). Under it, the details (contact, guardian, notes) beside the visits and consultations from 64em; stacked below.
+- The register form's column uses `max-w-form`, the duplicate check beside it. The sex choices sit in a row from `sm` (there is no civil status field).
 
 ### Consultations
 
-- One FilterBar: Practitioner (same width as every other select), Status, date range.
+- One FilterBar: Practitioner (the same `md:w-80` as on Appointments). Status stays the Unsigned / Signed / Voided tabs. A date range waits for date filters on `GET /encounters` (D-37 in `plan.md` §12).
 - The intro line becomes the `PageHeader` lead line.
-- Empty: "No consultations yet. They appear here once a doctor starts one."
+- Empty (unsigned): "No unsigned consultations" with "They appear here once a doctor starts one."
 
 ### My schedule
 
@@ -518,8 +520,9 @@ Record:
 ┌ Details ─────────────┐  ┌ Prescription settings ───────────┐
 ```
 
-- "Prescription settings" becomes a card with its own action, not a lone button.
-- Weekly schedule uses `reading` width; times never wrap.
+- The header's primary action stays Edit profile (Reactivate when inactive); Deactivate goes in "More actions". "Edit weekly schedule" is the schedule card's own action.
+- "Prescription settings" becomes a card with its own action, not a lone button. The details and prescription cards stack: two cards side by side do not fit the reading width.
+- The page uses `reading` width; times never wrap.
 
 ### Practitioners, Staff
 
@@ -602,7 +605,7 @@ R1 is the one visible change. It is a bug fix, so P1 ships it on its own with be
 - Stories for every new state; axe in each spec.
 - Built 2026-12-22. `PageLayout`, `FilterBar` and `CenteredMessage` exist but pages adopt them in P3 to P5.
 
-### P3: Home, Appointments, Patients, Consultations, My schedule
+### P3: Home, Appointments, Patients, Consultations, My schedule (built 2026-12-22)
 
 - Move each page onto the P2 components. Remove the hand-written cards and headers there.
 - Home: greeting, Up next, Today, quick actions, role-aware Getting started (Q4 and Q5).
@@ -814,3 +817,41 @@ Checks run:
 Risks:
 
 - **Tablet tables:** at 820 px the narrow side bar takes 128 px, so the Staff table scrolls sideways inside its box. P4 cuts the Staff columns.
+
+### P3 (2026-12-22)
+
+What was built:
+
+- **Home:** a greeting by the hour in the clinic's zone ("Good morning, Olivia."), skipping a leading title (Q5); the day and clinic under it; "Up next" and "Today" from the existing day list of the remembered (or first) branch (Q4), a practitioner's own day for a practitioner; quick actions and "Getting started" by permission.
+- **Appointments (day and week):** `PageHeader` (Book, and "Register a walk-in" under More actions), one `FilterBar` (branch, practitioner, day or week moves, the Day / Week switch), column kinds, row actions as the next step plus a "More" menu, the empty day with a calendar icon and Book. The week uses a container query for seven columns and a sideways row on tablets; its times use the short range.
+- **Patients:** list with `PageHeader`, a `FilterBar` holding the search and "Show archived" with the count under it, `code` columns for the number and phone. Record with the actions in the header (`usePatientActions`), the number with Copy, the age and sex as details, and two columns from 64em. Register and edit forms at form width, sex choices in a row.
+- **Consultations:** `PageHeader` with the lead line, the practitioner picker in a `FilterBar`, `code` and `date` columns, the empty text.
+- **My schedule:** no back link on your own page, the actions in the header (`usePractitionerActions`), the weekly schedule card with its Edit action, cards for the details and the prescription settings, times on one line.
+- **Design system:** `ActionMenu` (PageHeader's More actions moved onto it), the DataTable `code` kind, `RadioGroup layout="row"`. `useGoTo()` (`src/lib/app-link.tsx`) for a menu item that opens a page.
+
+Tests added or changed (written first, seen failing):
+
+- New: `HomePage.spec` (rewritten: greeting by clinic hour and titles, Up next for the front desk and a doctor, the day's counts, no request without `appointments.read`, quick actions, Getting started), `action-menu.spec`, `appointment-time.spec` (the short range).
+- Extended: `DayViewPage.spec` (filter bar, Day / Week switch, no-wrap cells, empty day with Book, walk-in under More actions, next step plus More), `WeekViewPage.spec` (filter bar, seven columns or a row, short times), `PatientsPage.spec`, `PatientPage.spec`, `RegisterPatientPage.spec`, `EditPatientPage.spec`, `ConsultationsPage.spec`, `PractitionerPage.spec`, `use-practitioner-actions.spec` (was `PractitionerActions.spec`), `data-table.spec` (`code`), `choice-fields.spec` (row layout).
+- Changed because the requirement changed: the "Welcome" heading in `routes.spec` and in the e2e specs (now `HOME_GREETING` in `tests/e2e/fixtures/test.ts`), the empty-day text, Edit and Archive behind More actions in `patient-registration.spec`, Deactivate behind More actions in `practitioner-management.spec`.
+
+Deviations from the plan above:
+
+- **Row actions keep the next step as a button.** Check in is the front desk's most frequent action and Start consultation the doctor's; a menu would double the presses for both. Edit, No-show and Cancel go in the menu. There is no separate "Open" link: the time opens the appointment.
+- **Week columns** use a container query (seven columns from a 72rem content area), not the 80em screen width: with the side bar open, a 1280 px screen leaves each of seven columns too narrow for a time.
+- **"Go to a day"** stays the typed date field with its calendar button: a button opening a popover that holds a field with its own calendar popover would nest two popovers.
+- **Patient record:** the clinical summary stays first (allergies before anything else); no avatar in the header.
+- **Register form:** there is no civil status field; the sex choices use a row, not a two-column grid.
+- **Consultations:** no date range until `GET /encounters` has date filters (D-37); the status stays as tabs.
+- **My schedule:** Edit profile stays the primary action and Edit weekly schedule is the card's action, rather than "Edit schedule" in the header; the details and prescription cards stack.
+- **Home "Getting started"** has no "until done": nothing records that a step was done.
+
+Checks run:
+
+- `npm test`: 207 files, 3,205 specs pass; the Manila pass (`src/lib`, `src/test`) 247, and the new Home and Appointments specs also pass in Manila time.
+- `lint`, `format:check`, `typecheck` pass. Storybook builds, and axe passes on every story (238).
+- The startup JavaScript is 166.9 of 170 kB.
+- The Chromium e2e suite against the real API passes, except "the nurse opens an unsigned consultation", which also fails on the code before P1. Its first run found two problems, both fixed spec first:
+  - A dialog opened from a "More" menu lost its focus to the menu's button. `ActionMenu` now runs the chosen action after the menu has closed and given focus back, so the dialog keeps focus on its safe choice and returns it to "More actions".
+  - A long unbroken name in a `PageHeader` title pushed the page sideways at 360 px. The title now breaks (`break-words`).
+

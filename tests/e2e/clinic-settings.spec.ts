@@ -8,6 +8,7 @@ import {
   expect,
   expectNoAxeViolations,
   expectNoCspViolations,
+  HOME_GREETING,
   test,
   watchCsp,
 } from './fixtures/test.ts';
@@ -83,7 +84,7 @@ test('a platform admin creates a clinic, and its new owner sets up the account a
   await owner.getByLabel('Email').fill(OWNER_EMAIL);
   await owner.getByLabel('Password').fill(OWNER_PASSWORD);
   await owner.getByRole('button', { name: 'Sign in' }).click();
-  await expect(owner.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(owner.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
 });
 
 test('a receptionist reads the clinic and its branches, and cannot change anything', async ({
@@ -92,7 +93,7 @@ test('a receptionist reads the clinic and its branches, and cannot change anythi
 }) => {
   const reception = await newPage(browser, baseURL);
   await signIn(reception, accounts.receptionist);
-  await expect(reception.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(reception.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   await expect(mainNav(reception).getByRole('link', { name: 'Staff' })).toHaveCount(0);
 
   await mainNav(reception).getByRole('link', { name: 'Clinic' }).click();
@@ -269,7 +270,7 @@ test("another clinic's branch is not found, and Sunrise's owner is sent back to 
   expect(branchUrl).not.toBe('');
   const sunriseOwner = await newPage(browser, baseURL);
   await signIn(sunriseOwner, accounts.owner);
-  await expect(sunriseOwner.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(sunriseOwner.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   await sunriseOwner.goto(new URL(branchUrl).pathname);
   await expect(sunriseOwner.getByText('This branch is not in your clinic.')).toBeVisible();
   await expect(sunriseOwner).toHaveURL(/\/clinic\/branches\?notice=missing/);

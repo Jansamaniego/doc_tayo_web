@@ -5,6 +5,7 @@ import {
   expect,
   expectNoAxeViolations,
   expectNoCspViolations,
+  HOME_GREETING,
   test,
   watchCsp,
 } from './fixtures/test.ts';
@@ -20,6 +21,12 @@ test.describe.configure({ mode: 'serial' });
 
 const API_ORIGIN = process.env.VITE_API_ORIGIN ?? 'http://localhost:3000';
 const STAMP = Date.now();
+
+/** Edit and Archive sit under the record's More actions menu (plans/17-ui-revamp.md §4). */
+async function fromMoreActions(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
 const LAST_NAME = `E2eregister${STAMP}`;
 const SWITCH_NAME = `E2eswitch${STAMP}`;
 const SEEDED_PAIR_PHONE = '0918 111 2222';
@@ -67,7 +74,7 @@ test.describe('the front desk registers a patient', () => {
       }
     });
     await signIn(page, accounts.receptionist);
-    await expect(page.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   });
   test.afterEach(async () => {
     await expectNoCspViolations(page);
@@ -186,7 +193,7 @@ test.describe('the front desk registers a patient', () => {
 
   test('edits the patient: only the change is saved, and a reload keeps it', async () => {
     await page.getByRole('link', { name: `${LAST_NAME}, Elena` }).click();
-    await page.getByRole('link', { name: 'Edit', exact: true }).click();
+    await fromMoreActions(page, 'Edit');
     await expect(page.getByRole('heading', { level: 1, name: 'Edit patient' })).toBeVisible();
     await expect(page).toHaveTitle('Edit patient');
     await expect(field(page, /^Last name/)).toHaveValue(LAST_NAME);
@@ -208,7 +215,7 @@ test.describe('the front desk registers a patient', () => {
     const box = page.getByRole('checkbox', { name: 'Do not send appointment reminders' });
     const contact = page.getByRole('region', { name: 'Contact' });
     for (const optOut of [true, false]) {
-      await page.getByRole('link', { name: 'Edit', exact: true }).click();
+      await fromMoreActions(page, 'Edit');
       await box.click();
       await page.getByRole('button', { name: 'Save changes' }).click();
       await expect(contact).toBeVisible();
@@ -255,7 +262,7 @@ test.describe('the front desk registers a patient', () => {
   });
 
   test('the edit form fits a phone screen and asks before changes are lost', async () => {
-    await page.getByRole('link', { name: 'Edit', exact: true }).click();
+    await fromMoreActions(page, 'Edit');
     await page.setViewportSize({ width: 360, height: 800 });
     await field(page, /^City/).fill('Pasig');
     await expect
@@ -284,7 +291,7 @@ test.describe('the front desk registers a patient', () => {
 
   test('archives with a reason: gone from search until "Show archived", then restored', async () => {
     const row = page.getByRole('link', { name: `${LAST_NAME}, Elena` });
-    await page.getByRole('button', { name: 'Archive' }).click();
+    await fromMoreActions(page, 'Archive');
     const dialog = page.getByRole('dialog', { name: `Archive Elena ${LAST_NAME}?` });
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
     await dialog.getByRole('button', { name: 'Archive patient' }).click();
@@ -294,7 +301,7 @@ test.describe('the front desk registers a patient', () => {
     await dialog.getByRole('button', { name: 'Archive patient' }).click();
     await expect(page.getByText(/Archived on .+: E2E duplicate record/)).toBeVisible();
     await expect(page.getByText(`Elena ${LAST_NAME} is archived.`).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Archive', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Restore' })).toBeVisible();
     await expectNoAxeViolations(page);
 
     await searchList(page);
@@ -310,7 +317,7 @@ test.describe('the front desk registers a patient', () => {
     await expectNoAxeViolations(page);
     await confirm.getByRole('button', { name: 'Restore' }).click();
     await expect(page.getByText(/Archived on/)).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Archive' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Book a visit' })).toBeVisible();
 
     await searchList(page);
     await expect(row).toBeVisible();
@@ -318,17 +325,17 @@ test.describe('the front desk registers a patient', () => {
   });
 
   test('someone else archived it first: the page says so and shows what is true', async () => {
-    await expect(page.getByRole('button', { name: 'Archive' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Book a visit' })).toBeVisible();
     const other = await page.context().newPage();
     await watchCsp(other);
     await other.goto(new URL(page.url()).pathname);
-    await other.getByRole('button', { name: 'Archive' }).click();
+    await fromMoreActions(other, 'Archive');
     await other.getByLabel('Reason').fill('Archived in the other tab');
     await other.getByRole('button', { name: 'Archive patient' }).click();
     await expect(other.getByText(/Archived on .+: Archived in the other tab/)).toBeVisible();
 
     await page.setViewportSize({ width: 360, height: 800 });
-    await page.getByRole('button', { name: 'Archive' }).click();
+    await fromMoreActions(page, 'Archive');
     await page.getByLabel('Reason').fill('Archived here too');
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Archive patient' }).click();
@@ -352,12 +359,12 @@ test.describe('the front desk registers a patient', () => {
     // An edit in the other tab makes this page's version old: a different answer, and words.
     await page.getByRole('button', { name: 'Restore' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Restore' }).click();
-    await expect(page.getByRole('button', { name: 'Archive' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Book a visit' })).toBeVisible();
     await other.goto(`${new URL(page.url()).pathname}/edit`);
     await field(other, /^City/).fill('Taguig');
     await other.getByRole('button', { name: 'Save changes' }).click();
     await expect(other.getByRole('region', { name: 'Contact' })).toContainText('Taguig');
-    await page.getByRole('button', { name: 'Archive' }).click();
+    await fromMoreActions(page, 'Archive');
     await page.getByLabel('Reason').fill('Archived from an old page');
     await page.getByRole('button', { name: 'Archive patient' }).click();
     await expect(
@@ -380,7 +387,7 @@ test.describe('the clinic is switched in another tab while a form is open', () =
     const { context, page: form } = await newPage(browser, baseURL);
     await signIn(form, accounts.multiClinic);
     await form.getByRole('button', { name: /Sunrise Clinic/ }).click();
-    await expect(form.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+    await expect(form.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
     await form.goto('/patients/new');
     await field(form, /^First name/).fill('Sam');
     await field(form, /^Last name/).fill(SWITCH_NAME);

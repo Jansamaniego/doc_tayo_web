@@ -75,3 +75,15 @@ export function RouterLink({ href, className, children, current }: RenderLinkPro
 }
 
 export const renderRouterLink = (props: RenderLinkProps): ReactNode => <RouterLink {...props} />;
+
+/**
+ * Moves inside the app from code (a menu item is not a link). Without a router (a component on its
+ * own) it loads the address.
+ */
+export function useGoTo(): (href: string) => void {
+  const router = useRouter({ warn: false }) as ReturnType<typeof useRouter> | undefined;
+  return (href) => {
+    if (router) void router.navigate({ href });
+    else window.location.assign(href);
+  };
+}

@@ -17,6 +17,9 @@ import { todayInZone } from '@/lib/datetime/index.ts';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 
 import { usePatients, type Patient } from '../api/patients.ts';
 import { birthDateWithAge } from '../birth-date.ts';
@@ -69,7 +72,12 @@ export function PatientsPage({
         <AppLink href={`/patients/${row.id}`}>{patientListName(row)}</AppLink>
       ),
     },
-    { id: 'number', header: t`Patient number`, cell: (row: Patient) => row.patientNumber },
+    {
+      id: 'number',
+      header: t`Patient number`,
+      kind: 'code' as const,
+      cell: (row: Patient) => row.patientNumber,
+    },
     {
       id: 'born',
       header: t`Birth date`,
@@ -81,6 +89,7 @@ export function PatientsPage({
     {
       id: 'phone',
       header: t`Phone`,
+      kind: 'code' as const,
       cell: (row: Patient) => (row.phone ? displayPhone(row.phone) : ''),
     },
     ...(includeArchived
@@ -101,9 +110,10 @@ export function PatientsPage({
 
   const empty =
     q === '' ? (
-      <EmptyState title={t`No patients yet`} action={register} />
+      <EmptyState topic="people" title={t`No patients yet`} action={register} />
     ) : (
       <EmptyState
+        topic="search"
         title={t`No patient matches your search`}
         description={t`Check the spelling, or try the patient number or phone number.`}
         action={
@@ -125,38 +135,44 @@ export function PatientsPage({
     );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1>{t`Patients`}</h1>
-        {register}
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <SearchField
-          label={t`Search by name, patient number or phone`}
-          value={text}
-          onChange={setText}
-          onSearch={(value) => {
-            setQ(value.trim().slice(0, MAX_SEARCH_LENGTH));
-            onSearchChange(withoutPage(search));
-          }}
-          {...(list.data && {
-            resultSummary: plural(list.data.meta.totalItems, {
-              one: '# patient found',
-              other: '# patients found',
-            }),
-          })}
-        />
-        <Checkbox
-          label={t`Show archived`}
-          checked={includeArchived === true}
-          onCheckedChange={(checked) => {
-            onSearchChange(
-              withoutPage({ ...search, includeArchived: checked === true ? true : undefined }),
-            );
-          }}
-        />
-      </div>
+    <PageLayout width="content">
+      <PageHeader title={t`Patients`} primaryAction={register || undefined} />
+      <FilterBar
+        label={t`Find a patient`}
+        summary={
+          list.data
+            ? q === ''
+              ? plural(list.data.meta.totalItems, { one: '# patient', other: '# patients' })
+              : plural(list.data.meta.totalItems, {
+                  one: '# patient found',
+                  other: '# patients found',
+                })
+            : ''
+        }
+      >
+        <div className="w-full md:w-96">
+          <SearchField
+            label={t`Search by name, patient number or phone`}
+            value={text}
+            onChange={setText}
+            onSearch={(value) => {
+              setQ(value.trim().slice(0, MAX_SEARCH_LENGTH));
+              onSearchChange(withoutPage(search));
+            }}
+          />
+        </div>
+        <div className="self-end">
+          <Checkbox
+            label={t`Show archived`}
+            checked={includeArchived === true}
+            onCheckedChange={(checked) => {
+              onSearchChange(
+                withoutPage({ ...search, includeArchived: checked === true ? true : undefined }),
+              );
+            }}
+          />
+        </div>
+      </FilterBar>
 
       <DataTable
         caption={t`Patients`}
@@ -188,6 +204,6 @@ export function PatientsPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

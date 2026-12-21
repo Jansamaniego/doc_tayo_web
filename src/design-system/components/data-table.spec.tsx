@@ -150,6 +150,7 @@ describe('DataTable (table layout)', () => {
       at: string;
       count: number;
       state: string;
+      code: string;
       note: string;
     }
     renderWithProviders(
@@ -164,6 +165,7 @@ describe('DataTable (table layout)', () => {
             at: '9:00 AM',
             count: 3,
             state: 'Checked in',
+            code: 'P-000123',
             note: 'Long text',
           },
         ]}
@@ -172,6 +174,7 @@ describe('DataTable (table layout)', () => {
           { id: 'at', header: 'Time', kind: 'time', cell: (row) => row.at },
           { id: 'count', header: 'Visits', kind: 'number', cell: (row) => row.count },
           { id: 'state', header: 'Status', kind: 'status', cell: (row) => row.state },
+          { id: 'code', header: 'Patient number', kind: 'code', cell: (row) => row.code },
           { id: 'note', header: 'Note', cell: (row) => row.note },
         ]}
       />,
@@ -181,6 +184,9 @@ describe('DataTable (table layout)', () => {
     }
     expect(screen.getByText('3')).toHaveClass('whitespace-nowrap', 'num', 'justify-end');
     expect(screen.getByRole('columnheader', { name: 'Visits' })).toHaveClass('text-right');
+    // An identifier (a patient number, a phone number) keeps one line and lines up, on the left.
+    expect(screen.getByText('P-000123')).toHaveClass('num', 'whitespace-nowrap');
+    expect(screen.getByText('P-000123')).not.toHaveClass('justify-end');
     expect(screen.getByText('Long text')).not.toHaveClass('whitespace-nowrap');
   });
 

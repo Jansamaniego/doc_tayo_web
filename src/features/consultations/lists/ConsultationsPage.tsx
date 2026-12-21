@@ -7,6 +7,9 @@ import { useSession } from '@/api/session/session-store.ts';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { Tabs } from '@/design-system/components/tabs.tsx';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
@@ -65,9 +68,21 @@ function List({
     if (lastPage !== undefined && lastPage > 0 && page > lastPage) onPageChange(lastPage);
   }, [lastPage, page, onPageChange]);
   const words = {
-    draft: { caption: t`Unsigned consultations`, empty: t`No unsigned consultations` },
-    finalized: { caption: t`Signed consultations`, empty: t`No signed consultations` },
-    voided: { caption: t`Voided consultations`, empty: t`No voided consultations` },
+    draft: {
+      caption: t`Unsigned consultations`,
+      empty: t`No unsigned consultations`,
+      where: t`They appear here once a doctor starts one.`,
+    },
+    finalized: {
+      caption: t`Signed consultations`,
+      empty: t`No signed consultations`,
+      where: undefined,
+    },
+    voided: {
+      caption: t`Voided consultations`,
+      empty: t`No voided consultations`,
+      where: undefined,
+    },
   }[status];
   const columns = [
     {
@@ -80,11 +95,13 @@ function List({
     {
       id: 'number',
       header: t`Patient number`,
+      kind: 'code' as const,
       cell: (row: EncounterSummary) => row.patient.patientNumber,
     },
     {
       id: 'started',
       header: t`Started`,
+      kind: 'date' as const,
       cell: (row: EncounterSummary) => {
         if (!timeZone) return t`Time not available`;
         const date = formatDate({ iso: row.startedAt, timeZone, style: 'weekday' });
@@ -107,7 +124,13 @@ function List({
         rows={list.data?.data ?? []}
         rowKey={(row) => row.id}
         loading={list.isPending || clinic.isPending ? t`Loading consultations…` : undefined}
-        empty={<EmptyState title={words.empty} />}
+        empty={
+          <EmptyState
+            topic="document"
+            title={words.empty}
+            {...(words.where && { description: words.where })}
+          />
+        }
         error={
           failed
             ? {
@@ -179,21 +202,25 @@ export function ConsultationsPage({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1>{t`Consultations`}</h1>
-      <p>{t`Open one to read it, or to finish and sign an unsigned one.`}</p>
+    <PageLayout width="content">
+      <PageHeader
+        title={t`Consultations`}
+        lead={t`Open one to read it, or to finish and sign an unsigned one.`}
+      />
       {mayChoose && (
-        <div className="max-w-md">
-          <SelectField
-            label={t`Practitioner`}
-            name="practitioner"
-            value={chosen}
-            onChange={(practitioner) => {
-              onSearchChange({ ...(search.status && { status: search.status }), practitioner });
-            }}
-            options={[{ value: EVERYONE, label: t`All practitioners` }, ...options]}
-          />
-        </div>
+        <FilterBar label={t`Choose what to show`}>
+          <div className="w-full md:w-80">
+            <SelectField
+              label={t`Practitioner`}
+              name="practitioner"
+              value={chosen}
+              onChange={(practitioner) => {
+                onSearchChange({ ...(search.status && { status: search.status }), practitioner });
+              }}
+              options={[{ value: EVERYONE, label: t`All practitioners` }, ...options]}
+            />
+          </div>
+        </FilterBar>
       )}
       <Tabs
         label={t`Which consultations`}
@@ -222,6 +249,6 @@ export function ConsultationsPage({
           ),
         }))}
       />
-    </div>
+    </PageLayout>
   );
 }

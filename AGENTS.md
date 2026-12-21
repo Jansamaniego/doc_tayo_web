@@ -97,7 +97,9 @@ tests/e2e/          Playwright, <feature>.spec.ts
 - **Pages** (Phase 17): `PageLayout width="content|reading|form"` sets the width and section gap; `PageHeader`
   takes `title`, `back`, `lead`, `details`, `primaryAction`, `moreActions` (no breadcrumbs); filters go in one
   `FilterBar` with the count as its `summary`. `DataTable` columns set a `kind` (`date`, `time`, `number`, `status`
-  never wrap; numbers align right); show an email with `EmailText`. Sections that are pages use `LinkTabs` with
+  never wrap; numbers align right; `code` for a patient number or phone); show an email with `EmailText`.
+  Secondary actions of a page or a row go in an `ActionMenu` ("More"; `PageHeader` `moreActions` uses it); a
+  menu item that opens a page calls `useGoTo()` from `src/lib/app-link.tsx`. Sections that are pages use `LinkTabs` with
   `renderLink={renderRouterLink}` (`src/lib/app-link.tsx`). `LoadingState variant` is `list` (default), `record`
   or `form`; `EmptyState` takes a `topic` icon.
 - **Nothing may inject styles at runtime** (the CSP has no `'unsafe-inline'`): no Sonner, no CSS-in-JS. Radix's scroll lock does, so the build aliases `react-remove-scroll` to `src/design-system/scroll-lock.tsx`; keep that alias in `vite.config.ts`, `vitest.config.ts` and `.storybook/main.ts`. Toasts are

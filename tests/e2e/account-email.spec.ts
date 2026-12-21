@@ -6,6 +6,7 @@ import {
   expect,
   expectNoAxeViolations,
   expectNoCspViolations,
+  HOME_GREETING,
   test,
   watchCsp,
 } from './fixtures/test.ts';
@@ -55,7 +56,7 @@ test.beforeAll(async ({ browser, baseURL }, testInfo) => {
   await owner.getByLabel('Email').fill(accounts.owner.email);
   await owner.getByLabel('Password').fill(accounts.owner.password);
   await owner.getByRole('button', { name: 'Sign in' }).click();
-  await expect(owner.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(owner.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   await owner.goto('/staff/invitations');
   await owner.getByRole('button', { name: 'Invite someone' }).click();
   const dialog = owner.getByRole('dialog');
@@ -76,7 +77,7 @@ test.beforeAll(async ({ browser, baseURL }, testInfo) => {
   // ...and signs in. This is the page the tests share.
   person = await newPage(browser, baseURL);
   await signIn(person, OLD_EMAIL);
-  await expect(person.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(person.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
 });
 
 test.afterEach(async () => {
@@ -156,7 +157,7 @@ test('the link from the new address confirms it: everything is signed out, only 
   await signIn(person, OLD_EMAIL);
   await expect(person.getByRole('alert')).toBeVisible();
   await signIn(person, NEW_EMAIL);
-  await expect(person.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(person.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
   await person.goto('/account');
   await expect(person.getByRole('region', { name: 'Your details' })).toContainText(NEW_EMAIL);
   await expect(person.getByRole('button', { name: NEW_NAME })).toBeVisible();

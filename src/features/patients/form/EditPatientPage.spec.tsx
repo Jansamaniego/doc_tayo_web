@@ -138,6 +138,15 @@ describe('EditPatientPage: the form', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('is a form-width page with the sex choices in a row from sm (plans/17-ui-revamp.md §4)', async () => {
+    setup();
+    await ready();
+    expect(screen.getByRole('radiogroup', { name: /^Sex/ })).toHaveClass('sm:flex-row');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Edit patient' }).closest('.max-w-form'),
+    ).not.toBeNull();
+  });
+
   it('sends only the changed fields with the version, in the clinic it was opened in, then confirms', async () => {
     const { sent, onSaved } = setup();
     await ready();

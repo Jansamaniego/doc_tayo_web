@@ -407,7 +407,12 @@ describe('platform admin tabs', () => {
   it('shows an admin who also belongs to a clinic the clinic home and all three items', async () => {
     signedIn({ platformRole: 'platform_admin' });
     renderAt('/');
-    expect(await screen.findByRole('heading', { level: 1, name: /Welcome/ })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: /^(Good (morning|afternoon|evening)|Hello), /,
+      }),
+    ).toBeInTheDocument();
     // A phone shows four tabs at most: the rest are behind "More".
     const nav = screen.getByRole('navigation', { name: 'Main' });
     await userEvent.click(within(nav).getByRole('button', { name: 'More' }));
@@ -1606,7 +1611,7 @@ describe('appointments (Phase 9.1)', () => {
     renderAt(
       '/appointments?branch=a0000000-0000-4000-8000-000000000001&date=2026-12-07&practitioner=b0000000-0000-4000-8000-000000000001&status=closed',
     );
-    await screen.findByText('No appointments on this day');
+    await screen.findByText('No appointments on this day yet.');
     const asked = new URL(requests[0] ?? '').searchParams;
     expect(asked.get('date')).toBe('2026-12-07');
     expect(asked.get('practitionerMembershipId')).toBe('b0000000-0000-4000-8000-000000000001');
@@ -1620,7 +1625,7 @@ describe('appointments (Phase 9.1)', () => {
   it('drops values it cannot use, and never sends them', async () => {
     reader();
     renderAt('/appointments?branch=main&date=2026-02-30&practitioner=me&status=cancelled');
-    await screen.findByText('No appointments on this day');
+    await screen.findByText('No appointments on this day yet.');
     const asked = new URL(requests[0] ?? '').searchParams;
     expect(asked.get('branchId')).toBe('a0000000-0000-4000-8000-000000000001');
     expect(asked.get('date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);

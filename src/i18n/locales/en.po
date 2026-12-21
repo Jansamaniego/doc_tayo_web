@@ -32,6 +32,11 @@ msgstr "{0, plural, one {# appointment found} other {# appointments found}}"
 msgid "{0, plural, one {# patient found} other {# patients found}}"
 msgstr "{0, plural, one {# patient found} other {# patients found}}"
 
+#. placeholder {0}: list.data.meta.totalItems
+#: src/features/patients/list/PatientsPage.tsx
+msgid "{0, plural, one {# patient} other {# patients}}"
+msgstr "{0, plural, one {# patient} other {# patients}}"
+
 #. placeholder {0}: listed.length
 #: src/features/practitioners/list/PractitionersPage.tsx
 msgid "{0, plural, one {# practitioner found} other {# practitioners found}}"
@@ -222,12 +227,12 @@ msgid "{name} added."
 msgstr "{name} added."
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
-#: src/features/practitioners/record/PractitionerActions.tsx
+#: src/features/practitioners/record/use-practitioner-actions.tsx
 #: src/features/services/record/ServiceActions.tsx
 msgid "{name} is active again."
 msgstr "{name} is active again."
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "{name} is archived."
 msgstr "{name} is archived."
 
@@ -237,7 +242,7 @@ msgid "{name} is checked in."
 msgstr "{name} is checked in."
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
-#: src/features/practitioners/record/PractitionerActions.tsx
+#: src/features/practitioners/record/use-practitioner-actions.tsx
 #: src/features/services/record/ServiceActions.tsx
 msgid "{name} is deactivated."
 msgstr "{name} is deactivated."
@@ -255,7 +260,7 @@ msgstr "{name} is now a practitioner at {clinicName}."
 msgid "{name} is registered as {0}."
 msgstr "{name} is registered as {0}."
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "{name} is restored."
 msgstr "{name} is restored."
 
@@ -271,7 +276,7 @@ msgstr "{name} will have no working hours."
 msgid "{name} will no longer be offered when booking. Nothing is deleted, and past records keep its name."
 msgstr "{name} will no longer be offered when booking. Nothing is deleted, and past records keep its name."
 
-#: src/features/practitioners/record/PractitionerActions.tsx
+#: src/features/practitioners/record/use-practitioner-actions.tsx
 msgid "{name} will no longer be offered when booking. Nothing is deleted."
 msgstr "{name} will no longer be offered when booking. Nothing is deleted."
 
@@ -545,6 +550,10 @@ msgstr "Accounts waiting to set a password"
 #: src/design-system/components/data-table.tsx
 msgid "Actions"
 msgstr "Actions"
+
+#: src/features/appointments/actions/AppointmentButtons.tsx
+msgid "actions for {name}"
+msgstr "actions for {name}"
 
 #: src/features/audit/ActionFilter.tsx
 msgid "Actions: all"
@@ -893,10 +902,10 @@ msgstr "Appointment reminders"
 #: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/day/DayViewPage.tsx
 #: src/features/appointments/view/BranchViewFrame.tsx
+#: src/features/appointments/week/WeekViewPage.tsx
 #: src/features/audit/ActionFilter.tsx
 #: src/features/consultations/record/ConsultationNotFound.tsx
 #: src/features/consultations/start/StartConsultationPage.tsx
-#: src/features/home/HomePage.tsx
 #: src/features/reports/ReportsPage.tsx
 #: src/features/shell/AuthenticatedShell.tsx
 msgid "Appointments"
@@ -922,7 +931,7 @@ msgstr "Appointments per month"
 msgid "Appointments today"
 msgstr "Appointments today"
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "Archive"
 msgstr "Archive"
 
@@ -1028,7 +1037,6 @@ msgstr "Back to the summary"
 #: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/use-patient-form.ts
 #: src/features/patients/list/PatientsPage.tsx
-#: src/features/patients/record/PatientPage.tsx
 msgid "Birth date"
 msgstr "Birth date"
 
@@ -1041,12 +1049,14 @@ msgstr "Blood pressure"
 msgid "BMI"
 msgstr "BMI"
 
-#: src/features/patients/record/PatientPage.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "Book a visit"
 msgstr "Book a visit"
 
+#: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/day/DayViewPage.tsx
 #: src/features/appointments/form/BookAppointmentPage.tsx
+#: src/features/home/HomePage.tsx
 msgid "Book an appointment"
 msgstr "Book an appointment"
 
@@ -1057,6 +1067,10 @@ msgstr "Book appointment"
 #: src/features/appointments/form/appointment-form-values.ts
 msgid "Book at most {MAX_DAYS_AHEAD} days ahead."
 msgstr "Book at most {MAX_DAYS_AHEAD} days ahead."
+
+#: src/features/home/TodayOverview.tsx
+msgid "Booked"
+msgstr "Booked"
 
 #: src/features/practitioners/record/WorkingHours.tsx
 msgid "Booked appointments are already taken out. Booking outside these hours is allowed."
@@ -1124,6 +1138,10 @@ msgstr "Breathing rate (breaths per minute)"
 #: src/features/admin/overview/SampleActivity.tsx
 msgid "Busiest clinics today (sample)"
 msgstr "Busiest clinics today (sample)"
+
+#: src/features/appointments/view/ViewFilters.tsx
+msgid "Calendar view"
+msgstr "Calendar view"
 
 #: src/design-system/components/confirm-dialog.tsx
 #: src/features/appointments/form/BookingForm.tsx
@@ -1265,6 +1283,7 @@ msgstr "Check your email, including the spam folder."
 #: src/features/appointments/record/AppointmentPage.tsx
 #: src/features/appointments/StatusLabel.tsx
 #: src/features/appointments/view/use-view-choice.ts
+#: src/features/home/TodayOverview.tsx
 msgid "Checked in"
 msgstr "Checked in"
 
@@ -1426,6 +1445,12 @@ msgstr "Choose the time it was measured."
 #: src/features/auth/login-form.tsx
 msgid "Choose this on a computer other people also use. You will be signed out after 10 minutes without use."
 msgstr "Choose this on a computer other people also use. You will be signed out after 10 minutes without use."
+
+#: src/features/appointments/day/DayViewPage.tsx
+#: src/features/appointments/week/WeekViewPage.tsx
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "Choose what to show"
+msgstr "Choose what to show"
 
 #: src/features/consultations/lists/ConsultationsPage.tsx
 msgid "Chosen practitioner"
@@ -1752,19 +1777,16 @@ msgid "Dates are shown in {timeZone}."
 msgstr "Dates are shown in {timeZone}."
 
 #: src/design-system/components/date-fields.tsx
+#: src/features/appointments/view/ViewFilters.tsx
 #: src/features/practitioners/record/WorkingHours.tsx
 #: src/features/reports/ReportsPage.tsx
 msgid "Day"
 msgstr "Day"
 
-#: src/features/appointments/week/WeekViewPage.tsx
-msgid "Day view"
-msgstr "Day view"
-
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 #: src/features/admin/users/UserDetailPage.tsx
 #: src/features/clinic/branches/BranchPage.tsx
-#: src/features/practitioners/record/PractitionerActions.tsx
+#: src/features/practitioners/record/use-practitioner-actions.tsx
 #: src/features/services/record/ServiceActions.tsx
 msgid "Deactivate"
 msgstr "Deactivate"
@@ -1779,7 +1801,7 @@ msgid "Deactivate {fullName}?"
 msgstr "Deactivate {fullName}?"
 
 #: src/features/admin/clinics/ClinicDetailPage.tsx
-#: src/features/practitioners/record/PractitionerActions.tsx
+#: src/features/practitioners/record/use-practitioner-actions.tsx
 #: src/features/services/record/ServiceActions.tsx
 msgid "Deactivate {name}?"
 msgstr "Deactivate {name}?"
@@ -1808,6 +1830,7 @@ msgstr "Description"
 #: src/features/audit/AuditEntry.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/clinic/profile/ClinicProfilePage.tsx
+#: src/features/practitioners/record/PractitionerPage.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Details"
 msgstr "Details"
@@ -1936,7 +1959,7 @@ msgstr "Earlier today"
 #: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/clinic/branches/BranchPage.tsx
 #: src/features/consultations/note/DiagnosesEditor.tsx
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 #: src/features/services/record/ServiceActions.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Edit"
@@ -1970,7 +1993,7 @@ msgstr "Edit practitioner"
 msgid "Edit practitioner profile"
 msgstr "Edit practitioner profile"
 
-#: src/features/practitioners/record/PractitionerActions.tsx
+#: src/features/practitioners/record/use-practitioner-actions.tsx
 msgid "Edit profile"
 msgstr "Edit profile"
 
@@ -2315,6 +2338,11 @@ msgstr "Family"
 msgid "Female"
 msgstr "Female"
 
+#: src/features/home/HomePage.tsx
+#: src/features/patients/list/PatientsPage.tsx
+msgid "Find a patient"
+msgstr "Find a patient"
+
 #: src/features/patients/form/use-patient-form.ts
 msgid "First name"
 msgstr "First name"
@@ -2468,6 +2496,18 @@ msgstr "Go to the home page"
 msgid "Go to the platform overview"
 msgstr "Go to the platform overview"
 
+#: src/features/home/HomePage.tsx
+msgid "Good afternoon, {name}."
+msgstr "Good afternoon, {name}."
+
+#: src/features/home/HomePage.tsx
+msgid "Good evening, {name}."
+msgstr "Good evening, {name}."
+
+#: src/features/home/HomePage.tsx
+msgid "Good morning, {name}."
+msgstr "Good morning, {name}."
+
 #: src/features/reports/ReportFilters.tsx
 msgid "Group by"
 msgstr "Group by"
@@ -2525,8 +2565,8 @@ msgid "Height (cm)"
 msgstr "Height (cm)"
 
 #: src/features/home/HomePage.tsx
-msgid "Here is where your day at the clinic will start."
-msgstr "Here is where your day at the clinic will start."
+msgid "Hello, {name}."
+msgstr "Hello, {name}."
 
 #: src/design-system/components/text-fields.tsx
 msgid "Hide <0>password</0>"
@@ -2962,6 +3002,10 @@ msgstr "Loading this branch…"
 msgid "Loading this person…"
 msgstr "Loading this person…"
 
+#: src/features/home/TodayOverview.tsx
+msgid "Loading today…"
+msgstr "Loading today…"
+
 #: src/features/admin/users/UsersListPage.tsx
 msgid "Loading users…"
 msgstr "Loading users…"
@@ -3101,6 +3145,7 @@ msgid "Month"
 msgstr "Month"
 
 #: src/design-system/patterns/app-shell.tsx
+#: src/features/appointments/actions/AppointmentButtons.tsx
 msgid "More"
 msgstr "More"
 
@@ -3201,8 +3246,8 @@ msgid "No appointments"
 msgstr "No appointments"
 
 #: src/features/appointments/day/DayList.tsx
-msgid "No appointments on this day"
-msgstr "No appointments on this day"
+msgid "No appointments on this day yet."
+msgstr "No appointments on this day yet."
 
 #: src/features/appointments/week/WeekDays.tsx
 msgid "No appointments this week."
@@ -3304,6 +3349,10 @@ msgstr "No longer applies"
 #: src/features/clinical-summary/sections/MedicationSection.tsx
 msgid "No medications recorded"
 msgstr "No medications recorded"
+
+#: src/features/home/TodayOverview.tsx
+msgid "No one else is booked today."
+msgstr "No one else is booked today."
 
 #: src/design-system/tv/tv-display.tsx
 msgid "No one waiting"
@@ -3424,6 +3473,7 @@ msgstr "No working hours: this practitioner is inactive."
 
 #: src/features/appointments/actions/AppointmentButtons.tsx
 #: src/features/appointments/StatusLabel.tsx
+#: src/features/home/TodayOverview.tsx
 msgid "No-show"
 msgstr "No-show"
 
@@ -3467,10 +3517,6 @@ msgstr "Not active staff at the moment"
 #: src/features/auth/select-clinic.tsx
 msgid "Not available"
 msgstr "Not available"
-
-#: src/features/home/HomePage.tsx
-msgid "Not available yet"
-msgstr "Not available yet"
 
 #: src/features/appointments/record/AppointmentPage.tsx
 msgid "Not checked in"
@@ -3677,6 +3723,10 @@ msgstr "Only the practitioner themselves, or someone who manages practitioners, 
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Onset"
 msgstr "Onset"
+
+#: src/features/home/TodayOverview.tsx
+msgid "Open appointment"
+msgstr "Open appointment"
 
 #: src/features/consultations/lists/AppointmentConsultation.tsx
 msgid "Open consultation"
@@ -4162,6 +4212,10 @@ msgstr "QR code to verify this prescription"
 msgid "Quantity"
 msgstr "Quantity"
 
+#: src/features/home/HomePage.tsx
+msgid "Quick actions"
+msgstr "Quick actions"
+
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Reaction"
 msgstr "Reaction"
@@ -4173,7 +4227,7 @@ msgstr "Reaction: {reaction}"
 #: src/features/admin/clinics/ClinicDetailPage.tsx
 #: src/features/admin/users/UserDetailPage.tsx
 #: src/features/clinic/branches/BranchPage.tsx
-#: src/features/practitioners/record/PractitionerActions.tsx
+#: src/features/practitioners/record/use-practitioner-actions.tsx
 #: src/features/services/record/ServiceActions.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Reactivate"
@@ -4220,6 +4274,7 @@ msgid "Reference: {requestId}"
 msgstr "Reference: {requestId}"
 
 #: src/features/appointments/form/PatientPicker.tsx
+#: src/features/home/HomePage.tsx
 #: src/features/patients/form/RegisterPatientPage.tsx
 #: src/features/patients/list/PatientsPage.tsx
 msgid "Register a patient"
@@ -4354,15 +4409,15 @@ msgstr "Resolved {resolvedOn}"
 msgid "Resolved on"
 msgstr "Resolved on"
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "Restore"
 msgstr "Restore"
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "Restore {name}?"
 msgstr "Restore {name}?"
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "Restoring…"
 msgstr "Restoring…"
 
@@ -4582,10 +4637,6 @@ msgstr "Search users"
 msgid "Searching…"
 msgstr "Searching…"
 
-#: src/features/home/HomePage.tsx
-msgid "Seen today"
-msgstr "Seen today"
-
 #: src/design-system/components/data-table.tsx
 msgid "Selected"
 msgstr "Selected"
@@ -4716,7 +4767,6 @@ msgstr "Severity not known"
 
 #: src/features/consultations/record/ConsultationPage.tsx
 #: src/features/patients/form/use-patient-form.ts
-#: src/features/patients/record/PatientPage.tsx
 msgid "Sex"
 msgstr "Sex"
 
@@ -4930,7 +4980,7 @@ msgstr "Someone else changed this consultation while you were working"
 msgid "Someone else changed this consultation. Check what changed, then save again."
 msgstr "Someone else changed this consultation. Check what changed, then save again."
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "Someone else changed this patient. Check the record, then try again."
 msgstr "Someone else changed this patient. Check the record, then try again."
 
@@ -5423,9 +5473,9 @@ msgstr "These figures are examples. Real numbers will appear here once the platf
 msgid "These hours overlap other hours on this day."
 msgstr "These hours overlap other hours on this day."
 
-#: src/features/home/HomePage.tsx
-msgid "These numbers appear here once appointments are being booked."
-msgstr "These numbers appear here once appointments are being booked."
+#: src/features/consultations/lists/ConsultationsPage.tsx
+msgid "They appear here once a doctor starts one."
+msgstr "They appear here once a doctor starts one."
 
 #: src/features/patients/record/ArchiveDialog.tsx
 msgid "They are hidden from the patient list and from search. Patients are never deleted, and you can restore them."
@@ -5435,7 +5485,7 @@ msgstr "They are hidden from the patient list and from search. Patients are neve
 msgid "They get an email with a link that works for 7 days."
 msgstr "They get an email with a link that works for 7 days."
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "They will appear in the patient list and in search again."
 msgstr "They will appear in the patient list and in search again."
 
@@ -5645,7 +5695,7 @@ msgstr "This patient record is archived. Restore it before booking a visit."
 msgid "This patient record is archived. Restore it before changing it."
 msgstr "This patient record is archived. Restore it before changing it."
 
-#: src/features/patients/record/PatientActions.tsx
+#: src/features/patients/record/use-patient-actions.tsx
 msgid "This patient was already archived or restored by someone else."
 msgstr "This patient was already archived or restored by someone else."
 
@@ -5812,12 +5862,9 @@ msgstr "To change these details, the clinic's owner signs in and edits them."
 #: src/features/appointments/day/DayPickerBar.tsx
 #: src/features/appointments/day/DayViewPage.tsx
 #: src/features/appointments/week/WeekDays.tsx
+#: src/features/home/TodayOverview.tsx
 msgid "Today"
 msgstr "Today"
-
-#: src/features/home/HomePage.tsx
-msgid "Today at a glance"
-msgstr "Today at a glance"
 
 #: src/design-system/components/date-fields.tsx
 msgid "Today, {day}"
@@ -5870,6 +5917,10 @@ msgstr "Unsigned"
 #: src/features/consultations/lists/ConsultationsPage.tsx
 msgid "Unsigned consultations"
 msgstr "Unsigned consultations"
+
+#: src/features/home/TodayOverview.tsx
+msgid "Up next"
+msgstr "Up next"
 
 #: src/features/appointments/PatientVisits.tsx
 msgid "Upcoming"
@@ -6005,10 +6056,6 @@ msgstr "Voided on {voidedOn}: {voidReason}"
 msgid "Voiding…"
 msgstr "Voiding…"
 
-#: src/features/home/HomePage.tsx
-msgid "Waiting now"
-msgstr "Waiting now"
-
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "Waiting to set a password"
 msgstr "Waiting to set a password"
@@ -6112,13 +6159,13 @@ msgstr "We send a link to this address. Your email changes when you open it."
 msgid "Web address name"
 msgstr "Web address name"
 
+#: src/features/appointments/view/ViewFilters.tsx
+msgid "Week"
+msgstr "Week"
+
 #: src/features/appointments/week/WeekViewPage.tsx
 msgid "Week of {range}"
 msgstr "Week of {range}"
-
-#: src/features/appointments/day/DayViewPage.tsx
-msgid "Week view"
-msgstr "Week view"
 
 #: src/features/practitioners/record/PractitionerPage.tsx
 #: src/features/practitioners/schedule/ScheduleEditorPage.tsx
@@ -6137,10 +6184,6 @@ msgstr "Weight"
 msgid "Weight (kg)"
 msgstr "Weight (kg)"
 
-#: src/features/home/HomePage.tsx
-msgid "Welcome, {firstName}"
-msgstr "Welcome, {firstName}"
-
 #: src/features/staff/members/RolesReference.tsx
 msgid "What each role can do"
 msgstr "What each role can do"
@@ -6148,6 +6191,10 @@ msgstr "What each role can do"
 #: src/features/appointments/actions/CancelDialog.tsx
 msgid "What happened?"
 msgstr "What happened?"
+
+#: src/features/practitioners/record/PractitionerPage.tsx
+msgid "What prints on this doctor’s prescriptions: the letterhead and the numbers."
+msgstr "What prints on this doctor’s prescriptions: the letterhead and the numbers."
 
 #: src/features/consultations/note/SoapNotes.tsx
 msgid "What the patient reports."

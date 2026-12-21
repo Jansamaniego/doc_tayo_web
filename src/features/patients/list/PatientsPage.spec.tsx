@@ -163,6 +163,24 @@ describe('PatientsPage: the list', () => {
     expect(pedro).toHaveTextContent('+14155552671');
   });
 
+  it('keeps the search and Show archived in one filter bar, with the count under it (plans/17-ui-revamp.md §4)', async () => {
+    serve([patient(), patient({ id: 'p2', patientNumber: 'P-000002', firstName: 'Angela' })]);
+    renderWithProviders(<Harness />);
+    await screen.findByRole('table', { name: 'Patients' });
+    const filters = screen.getByRole('group', { name: 'Find a patient' });
+    expect(within(filters).getByRole('searchbox')).toBeInTheDocument();
+    expect(within(filters).getByRole('checkbox', { name: 'Show archived' })).toBeInTheDocument();
+    expect(await within(filters).findByText('2 patients')).toBeInTheDocument();
+  });
+
+  it('keeps the patient number and the phone on one line', async () => {
+    serve([patient()]);
+    renderWithProviders(<Harness />);
+    const table = await screen.findByRole('table', { name: 'Patients' });
+    expect(within(table).getByText('P-000001')).toHaveClass('num', 'whitespace-nowrap');
+    expect(within(table).getByText('+63 917 123 4567')).toHaveClass('num', 'whitespace-nowrap');
+  });
+
   it('says "1 month" for one month', async () => {
     serve([patient({ birthDate: '2026-01-20' })]);
     renderWithProviders(<Harness />);

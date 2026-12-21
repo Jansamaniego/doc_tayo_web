@@ -40,6 +40,7 @@ export function PatientFields({ model }: { model: PatientFormModel }) {
         {text('lastName')}
         {text('suffix', { optional: true, hint: t`Jr., Sr., III` })}
         <RadioGroup
+          layout="row"
           legend={labels.sex}
           error={errors.sex?.message}
           options={[

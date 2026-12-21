@@ -12,10 +12,10 @@ import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { useMediaQuery } from '@/design-system/components/use-media-query.ts';
 import { patientFullName } from '@/features/patients/patient-name.ts';
 import { useSession } from '@/api/session/session-store.ts';
-import { AppLink } from '@/lib/app-link.tsx';
+import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 
-import { AppointmentButtons } from '../actions/AppointmentButtons.tsx';
+import { AppointmentRowActions } from '../actions/AppointmentButtons.tsx';
 import { useStatusActions } from '../actions/use-status-actions.tsx';
 import { useDayAppointments, type Appointment, type DayFilters } from '../api/appointments.ts';
 import { appointmentTime } from '../appointment-time.ts';
@@ -40,8 +40,9 @@ export function DayList({
   const list = useRef<HTMLDivElement>(null);
   const actions = useStatusActions({ focusTarget: list });
   const session = useSession();
-  const mayStartConsultations =
-    session.status === 'signed-in' && can(session.permissions, 'encounters.intake');
+  const permissions = session.status === 'signed-in' ? session.permissions : [];
+  const mayStartConsultations = can(permissions, 'encounters.intake');
+  const mayBook = can(permissions, 'appointments.manage');
   // The columns and their buttons need about 1280 px; narrower screens get one card per appointment.
   const wide = useMediaQuery('(min-width: 80em)');
 
@@ -49,6 +50,7 @@ export function DayList({
     {
       id: 'time',
       header: t`Time`,
+      kind: 'time' as const,
       cell: (row: Appointment) => {
         const { shown, spoken } = appointmentTime({ appointment: row, timeZone });
         return (
@@ -89,8 +91,9 @@ export function DayList({
     {
       id: 'status',
       header: t`Status`,
+      kind: 'status' as const,
       cell: (row: Appointment) => (
-        <span className="flex flex-wrap gap-2">
+        <span className="flex gap-2">
           <StatusLabel status={row.status} />
           {row.kind === 'walk_in' && <StatusPill status="neutral">{t`Walk-in`}</StatusPill>}
         </span>
@@ -99,20 +102,31 @@ export function DayList({
   ];
 
   const filterList = filterNames.join(', ');
-  const empty =
-    filterNames.length === 0 ? (
-      <EmptyState title={t`No appointments on this day`} />
-    ) : (
-      <EmptyState
-        title={t`No appointments on this day`}
-        description={t`Showing: ${filterList}.`}
-        action={
-          <Button variant="secondary" onClick={onShowAll}>
-            {t`Show all`}
-          </Button>
-        }
-      />
-    );
+  const book = mayBook && (
+    <AppButtonLink
+      href={`/appointments/new?branch=${filters.branchId}&date=${filters.date}`}
+      variant="secondary"
+    >
+      {t`Book an appointment`}
+    </AppButtonLink>
+  );
+  const empty = (
+    <EmptyState
+      topic="calendar"
+      title={t`No appointments on this day yet.`}
+      {...(filterNames.length > 0 && { description: t`Showing: ${filterList}.` })}
+      action={
+        <div className="flex flex-wrap justify-center gap-3">
+          {filterNames.length > 0 && (
+            <Button variant="secondary" onClick={onShowAll}>
+              {t`Show all`}
+            </Button>
+          )}
+          {book}
+        </div>
+      }
+    />
+  );
   const retry = (): void => {
     void day.refetch();
   };
@@ -156,7 +170,7 @@ export function DayList({
         rowActions={
           actions.may || mayStartConsultations
             ? (row) => (
-                <AppointmentButtons appointment={row} timeZone={timeZone} actions={actions} />
+                <AppointmentRowActions appointment={row} timeZone={timeZone} actions={actions} />
               )
             : undefined
         }

@@ -3,14 +3,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Button } from '@/design-system/components/button.tsx';
 import type { Branch } from '@/features/clinic/api/branches.ts';
-import { AppButtonLink } from '@/lib/app-link.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
 import { addDays, startOfWeek } from '@/lib/datetime/plain-date.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { BranchViewFrame } from '../view/BranchViewFrame.tsx';
 import { useViewChoice } from '../view/use-view-choice.ts';
 import { viewHref } from '../view/view-href.ts';
-import { BranchPicker, PractitionerFilter, StatusTabs } from '../view/ViewFilters.tsx';
+import { BranchPicker, PractitionerFilter, StatusTabs, ViewSwitch } from '../view/ViewFilters.tsx';
 import { weekRange } from './week-range.ts';
 import type { WeekSearch } from './week-search.ts';
 import { WeekDays } from './WeekDays.tsx';
@@ -42,58 +43,65 @@ function Week({
 
   return (
     <>
-      <div className="flex flex-wrap gap-3">
-        <AppButtonLink
-          href={viewHref('/appointments', { branch: branch.id, practitioner, status })}
-          variant="secondary"
-        >
-          {t`Day view`}
-        </AppButtonLink>
+      <PageHeader title={t`Appointments`} />
+      <FilterBar label={t`Choose what to show`}>
+        <BranchPicker
+          branches={view.offered}
+          value={branch.id}
+          onChange={(branchId) => {
+            change({ branch: branchId });
+          }}
+        />
+        <PractitionerFilter
+          view={view}
+          value={practitioner ?? ''}
+          onChange={(membershipId) => {
+            change({ practitioner: membershipId || undefined });
+          }}
+        />
+        <div className="flex flex-wrap gap-3 self-end">
+          <Button
+            variant="secondary"
+            icon={<ChevronLeft className="size-5" />}
+            onClick={() => {
+              show(addDays({ date: monday, days: -7 }));
+            }}
+          >
+            {t`Previous week`}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              change({ from: undefined });
+            }}
+          >
+            {t`This week`}
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<ChevronRight className="size-5" />}
+            onClick={() => {
+              show(addDays({ date: monday, days: 7 }));
+            }}
+          >
+            {t`Next week`}
+          </Button>
+        </div>
+        <ViewSwitch
+          current="week"
+          dayHref={viewHref('/appointments', { branch: branch.id, practitioner, status })}
+          weekHref={viewHref('/appointments/week', {
+            branch: branch.id,
+            from: search.from,
+            practitioner,
+            status,
+          })}
+        />
+      </FilterBar>
+      <div className="flex flex-col gap-2">
+        <h2 className="text-h3">{t`Week of ${range}`}</h2>
+        {timeZone !== clinicZone && <p>{t`Times are in ${timeZone}.`}</p>}
       </div>
-      <BranchPicker
-        branches={view.offered}
-        value={branch.id}
-        onChange={(branchId) => {
-          change({ branch: branchId });
-        }}
-      />
-      <h2 className="text-h3">{t`Week of ${range}`}</h2>
-      {timeZone !== clinicZone && <p>{t`Times are in ${timeZone}.`}</p>}
-      <div className="flex flex-wrap gap-3">
-        <Button
-          variant="secondary"
-          icon={<ChevronLeft className="size-5" />}
-          onClick={() => {
-            show(addDays({ date: monday, days: -7 }));
-          }}
-        >
-          {t`Previous week`}
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            change({ from: undefined });
-          }}
-        >
-          {t`This week`}
-        </Button>
-        <Button
-          variant="secondary"
-          icon={<ChevronRight className="size-5" />}
-          onClick={() => {
-            show(addDays({ date: monday, days: 7 }));
-          }}
-        >
-          {t`Next week`}
-        </Button>
-      </div>
-      <PractitionerFilter
-        view={view}
-        value={practitioner ?? ''}
-        onChange={(membershipId) => {
-          change({ practitioner: membershipId || undefined });
-        }}
-      />
       <StatusTabs
         view={view}
         onChange={(next) => {

@@ -10,6 +10,8 @@ import { Button } from '@/design-system/components/button.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import { FormErrorSummary } from '@/design-system/patterns/form-error-summary.tsx';
 import { AppButtonLink } from '@/lib/app-link.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { LeaveGuard } from '@/lib/leave-guard.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
@@ -86,8 +88,8 @@ export function RegisterPatientPage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1>{t`Register a patient`}</h1>
+    <PageLayout width="content">
+      <PageHeader title={t`Register a patient`} />
       <form
         noValidate
         className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
@@ -96,7 +98,7 @@ export function RegisterPatientPage({
           if (!mayExist) void send(action);
         }}
       >
-        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
+        <div data-form-column className="flex min-w-0 max-w-form flex-col gap-6 lg:col-start-1">
           <FormErrorSummary errors={model.summary} focusKey={model.attempt} />
           <PatientFields model={model} />
         </div>
@@ -110,7 +112,7 @@ export function RegisterPatientPage({
           />
         </div>
 
-        <div className="flex flex-col gap-4 lg:col-start-1">
+        <div className="flex max-w-form flex-col gap-4 lg:col-start-1">
           {mayExist && (
             <Alert variant="warning">
               {t`This patient may already have been registered. Check the matching records before registering again.`}
@@ -159,6 +161,6 @@ export function RegisterPatientPage({
           (isDirty || model.birthIncompleteRef.current)
         }
       />
-    </div>
+    </PageLayout>
   );
 }

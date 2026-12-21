@@ -155,7 +155,7 @@ describe('PractitionerPage: the profile', () => {
     render();
     await heading();
     expect(screen.queryByRole('link', { name: 'Edit profile' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Deactivate' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Edit weekly schedule' })).not.toBeInTheDocument();
   });
 
@@ -168,11 +168,48 @@ describe('PractitionerPage: the profile', () => {
     render();
     await heading();
     expect(screen.getByRole('link', { name: 'Edit profile' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(await screen.findByRole('menuitem', { name: 'Deactivate' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
     expect(within(week()).getByRole('link', { name: 'Edit weekly schedule' })).toHaveAttribute(
       'href',
       '/practitioners/pr1/schedule',
     );
+  });
+});
+
+describe('PractitionerPage: the layout (plans/17-ui-revamp.md §4, My schedule)', () => {
+  it('hides the back link on your own page, and keeps it for someone else’s', async () => {
+    const session = sessionStore.get();
+    if (session.status === 'signed-in') {
+      sessionStore.set({ ...session, practitionerProfileId: 'pr1' });
+    }
+    serve();
+    const view = render();
+    await heading();
+    expect(screen.queryByRole('link', { name: 'All practitioners' })).not.toBeInTheDocument();
+    view.unmount();
+    signIn();
+    serve();
+    render();
+    await heading();
+    expect(screen.getByRole('link', { name: 'All practitioners' })).toBeInTheDocument();
+  });
+
+  it('is a reading-width page with the details in a card', async () => {
+    serve();
+    render();
+    await heading();
+    const details = screen.getByRole('region', { name: 'Details' });
+    expect(details).toHaveTextContent('Family Medicine');
+    expect(details.closest('.max-w-reading')).not.toBeNull();
+  });
+
+  it('keeps each time range of the week on one line', async () => {
+    serve();
+    render();
+    await heading();
+    expect(within(week()).getByText('9:00 AM – 12:00 PM')).toHaveClass('num');
   });
 });
 

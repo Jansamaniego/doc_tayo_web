@@ -129,6 +129,8 @@ export interface RadioGroupProps extends GroupChrome {
   onChange: (value: string) => void;
   /** Put on the first choice, so that a link in a form's error summary can focus the group. */
   name?: string | undefined;
+  /** `row`: a few short choices side by side from sm (Female / Male / Not recorded). */
+  layout?: 'column' | 'row';
 }
 
 export function RadioGroup({
@@ -139,6 +141,7 @@ export function RadioGroup({
   value,
   onChange,
   name,
+  layout = 'column',
 }: RadioGroupProps) {
   const id = useId();
   return (
@@ -152,7 +155,7 @@ export function RadioGroup({
         onValueChange={onChange}
         aria-labelledby={`${id}-l`}
         aria-describedby={describedBy(`${id}-h`, `${id}-e`, { legend, hint, error })}
-        className="flex flex-col"
+        className={cn('flex flex-col', layout === 'row' && 'sm:flex-row sm:flex-wrap sm:gap-x-6')}
       >
         {options.map((option, index) => (
           <label key={option.value} htmlFor={`${id}-${option.value}`} className={ROW}>

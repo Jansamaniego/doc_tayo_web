@@ -5,6 +5,7 @@ import {
   expect,
   expectNoAxeViolations,
   expectNoCspViolations,
+  HOME_GREETING,
   test,
   watchCsp,
 } from './fixtures/test.ts';
@@ -26,7 +27,7 @@ test.beforeAll(async ({ browser, baseURL }) => {
   await owner.getByLabel('Email').fill(accounts.owner.email);
   await owner.getByLabel('Password').fill(accounts.owner.password);
   await owner.getByRole('button', { name: 'Sign in' }).click();
-  await expect(owner.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(owner.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
 });
 test.afterEach(async () => {
   await expectNoCspViolations(owner);
@@ -160,7 +161,7 @@ for (const [who, account] of [
     await page.getByLabel('Email').fill(account.email);
     await page.getByLabel('Password').fill(account.password);
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
     const menu = page.getByRole('navigation', { name: 'Main' });
     await expect(menu.getByRole('link', { name: 'Reports' })).toHaveCount(0);
     await expect(menu.getByRole('link', { name: 'Audit log' })).toHaveCount(0);

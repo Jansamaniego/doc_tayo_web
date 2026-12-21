@@ -6,6 +6,7 @@ import {
   expect,
   expectNoAxeViolations,
   expectNoCspViolations,
+  HOME_GREETING,
   test,
   watchCsp,
 } from './fixtures/test.ts';
@@ -87,7 +88,7 @@ test('a new clinic starts with General consultation', async ({ browser, baseURL 
   await owner.getByLabel('Email').fill(OWNER_EMAIL);
   await owner.getByLabel('Password').fill(OWNER_PASSWORD);
   await owner.getByRole('button', { name: 'Sign in' }).click();
-  await expect(owner.getByRole('heading', { level: 1, name: /Welcome/ })).toBeVisible();
+  await expect(owner.getByRole('heading', { level: 1, name: HOME_GREETING })).toBeVisible();
 
   await owner.goto('/clinic/services');
   await expect(row(owner, DEFAULT)).toContainText('30 minutes');

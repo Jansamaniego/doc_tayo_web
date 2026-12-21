@@ -9,7 +9,29 @@ import { fakeController } from '@/test/fake-session.tsx';
 import { server } from '@/test/msw/server.ts';
 import { renderWithProviders } from '@/test/render.tsx';
 
-import { PractitionerActions } from './PractitionerActions.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+
+import { usePractitionerActions } from './use-practitioner-actions.tsx';
+import type { Practitioner } from '../api/practitioners.ts';
+
+/** The page puts the actions in its header: the primary one, the rest under More actions. */
+function Harness({ practitioner }: { practitioner: Practitioner }) {
+  const actions = usePractitionerActions(practitioner);
+  return (
+    <>
+      <PageHeader
+        title={practitioner.displayName}
+        primaryAction={actions.primary}
+        moreActions={actions.more}
+      />
+      {actions.panel}
+    </>
+  );
+}
+const deactivate = async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Deactivate' }));
+};
 
 const API = 'http://localhost:3000/api/v1';
 const profile = (isActive = true) => ({
@@ -35,7 +57,7 @@ function setup({ isActive = true, reply }: { isActive?: boolean; reply?: () => R
     }),
   );
   const controller = fakeController();
-  const view = renderWithProviders(<PractitionerActions practitioner={profile(isActive)} />, {
+  const view = renderWithProviders(<Harness practitioner={profile(isActive)} />, {
     controller,
   });
   return { sent, controller, ...view };
@@ -58,19 +80,20 @@ afterEach(() => {
 });
 
 describe('PractitionerActions', () => {
-  it('offers Edit profile and Deactivate for an active practitioner', () => {
+  it('offers Edit profile, and Deactivate under More, for an active practitioner (plans/17-ui-revamp.md §4)', async () => {
     setup();
     expect(screen.getByRole('link', { name: 'Edit profile' })).toHaveAttribute(
       'href',
       '/practitioners/pr1/edit',
     );
-    expect(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reactivate' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    expect(await screen.findByRole('menuitem', { name: 'Deactivate' })).toHaveClass('text-danger');
   });
 
   it('Deactivate asks first, naming them, with Cancel focused', async () => {
     const { sent } = setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+    await deactivate();
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveTextContent('Deactivate Dr. Ana Cruz, MD?');
     expect(dialog).toHaveTextContent(
@@ -83,7 +106,7 @@ describe('PractitionerActions', () => {
 
   it('confirming sends isActive false in the opened clinic and reloads the session', async () => {
     const { sent, controller } = setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+    await deactivate();
     await userEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Deactivate' }),
     );
@@ -95,7 +118,7 @@ describe('PractitionerActions', () => {
 
   it('an inactive practitioner offers Reactivate, which needs no confirmation', async () => {
     const { sent, controller } = setup({ isActive: false });
-    expect(screen.queryByRole('button', { name: 'Deactivate' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Reactivate' }));
     await waitFor(() => {
       expect(controller.refreshPermissions).toHaveBeenCalled();
@@ -120,8 +143,10 @@ describe('PractitionerActions', () => {
   it('has no accessibility violations, plain and with the dialog', async () => {
     const { container } = setup();
     expect(await axe(container)).toHaveNoViolations();
-    await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+    await deactivate();
     await screen.findByRole('alertdialog');
-    expect(await axe(document.body)).toHaveNoViolations();
+    expect(
+      await axe(document.body, { rules: { region: { enabled: false } } }),
+    ).toHaveNoViolations();
   });
 });

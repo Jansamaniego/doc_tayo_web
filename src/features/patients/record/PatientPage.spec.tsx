@@ -88,6 +88,15 @@ describe('PatientPage', () => {
       expect(summary).toHaveTextContent('Mar 2, 1985 (41 years)');
     });
     expect(screen.getByRole('link', { name: 'All patients' })).toHaveAttribute('href', '/patients');
+    expect(summary.querySelector('.num')).toHaveTextContent('P-000123');
+  });
+
+  it('puts the details beside the visits on a wide screen (plans/17-ui-revamp.md §4)', async () => {
+    serve();
+    render();
+    await heading();
+    const contact = section('Contact');
+    expect(contact.closest('[data-record-columns]')).toHaveClass('lg:grid-cols-2');
   });
 
   it.each([
@@ -349,18 +358,29 @@ describe('PatientPage: archive and restore', () => {
     return state;
   }
   const buttonNames = () => screen.queryAllByRole('button').map((button) => button.textContent);
+  /** Archive and Edit sit under More actions (plans/17-ui-revamp.md §4). */
+  const more = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    return (await screen.findAllByRole('menuitem')).map((item) => item.textContent);
+  };
+  const choose = async (name: string) => {
+    await userEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name }));
+  };
 
   it('offers Archive for an active patient, and Restore instead for an archived one', async () => {
     fake();
     const view = render();
     await heading();
-    expect(buttonNames()).toEqual(['Copy number', 'Archive']);
+    expect(buttonNames()).toEqual(['Copy number', 'More actions']);
+    expect(await more()).toEqual(['Archive']);
     view.unmount();
     fake(archivedFields);
     render();
     await heading();
-    expect(buttonNames()).toEqual(['Copy number', 'Restore']);
-    expect(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument();
+    // Restore is the one primary action of an archived patient; Edit goes under More.
+    expect(buttonNames()).toEqual(['Copy number', 'More actions', 'Restore']);
+    expect(await more()).toEqual(['Edit']);
   });
 
   it('offers neither without patients.manage', async () => {
@@ -385,7 +405,7 @@ describe('PatientPage: archive and restore', () => {
     );
     render();
     await heading();
-    await userEvent.click(screen.getByRole('button', { name: 'Archive' }));
+    await choose('Archive');
     await userEvent.type(await screen.findByLabelText('Reason'), 'Duplicate record');
     await userEvent.click(screen.getByRole('button', { name: 'Archive patient' }));
     expect(
@@ -418,7 +438,7 @@ describe('PatientPage: archive and restore', () => {
       expect(screen.queryByText(/Archived on/)).not.toBeInTheDocument();
     });
     expect(state.bodies).toEqual([{ version: 2 }]);
-    expect(screen.getByRole('button', { name: 'Archive' })).toBeInTheDocument();
+    expect(await more()).toEqual(['Archive']);
   });
 
   it.each([
@@ -436,7 +456,7 @@ describe('PatientPage: archive and restore', () => {
       );
       render();
       await heading();
-      await userEvent.click(screen.getByRole('button', { name: 'Archive' }));
+      await choose('Archive');
       await userEvent.type(await screen.findByLabelText('Reason'), 'Moved');
       await userEvent.click(screen.getByRole('button', { name: 'Archive patient' }));
       expect(await screen.findByText(text)).toBeInTheDocument();
@@ -464,7 +484,8 @@ describe('PatientPage: archive and restore', () => {
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Restore' }),
     );
     expect(await screen.findByText(text)).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Archive' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'More actions' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Restore' })).not.toBeInTheDocument();
   });
 
   it('shows another restore failure with its request id', async () => {
@@ -535,6 +556,17 @@ describe('PatientPage: booking a visit', () => {
       await screen.findByRole('heading', { level: 1, name: 'We could not find this patient' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Visits' })).not.toBeInTheDocument();
+  });
+
+  it('makes Book a visit the one primary action, with Edit and Archive under More', async () => {
+    booker(['patients.read', 'patients.manage', 'appointments.read', 'appointments.manage']);
+    serve();
+    render();
+    await heading();
+    expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Edit', 'Archive']);
   });
 
   it('opens the booking form with the patient, for someone who may book', async () => {

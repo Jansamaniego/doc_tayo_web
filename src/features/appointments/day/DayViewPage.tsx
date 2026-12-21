@@ -1,7 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 
 import type { Branch } from '@/features/clinic/api/branches.ts';
-import { AppButtonLink } from '@/lib/app-link.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { AppButtonLink, useGoTo } from '@/lib/app-link.tsx';
 import { formatPlainDate } from '@/lib/datetime/plain-date.ts';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -9,7 +11,7 @@ import { usePageTitle } from '@/lib/use-page-title.ts';
 import { BranchViewFrame } from '../view/BranchViewFrame.tsx';
 import { useViewChoice } from '../view/use-view-choice.ts';
 import { viewHref } from '../view/view-href.ts';
-import { BranchPicker, PractitionerFilter, StatusTabs } from '../view/ViewFilters.tsx';
+import { BranchPicker, PractitionerFilter, StatusTabs, ViewSwitch } from '../view/ViewFilters.tsx';
 import type { DaySearch } from './day-search.ts';
 import { DayList } from './DayList.tsx';
 import { DayPickerBar } from './DayPickerBar.tsx';
@@ -34,57 +36,78 @@ function Day({
     onSearchChange({ ...search, ...next });
   };
   const booking = `/appointments/new?branch=${branch.id}`;
+  const goTo = useGoTo();
+  const mayManage = can(view.permissions, 'appointments.manage');
+  const { practitioner, status } = search;
 
   return (
     <>
-      <div className="flex flex-wrap gap-3">
-        {can(view.permissions, 'appointments.manage') && (
-          <>
+      <PageHeader
+        title={t`Appointments`}
+        primaryAction={
+          mayManage ? (
             <AppButtonLink href={`${booking}&date=${date}`}>{t`Book an appointment`}</AppButtonLink>
-            {/* A walk-in is here now: it takes no day. */}
-            <AppButtonLink href={`${booking}&kind=walk_in`} variant="secondary">
-              {t`Register a walk-in`}
-            </AppButtonLink>
-          </>
-        )}
-        <AppButtonLink
-          href={viewHref('/appointments/week', {
+          ) : undefined
+        }
+        moreActions={
+          mayManage
+            ? [
+                {
+                  // A walk-in is here now: it takes no day.
+                  label: t`Register a walk-in`,
+                  onSelect: () => {
+                    goTo(`${booking}&kind=walk_in`);
+                  },
+                },
+              ]
+            : []
+        }
+      />
+      <FilterBar label={t`Choose what to show`}>
+        <BranchPicker
+          branches={view.offered}
+          value={branch.id}
+          onChange={(branchId) => {
+            change({ branch: branchId });
+          }}
+        />
+        <PractitionerFilter
+          view={view}
+          value={search.practitioner ?? ''}
+          onChange={(membershipId) => {
+            change({ practitioner: membershipId || undefined });
+          }}
+        />
+        <DayPickerBar
+          date={date}
+          today={today}
+          onChange={(next) => {
+            change({ date: next === today ? undefined : next });
+          }}
+        />
+        <ViewSwitch
+          current="day"
+          dayHref={viewHref('/appointments', {
+            branch: branch.id,
+            date: search.date,
+            practitioner,
+            status,
+          })}
+          weekHref={viewHref('/appointments/week', {
             branch: branch.id,
             from: search.date,
-            practitioner: search.practitioner,
-            status: search.status,
+            practitioner,
+            status,
           })}
-          variant="secondary"
-        >
-          {t`Week view`}
-        </AppButtonLink>
+        />
+      </FilterBar>
+      <div className="flex flex-col gap-2">
+        <h2 className="text-h3">
+          {formatPlainDate({ date, style: 'weekday' })}
+          {date === today && ` · ${t`Today`}`}
+        </h2>
+        {timeZone !== clinicZone && <p>{t`Times are in ${timeZone}.`}</p>}
       </div>
-      <BranchPicker
-        branches={view.offered}
-        value={branch.id}
-        onChange={(branchId) => {
-          change({ branch: branchId });
-        }}
-      />
-      <h2 className="text-h3">
-        {formatPlainDate({ date, style: 'weekday' })}
-        {date === today && ` · ${t`Today`}`}
-      </h2>
-      {timeZone !== clinicZone && <p>{t`Times are in ${timeZone}.`}</p>}
-      <DayPickerBar
-        date={date}
-        today={today}
-        onChange={(next) => {
-          change({ date: next === today ? undefined : next });
-        }}
-      />
-      <PractitionerFilter
-        view={view}
-        value={search.practitioner ?? ''}
-        onChange={(membershipId) => {
-          change({ practitioner: membershipId || undefined });
-        }}
-      />
       <StatusTabs
         view={view}
         onChange={(status) => {

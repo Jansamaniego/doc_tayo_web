@@ -240,6 +240,11 @@ describe('PageHeader', () => {
     expect(screen.getByText('P-000006')).toBeInTheDocument();
   });
 
+  it('lets a long name in the title break rather than push the page sideways', () => {
+    renderWithProviders(<PageHeader title="Elena E2eregister1797875690378" />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('break-words');
+  });
+
   it('gives the back link a 44 px target, whatever link the page passes in', () => {
     renderWithProviders(
       <PageHeader title="Pedro Bautista" back={<a href="/patients">All patients</a>} />,

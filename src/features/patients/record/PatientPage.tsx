@@ -9,6 +9,8 @@ import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { useMediaQuery } from '@/design-system/components/use-media-query.ts';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { AccessHistory } from '@/features/audit/AccessHistory.tsx';
 import { PatientVisits } from '@/features/appointments/PatientVisits.tsx';
 import { ClinicalSummary } from '@/features/clinical-summary/ClinicalSummary.tsx';
@@ -16,7 +18,6 @@ import { PatientConsultations } from '@/features/consultations/lists/PatientCons
 import { useClinicTimeZone } from '@/features/staff/api/clinic-time-zone.ts';
 import { todayInZone } from '@/lib/datetime/index.ts';
 import { ageOn } from '@/lib/datetime/plain-date.ts';
-import { AppButtonLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
@@ -25,7 +26,7 @@ import { birthDateWithAge } from '../birth-date.ts';
 import { patientFullName } from '../patient-name.ts';
 import { displayPhone } from '../phone-display.ts';
 import { ArchivedBanner } from './ArchivedBanner.tsx';
-import { PatientActions } from './PatientActions.tsx';
+import { usePatientActions } from './use-patient-actions.tsx';
 import { BackToPatients, isPatientNotFound, PatientNotFound } from './PatientNotFound.tsx';
 
 const ADULT_AGE = 18;
@@ -40,7 +41,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-card md:p-card-wide"
     >
       <h2 id={id} className="text-h3">
         {title}
@@ -66,7 +67,7 @@ function PatientNumber({ number }: { number: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <span className="text-h2 font-bold">{number}</span>
+      <span className="num text-h3 font-bold">{number}</span>
       <Button
         variant="secondary"
         icon={<Copy aria-hidden="true" className="size-5" />}
@@ -101,30 +102,29 @@ function PatientRecord({ patient }: { patient: Patient }) {
   const minor = birthDate !== null && today !== undefined && isMinor({ birthDate, today });
   const phone = (value: string | null) => (value ? displayPhone(value) : notRecorded);
 
-  return (
-    <div className="flex max-w-reading flex-col gap-8">
-      <BackToPatients />
-      <ArchivedBanner patient={patient} />
+  const actions = usePatientActions({ patient, mayManage, mayBook });
 
-      <section aria-label={t`Patient summary`} className="flex flex-col gap-3">
-        <h1 className="break-words">{patientFullName(patient)}</h1>
-        <PatientNumber number={patient.patientNumber} />
-        <dl className="flex flex-col gap-3">
-          <DetailRow label={t`Sex`}>{sexLabel[patient.sex]}</DetailRow>
-          <DetailRow label={t`Birth date`}>
-            {birthDate === null ? notRecorded : birthDateWithAge({ birthDate, today })}
-          </DetailRow>
-        </dl>
-        {mayManage && <PatientActions patient={patient} />}
-        {/* An archived patient cannot be booked until restored. */}
-        {mayBook && patient.archivedAt === null && (
-          <div>
-            <AppButtonLink href={`/appointments/new?patient=${patient.id}`} variant="secondary">
-              {t`Book a visit`}
-            </AppButtonLink>
-          </div>
-        )}
+  return (
+    <PageLayout width="content">
+      <section aria-label={t`Patient summary`}>
+        <PageHeader
+          back={<BackToPatients />}
+          title={patientFullName(patient)}
+          details={
+            <>
+              <PatientNumber number={patient.patientNumber} />
+              <span className="whitespace-nowrap">
+                {birthDate === null ? notRecorded : birthDateWithAge({ birthDate, today })}
+              </span>
+              <span>{sexLabel[patient.sex]}</span>
+            </>
+          }
+          primaryAction={actions.primary}
+          moreActions={actions.more}
+        />
       </section>
+      <ArchivedBanner patient={patient} />
+      {actions.panel}
 
       {/* The clinical summary comes first, allergies at its top: clinicians check them before
           anything else. It is read when the page opens (Q43); that read is logged. */}
@@ -142,40 +142,47 @@ function PatientRecord({ patient }: { patient: Patient }) {
         </p>
       )}
 
-      <Section title={t`Contact`}>
-        <dl className="flex flex-col gap-3">
-          <DetailRow label={t`Phone`}>{phone(patient.phone)}</DetailRow>
-          <DetailRow label={t`Email`}>{patient.email ?? notRecorded}</DetailRow>
-          <DetailRow label={t`Address`}>{patient.addressLine ?? notRecorded}</DetailRow>
-          <DetailRow label={t`City`}>{patient.city ?? notRecorded}</DetailRow>
-          <DetailRow label={t`Province`}>{patient.province ?? notRecorded}</DetailRow>
-          {patient.appointmentRemindersOptOut && (
-            <DetailRow label={t`Appointment reminders`}>{t`Not sent to this patient`}</DetailRow>
-          )}
-        </dl>
-      </Section>
-
-      {(hasGuardian || minor) && (
-        <Section title={t`Guardian`}>
-          {hasGuardian ? (
+      <div data-record-columns className="grid items-start gap-section lg:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-section">
+          <Section title={t`Contact`}>
             <dl className="flex flex-col gap-3">
-              <DetailRow label={t`Name`}>{guardianName ?? notRecorded}</DetailRow>
-              <DetailRow label={t`Phone`}>{phone(guardianPhone)}</DetailRow>
+              <DetailRow label={t`Phone`}>{phone(patient.phone)}</DetailRow>
+              <DetailRow label={t`Email`}>{patient.email ?? notRecorded}</DetailRow>
+              <DetailRow label={t`Address`}>{patient.addressLine ?? notRecorded}</DetailRow>
+              <DetailRow label={t`City`}>{patient.city ?? notRecorded}</DetailRow>
+              <DetailRow label={t`Province`}>{patient.province ?? notRecorded}</DetailRow>
+              {patient.appointmentRemindersOptOut && (
+                <DetailRow
+                  label={t`Appointment reminders`}
+                >{t`Not sent to this patient`}</DetailRow>
+              )}
             </dl>
-          ) : (
-            <p>{t`No guardian recorded`}</p>
+          </Section>
+
+          {(hasGuardian || minor) && (
+            <Section title={t`Guardian`}>
+              {hasGuardian ? (
+                <dl className="flex flex-col gap-3">
+                  <DetailRow label={t`Name`}>{guardianName ?? notRecorded}</DetailRow>
+                  <DetailRow label={t`Phone`}>{phone(guardianPhone)}</DetailRow>
+                </dl>
+              ) : (
+                <p>{t`No guardian recorded`}</p>
+              )}
+            </Section>
           )}
-        </Section>
-      )}
 
-      <Section title={t`Front desk notes (not medical)`}>
-        <p className="whitespace-pre-wrap break-words">{patient.notes ?? t`None recorded`}</p>
-      </Section>
-
-      <PatientVisits patientId={patient.id} />
-      <PatientConsultations patientId={patient.id} />
+          <Section title={t`Front desk notes (not medical)`}>
+            <p className="whitespace-pre-wrap break-words">{patient.notes ?? t`None recorded`}</p>
+          </Section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-section">
+          <PatientVisits patientId={patient.id} />
+          <PatientConsultations patientId={patient.id} />
+        </div>
+      </div>
       <AccessHistory patientId={patient.id} timeZone={timeZone} />
-    </div>
+    </PageLayout>
   );
 }
 

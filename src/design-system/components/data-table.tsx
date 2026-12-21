@@ -12,7 +12,8 @@ import { useMediaQuery } from './use-media-query.ts';
  * What a column holds decides how it wraps (plans/17-ui-revamp.md R6): dates, times, numbers and
  * statuses stay on one line, numbers line up on the right, text takes the room that is left.
  */
-export type ColumnKind = 'text' | 'date' | 'time' | 'number' | 'status';
+/** `code`: an identifier (patient number, phone): one line, tabular figures, left-aligned. */
+export type ColumnKind = 'text' | 'date' | 'time' | 'number' | 'status' | 'code';
 
 export interface Column<Row> {
   id: string;
@@ -29,6 +30,7 @@ const CELL: Record<ColumnKind, string> = {
   time: 'flex items-center gap-2 whitespace-nowrap',
   status: 'flex items-center gap-2 whitespace-nowrap',
   number: 'num flex items-center justify-end gap-2 whitespace-nowrap',
+  code: 'num flex items-center gap-2 whitespace-nowrap',
 };
 
 /** An email address that breaks only after its @ and dots, never at a hyphen ("clinic-|admin"). */

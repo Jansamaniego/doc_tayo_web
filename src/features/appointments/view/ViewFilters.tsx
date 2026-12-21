@@ -6,10 +6,51 @@ import { Button } from '@/design-system/components/button.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { Tabs } from '@/design-system/components/tabs.tsx';
 import type { Branch } from '@/features/clinic/api/branches.ts';
+import { AppLink } from '@/lib/app-link.tsx';
+import { cn } from '@/lib/cn.ts';
 import { writePreference } from '@/lib/preferences.ts';
 
 import { DAY_TABS, type DayTab } from '../day/day-search.ts';
 import type { ViewChoice } from './use-view-choice.ts';
+
+/** Day or Week: two links that look like a switch, the current one marked (plans/17-ui-revamp.md §4). */
+export function ViewSwitch({
+  current,
+  dayHref,
+  weekHref,
+}: {
+  current: 'day' | 'week';
+  dayHref: string;
+  weekHref: string;
+}) {
+  const { t } = useLingui();
+  const item = (isCurrent: boolean) =>
+    cn(
+      'inline-flex min-h-target items-center px-4 font-semibold no-underline',
+      isCurrent ? 'bg-selected text-ink' : 'text-ink-secondary hover:bg-hover',
+    );
+  return (
+    <nav
+      aria-label={t`Calendar view`}
+      className="flex self-end overflow-hidden rounded-md border-2 border-control"
+    >
+      <AppLink
+        href={dayHref}
+        aria-current={current === 'day' ? 'page' : undefined}
+        className={item(current === 'day')}
+      >
+        {t`Day`}
+      </AppLink>
+      <AppLink
+        href={weekHref}
+        aria-current={current === 'week' ? 'page' : undefined}
+        className={cn(item(current === 'week'), 'border-l-2 border-control')}
+      >
+        {t`Week`}
+      </AppLink>
+    </nav>
+  );
+}
 
 /** Remembers the branch on this computer (a branch is not patient data). */
 export function BranchPicker({
