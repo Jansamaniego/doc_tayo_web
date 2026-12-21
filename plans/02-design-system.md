@@ -6,6 +6,8 @@ Status: **built** (2026-11-21), **awaiting the product owner's approval** and th
 
 The owner has **confirmed** the third colour (warm coral, Q7) and the look-and-feel keywords (Q13). The exact values below are still proposals for review at the approval gate. Every contrast ratio below was computed with the WCAG 2.x relative-luminance formula while writing this plan. Phase 2 turns them into an automated test.
 
+**Planned revision (Phase 17, [plans/17-ui-revamp.md](17-ui-revamp.md), approved 2026-12-21, not started):** a teal accent ramp, named layout spacing tokens, the container token rename, a single status map, sidebar groups and a narrow labelled collapse. Until it is built, this plan describes the code.
+
 ---
 
 ## 1. Objectives
