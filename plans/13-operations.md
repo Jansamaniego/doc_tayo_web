@@ -1,6 +1,6 @@
 # Phase 13: Clinic operations (reminders, reports, audit log, data export)
 
-Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 to 13.3 are built** (2026-12-21, see "As Built"); 13.4 and 13.5 are not, and M33 covers the reports and the audit log so far.
+Status: **approved** (2026-12-21) with the recommended answers to Q69 to Q76 (§8). **13.0 to 13.4 are built** (2026-12-21, see "As Built"); 13.5 is not, and M33 covers the reports, the audit log and the access history so far.
 
 Backend: **available** since 2026-12-18, backend Phase 6 (6.1 to 6.4). The guide is [docs/operations-integration.md](../docs/operations-integration.md). Shapes are in `docs/openapi.json` (tags `audit`, `reports`, `tenant`, `patients`, `appointments`). The contract is already synced (`npm run api:check` passes). Billing is **not planned** on the backend (postponed 2026-12-18), so master-plan Phase 12 waits.
 
@@ -53,7 +53,7 @@ The order follows the guide's part F. Each is usable on its own.
 | 13.1 Reminders (built) | M28 | owner, clinic admin; every role for the opt-out and the mark | The clinic switch, the patient opt-out, "Reminder sent" on the appointment page. |
 | 13.2 Reports (built) | M29 | owner, clinic admin | `/reports`: appointments, consultations and patients; dates, grouping, branch; a table, a chart, CSV. |
 | 13.3 Audit log (built) | M30 | owner, clinic admin | `/audit-log`: filters, the list, **Load more**. |
-| 13.4 Access history | M31 | owner, clinic admin | "Access history" on the patient page. |
+| 13.4 Access history (built) | M31 | owner, clinic admin | "Access history" on the patient page. |
 | 13.5 Data export | M32 | owner | "Download the clinic's data" on the Clinic page. |
 | End-to-end | M33 | | The real API, Chromium. |
 
@@ -121,9 +121,9 @@ src/features/clinic/profile/RemindersSection.tsx       (13.1, built)
 src/features/clinic/export/ExportSection.tsx, ExportDialog.tsx   (13.5)
 src/features/clinic/api/export.ts                          (13.5)
 src/features/reports/                                     (13.2, built) api/reports.ts, ReportsPage.tsx, ReportFilters.tsx, BarChart.tsx, csv.ts, period.ts, report-search.ts
-src/features/audit/                                       (13.3 built: api/audit.ts, AuditLogPage.tsx, AuditEntry.tsx, ActionFilter.tsx) (13.4: AccessHistory.tsx)
+src/features/audit/                                       (13.3, 13.4 built) api/audit.ts, AuditLogPage.tsx, AuditEntry.tsx, ActionFilter.tsx, AccessHistory.tsx
 src/routes/_app/_clinic/reports.tsx, reports/{index,$report}.tsx, audit-log.tsx (built)
-tests/e2e/operations.spec.ts                              (M33; the reports and audit log parts are built)
+tests/e2e/operations.spec.ts                              (M33; the reports, audit log and access history parts are built)
 ```
 
 ## 6. Acceptance
@@ -222,3 +222,18 @@ Built as planned (OP-3, OP-5, OP-8, Q70, Q74, the tests of M30), with these choi
 Verified (2026-12-21): the new specs failed first, then passed; 198 Vitest files, 2999 specs (New York); the Manila pass of `lib`, `app`, `features/reports` and `features/audit`; typecheck, lint, format check, `i18n:extract` and `build` pass; startup JavaScript 165.4 kB of 170 kB; the audit log is its own 3.2 kB chunk. Chromium e2e against the real API on a throwaway database: `operations` (6 tests, including a second page loaded, 1280 and 360 px) passes.
 
 Not verified: Firefox, WebKit and the other e2e specs. Filtering by staff member against the real API (unit specs only).
+
+### 13.4 Access history (2026-12-21)
+
+Built as planned (OP-2, OP-3, the tests of M31), with these choices:
+
+- **Where:** the last section of the patient page (`features/audit/AccessHistory.tsx`), with one line saying that looking at the list is recorded too.
+- **The sentence** is "{who} {actionLabel}, {date}, {time}" in the clinic's zone. The label's first letter is lowered ("Dr. Reyes opened a consultation"). No actor reads "System or public link".
+- **Each read is asked for:** once on **Show access history**, once per **Load more**. Another patient, or a clinic switch, starts unpressed.
+- **Errors:** `404` reads "This patient was not found."; a `500` or a network failure offers **Try again**; if only the next page fails, the entries already shown stay.
+- **Shared with the audit log:** the "read only when asked" query settings and the retry rule, in `api/audit.ts`.
+- **Files:** `AccessHistory.tsx` (+ spec), `api/audit.ts`, `AuditLogPage.tsx`, `PatientPage.tsx` (+ 2 specs), the catalogues, `tests/e2e/operations.spec.ts` (one case).
+
+Verified (2026-12-21): the new specs failed first, then passed; 199 Vitest files, 3010 specs (New York); the Manila pass of `lib`, `app`, `features/audit` and `features/patients`; typecheck, lint, format check, `i18n:extract` and `build` pass; startup JavaScript 165.6 kB of 170 kB. Chromium e2e against the real API on a throwaway database: `operations` (7 tests) and `patients` (9) pass.
+
+Not verified: Firefox, WebKit and the other e2e specs.

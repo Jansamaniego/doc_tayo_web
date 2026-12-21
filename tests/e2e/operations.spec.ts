@@ -11,7 +11,7 @@ import {
 
 // Clinic operations against the real API (plans/13-operations.md, M33). Read-only: it uses the seed of
 // `npm run db:seed:dev`. Each account signs in once per run (the API allows 5 per 15 minutes). The audit
-// log is covered; the access history and the export are added with 13.4 and 13.5.
+// log and the access history are covered; the export is added with 13.5.
 test.describe.configure({ mode: 'serial' });
 
 const contexts: BrowserContext[] = [];
@@ -127,3 +127,19 @@ for (const width of [1280, 360]) {
     expect(scrollsSideways).toBe(false);
   });
 }
+
+test("the owner asks for a patient's access history", async () => {
+  await owner.setViewportSize({ width: 360, height: 800 });
+  await owner.goto('/patients');
+  await owner.getByRole('list', { name: 'Patients' }).getByRole('link').first().click();
+  const history = owner.getByRole('region', { name: 'Access history' });
+  await history.getByRole('button', { name: 'Show access history' }).click();
+  // The seed registered the patient.
+  await expect(history.getByRole('listitem').first()).toBeVisible();
+  await expect(history).toContainText('registered a patient');
+  await expectNoAxeViolations(owner);
+  const scrollsSideways = await owner.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(scrollsSideways).toBe(false);
+});

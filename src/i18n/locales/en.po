@@ -394,6 +394,10 @@ msgstr "{walkIns, plural, one {# walk-in} other {# walk-ins}}"
 msgid "{when}, recorded by {who}"
 msgstr "{when}, recorded by {who}"
 
+#: src/features/audit/AccessHistory.tsx
+msgid "{who} {what}"
+msgstr "{who} {what}"
+
 #. placeholder {0}: next.length - MAX_GROUPS
 #: src/design-system/tv/tv-display.tsx
 msgid "+{0} more"
@@ -516,6 +520,14 @@ msgstr "Accepted"
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Access"
 msgstr "Access"
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Access history"
+msgstr "Access history"
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Access history entries"
+msgstr "Access history entries"
 
 #: src/features/audit/ActionFilter.tsx
 msgid "Account"
@@ -2761,6 +2773,7 @@ msgstr "Link revoked."
 msgid "Live"
 msgstr "Live"
 
+#: src/features/audit/AccessHistory.tsx
 #: src/features/audit/AuditLogPage.tsx
 msgid "Load more"
 msgstr "Load more"
@@ -2810,6 +2823,10 @@ msgstr "Loading services…"
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Loading staff…"
 msgstr "Loading staff…"
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Loading the access history…"
+msgstr "Loading the access history…"
 
 #: src/features/admin/users/UserDetailPage.tsx
 msgid "Loading the account…"
@@ -2924,6 +2941,7 @@ msgstr "Loading your signature…"
 #: src/app/App.tsx
 #: src/features/admin/overview/CountTile.tsx
 #: src/features/appointments/view/ViewFilters.tsx
+#: src/features/audit/AccessHistory.tsx
 #: src/features/audit/AuditLogPage.tsx
 #: src/features/consultations/lists/AppointmentConsultation.tsx
 #: src/features/consultations/start/StartConsultationPage.tsx
@@ -3494,6 +3512,10 @@ msgstr "Notes"
 #: src/features/reports/ReportsPage.tsx
 msgid "Nothing in this period"
 msgstr "Nothing in this period"
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Nothing is recorded yet."
+msgstr "Nothing is recorded yet."
 
 #: src/features/consultations/record/ChangedElsewhere.tsx
 msgid "Nothing shown here changed. Your text is still in its field: press Save again to save it."
@@ -4674,6 +4696,10 @@ msgstr "Share…"
 msgid "Show"
 msgstr "Show"
 
+#: src/features/audit/AccessHistory.tsx
+msgid "Show access history"
+msgstr "Show access history"
+
 #: src/features/appointments/day/DayList.tsx
 msgid "Show all"
 msgstr "Show all"
@@ -5109,6 +5135,7 @@ msgstr "Suspended clinics"
 msgid "Switch clinic"
 msgstr "Switch clinic"
 
+#: src/features/audit/AccessHistory.tsx
 #: src/features/audit/AuditEntry.tsx
 msgid "System or public link"
 msgstr "System or public link"
@@ -5564,6 +5591,10 @@ msgstr "This patient record is archived. Restore it before changing it."
 #: src/features/patients/record/PatientActions.tsx
 msgid "This patient was already archived or restored by someone else."
 msgstr "This patient was already archived or restored by someone else."
+
+#: src/features/audit/AccessHistory.tsx
+msgid "This patient was not found."
+msgstr "This patient was not found."
 
 #: src/features/admin/users/UserDetailPage.tsx
 msgid "This person has not set a password yet. They activate their account from the link we emailed them."
@@ -6096,6 +6127,10 @@ msgstr "Which consultations"
 #: src/features/appointments/PatientVisits.tsx
 msgid "Which visits"
 msgstr "Which visits"
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Who opened or changed this patient's record. Looking at this list is recorded too."
+msgstr "Who opened or changed this patient's record. Looking at this list is recorded too."
 
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
 msgid "Why is this entered in error?"

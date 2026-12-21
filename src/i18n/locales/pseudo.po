@@ -394,6 +394,10 @@ msgstr ""
 msgid "{when}, recorded by {who}"
 msgstr ""
 
+#: src/features/audit/AccessHistory.tsx
+msgid "{who} {what}"
+msgstr ""
+
 #. placeholder {0}: next.length - MAX_GROUPS
 #: src/design-system/tv/tv-display.tsx
 msgid "+{0} more"
@@ -515,6 +519,14 @@ msgstr ""
 #: src/features/admin/users/UserDetailPage.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
 msgid "Access"
+msgstr ""
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Access history"
+msgstr ""
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Access history entries"
 msgstr ""
 
 #: src/features/audit/ActionFilter.tsx
@@ -2761,6 +2773,7 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
+#: src/features/audit/AccessHistory.tsx
 #: src/features/audit/AuditLogPage.tsx
 msgid "Load more"
 msgstr ""
@@ -2809,6 +2822,10 @@ msgstr ""
 
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Loading staff…"
+msgstr ""
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Loading the access history…"
 msgstr ""
 
 #: src/features/admin/users/UserDetailPage.tsx
@@ -2924,6 +2941,7 @@ msgstr ""
 #: src/app/App.tsx
 #: src/features/admin/overview/CountTile.tsx
 #: src/features/appointments/view/ViewFilters.tsx
+#: src/features/audit/AccessHistory.tsx
 #: src/features/audit/AuditLogPage.tsx
 #: src/features/consultations/lists/AppointmentConsultation.tsx
 #: src/features/consultations/start/StartConsultationPage.tsx
@@ -3493,6 +3511,10 @@ msgstr ""
 
 #: src/features/reports/ReportsPage.tsx
 msgid "Nothing in this period"
+msgstr ""
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Nothing is recorded yet."
 msgstr ""
 
 #: src/features/consultations/record/ChangedElsewhere.tsx
@@ -4674,6 +4696,10 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
+#: src/features/audit/AccessHistory.tsx
+msgid "Show access history"
+msgstr ""
+
 #: src/features/appointments/day/DayList.tsx
 msgid "Show all"
 msgstr ""
@@ -5109,6 +5135,7 @@ msgstr ""
 msgid "Switch clinic"
 msgstr ""
 
+#: src/features/audit/AccessHistory.tsx
 #: src/features/audit/AuditEntry.tsx
 msgid "System or public link"
 msgstr ""
@@ -5563,6 +5590,10 @@ msgstr ""
 
 #: src/features/patients/record/PatientActions.tsx
 msgid "This patient was already archived or restored by someone else."
+msgstr ""
+
+#: src/features/audit/AccessHistory.tsx
+msgid "This patient was not found."
 msgstr ""
 
 #: src/features/admin/users/UserDetailPage.tsx
@@ -6095,6 +6126,10 @@ msgstr ""
 
 #: src/features/appointments/PatientVisits.tsx
 msgid "Which visits"
+msgstr ""
+
+#: src/features/audit/AccessHistory.tsx
+msgid "Who opened or changed this patient's record. Looking at this list is recorded too."
 msgstr ""
 
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx

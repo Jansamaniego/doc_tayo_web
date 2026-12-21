@@ -9,6 +9,7 @@ import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { useMediaQuery } from '@/design-system/components/use-media-query.ts';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { AccessHistory } from '@/features/audit/AccessHistory.tsx';
 import { PatientVisits } from '@/features/appointments/PatientVisits.tsx';
 import { ClinicalSummary } from '@/features/clinical-summary/ClinicalSummary.tsx';
 import { PatientConsultations } from '@/features/consultations/lists/PatientConsultations.tsx';
@@ -173,6 +174,7 @@ function PatientRecord({ patient }: { patient: Patient }) {
 
       <PatientVisits patientId={patient.id} />
       <PatientConsultations patientId={patient.id} />
+      <AccessHistory patientId={patient.id} timeZone={timeZone} />
     </div>
   );
 }

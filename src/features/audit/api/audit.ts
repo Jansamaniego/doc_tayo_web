@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { getApiClient } from '@/api/client.ts';
-import { networkError } from '@/api/errors.ts';
+import { networkError, type ApiError } from '@/api/errors.ts';
 import type { components, paths } from '@/api/schema';
 import { useActiveTenantId } from '@/api/session/session-store.ts';
 
@@ -19,21 +19,31 @@ export interface AuditFilters {
 }
 
 /**
- * Every search is itself logged by the API (OP-3), so it is made only when the person asks: once per
- * `round`, and once per further page. Never again on focus or reconnect, never retried by itself, and
- * not kept once the page is left.
+ * Every read of the log is itself logged by the API (OP-3), so it is made only when the person asks:
+ * once, and once per further page. Never again on focus or reconnect, never retried by itself, and not
+ * kept once the screen is left.
  */
+const LOGGED_READ = {
+  gcTime: 0,
+  staleTime: Infinity,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false,
+  retry: false,
+  initialPageParam: '',
+  getNextPageParam: (last: { meta: { nextCursor: string | null } }) =>
+    last.meta.nextCursor ?? undefined,
+} as const;
+
+/** A `4xx` would answer the same again; anything else may work on another try. */
+export const retryable = ({ status }: ApiError): boolean => status < 400 || status >= 500;
+
+/** A search of the clinic's log: once per `round`. */
 export function useAuditLog({ filters, round }: { filters: AuditFilters; round: number }) {
   const tenantId = useActiveTenantId();
   return useInfiniteQuery({
+    ...LOGGED_READ,
     queryKey: [tenantId, 'audit', 'log', filters, round],
     enabled: tenantId !== null,
-    gcTime: 0,
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    retry: false,
-    initialPageParam: '',
     queryFn: async ({ pageParam }) => {
       const { from, to, actions, actorMembershipId } = filters;
       const result = await getApiClient().GET('/api/v1/audit-logs', {
@@ -51,7 +61,23 @@ export function useAuditLog({ filters, round }: { filters: AuditFilters; round: 
       if (!result.data) throw networkError(new Error('Empty answer.'));
       return result.data;
     },
-    getNextPageParam: (last) => last.meta.nextCursor ?? undefined,
+  });
+}
+
+/** Everything recorded about one patient. Mounted only after **Show access history** is pressed. */
+export function useAccessLog(patientId: string) {
+  const tenantId = useActiveTenantId();
+  return useInfiniteQuery({
+    ...LOGGED_READ,
+    queryKey: [tenantId, 'audit', 'access', patientId],
+    enabled: tenantId !== null,
+    queryFn: async ({ pageParam }) => {
+      const result = await getApiClient().GET('/api/v1/patients/{patientId}/access-log', {
+        params: { path: { patientId }, query: pageParam ? { cursor: pageParam } : {} },
+      });
+      if (!result.data) throw networkError(new Error('Empty answer.'));
+      return result.data;
+    },
   });
 }
 

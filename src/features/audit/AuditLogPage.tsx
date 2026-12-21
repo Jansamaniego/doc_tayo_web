@@ -17,7 +17,7 @@ import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { ActionFilter } from './ActionFilter.tsx';
-import { useAuditLog, type AuditFilters } from './api/audit.ts';
+import { retryable, useAuditLog, type AuditFilters } from './api/audit.ts';
 import { AuditEntryItem } from './AuditEntry.tsx';
 
 const DEFAULT_DAYS = 7;
@@ -40,9 +40,6 @@ function StaffField({ value, onChange }: { value: string; onChange: (value: stri
     />
   );
 }
-
-/** A `4xx` would answer the same again; anything else may work on another try. */
-const retryable = (error: ApiError): boolean => error.status < 400 || error.status >= 500;
 
 function describe(error: ApiError): string {
   return error.details.map((detail) => detail.message).join(' ') || messageForError(error);

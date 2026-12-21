@@ -638,3 +638,25 @@ describe('PatientPage: appointment reminders (13.1)', () => {
     expect(screen.queryByText('Appointment reminders')).not.toBeInTheDocument();
   });
 });
+
+describe('PatientPage: access history (13.4)', () => {
+  it('offers it to audit.read, and reads nothing with the page', async () => {
+    serve();
+    signIn();
+    const session = sessionStore.get();
+    if (session.status !== 'signed-in') throw new Error('Expected a session.');
+    sessionStore.set({ ...session, permissions: [...session.permissions, 'audit.read'] });
+    // A read of the access log would be an unexpected request and fail the test.
+    render();
+    await heading();
+    expect(section('Access history')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show access history' })).toBeInTheDocument();
+  });
+
+  it('is not there without audit.read', async () => {
+    serve();
+    render();
+    await heading();
+    expect(screen.queryByRole('region', { name: 'Access history' })).not.toBeInTheDocument();
+  });
+});
