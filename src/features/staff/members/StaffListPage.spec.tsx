@@ -144,6 +144,32 @@ describe('StaffListPage', () => {
     );
   });
 
+  it('shows the email under the name, with an avatar, and keeps status and joined on one line (plans/17-ui-revamp.md §4)', async () => {
+    server.use(http.get(`${API}/members`, () => HttpResponse.json(page([member()]))));
+    renderWithProviders(<Harness />);
+    const table = await screen.findByRole('table', { name: 'Staff' });
+    expect(within(table).queryByRole('columnheader', { name: 'Email' })).not.toBeInTheDocument();
+    const name = within(table).getByRole('link', { name: 'Ana Cruz' }).closest('td');
+    if (!name) throw new Error('Expected the name cell.');
+    expect(name).toHaveTextContent('ana@example.com');
+    expect(name.querySelector('wbr')).not.toBeNull();
+    expect(name.querySelector('[aria-hidden="true"].rounded-full')).toHaveTextContent('AC');
+    await waitFor(() => {
+      expect(within(table).getByText('Mar 2, 2026')).toHaveClass('whitespace-nowrap');
+    });
+    expect(within(table).getByText('Active').closest('div')).toHaveClass('whitespace-nowrap');
+  });
+
+  it('keeps the search and the status filter in one filter bar, with the count under it', async () => {
+    server.use(http.get(`${API}/members`, () => HttpResponse.json(page([member()]))));
+    renderWithProviders(<Harness />);
+    await screen.findByRole('table', { name: 'Staff' });
+    const filters = screen.getByRole('group', { name: 'Find staff' });
+    expect(within(filters).getByRole('searchbox', { name: 'Search staff' })).toBeInTheDocument();
+    expect(within(filters).getByRole('combobox', { name: 'Status' })).toBeInTheDocument();
+    expect(within(filters).getByText(/people found|person found/)).toBeInTheDocument();
+  });
+
   it('marks the signed-in person’s own row "(you)" and no other', async () => {
     signIn('clinic-a', 'u2');
     server.use(

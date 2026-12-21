@@ -9,6 +9,7 @@ import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { SearchField } from '@/design-system/components/text-fields.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { formatDate } from '@/lib/datetime/index.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -18,7 +19,6 @@ import {
   type AdminTenantListItem,
   type TenantStatus,
 } from '../api/admin-tenants.ts';
-import { ClinicStatusPill } from './ClinicStatusPill.tsx';
 
 /** What the address keeps: the page, the page size and the status. Never the search text (it may be an email). */
 export interface ClinicsSearch {
@@ -62,7 +62,7 @@ export function ClinicsListPage({
     {
       id: 'status',
       header: t`Status`,
-      cell: (row: AdminTenantListItem) => <ClinicStatusPill status={row.status} />,
+      cell: (row: AdminTenantListItem) => <RecordStatus kind="clinic" status={row.status} />,
     },
     { id: 'timezone', header: t`Time zone`, cell: (row: AdminTenantListItem) => row.timezone },
     {

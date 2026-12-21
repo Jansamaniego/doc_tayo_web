@@ -88,8 +88,9 @@ tests/e2e/          Playwright, <feature>.spec.ts
   (`bg-primary`, `text-ink-muted`, `border-control`); Tailwind's default colours do not exist. A new colour
   combination needs a line in `tokens/pairings.ts`; `tokens.contrast.spec.ts` must stay green.
   Page widths: `max-w-content` (lists), `max-w-reading` (records, forms). Teal and coral accents and the
-  `surface-tint-*` fills are never a primary action or a status. A status's pill tone comes from `STATUS_TONES`
-  (`src/design-system/patterns/status-tones.ts`), never a new local map.
+  `surface-tint-*` fills are never a primary action or a status. A record's status is shown with
+  `<RecordStatus kind status />` (`src/design-system/patterns/record-status.tsx`: word, icon, tone from
+  `STATUS_TONES`), never a new local map or a hand-made pill; a new kind is a line in `status-tones.ts`.
 - **Components:** shadcn/ui style (Radix), in `src/design-system/components/`: 48 px controls, 18 px text, no
   icon-only buttons (a visible label is required), 44 px targets. Every component has a `*.spec.tsx` (with axe) and
   a `*.stories.tsx` showing every state; `stories.spec.tsx` runs axe over every story. Merge classes with `cn()` from

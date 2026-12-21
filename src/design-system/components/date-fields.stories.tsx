@@ -111,3 +111,9 @@ export const RangeEndBeforeStart: Story = {
     />
   ),
 };
+export const RangeNotChosen: Story = {
+  render: function Render() {
+    const [value, setValue] = useState({ from: '', to: '' });
+    return <DateRangePicker legend="Report period" value={value} onChange={setValue} />;
+  },
+};

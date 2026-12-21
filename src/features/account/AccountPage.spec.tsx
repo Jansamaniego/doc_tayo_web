@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 
@@ -58,6 +58,38 @@ describe('AccountPage', () => {
     expect(info).toHaveTextContent('ana@example.com');
     expect(info).not.toHaveTextContent('Clinic');
     expect(info).not.toHaveTextContent('Role');
+  });
+
+  it('sits at the reading width, each part a card with no shadow', () => {
+    const { container } = renderWithProviders(<AccountPage {...props} />);
+    expect(container.firstElementChild).toHaveClass('max-w-reading');
+    for (const name of ['Your details', 'Your name', 'Change email', 'Change password']) {
+      const card = screen.getByRole('region', { name });
+      expect(card).toHaveClass('rounded-lg', 'border');
+      expect(card).not.toHaveClass('shadow-1');
+    }
+  });
+
+  it('writes the details with the shared detail rows, not a row of its own', () => {
+    renderWithProviders(<AccountPage {...props} />);
+    const label = screen.getByText('Email', { selector: 'dt' });
+    expect(label).toHaveClass('sm:w-48');
+    expect(label).not.toHaveClass('sm:w-40');
+  });
+
+  it('keeps each form to the form width, each with its own Save', () => {
+    renderWithProviders(<AccountPage {...props} />);
+    for (const [region, field] of [
+      ['Your name', 'Name'],
+      ['Change email', 'New email'],
+      ['Change password', 'Current password'],
+    ] as const) {
+      expect(screen.getByLabelText(field).closest('form')).toHaveClass('max-w-form');
+      const card = within(screen.getByRole('region', { name: region }));
+      expect(
+        card.getAllByRole('button').filter((button) => button.getAttribute('type') === 'submit'),
+      ).toHaveLength(1);
+    }
   });
 
   it('has no accessibility violations', async () => {

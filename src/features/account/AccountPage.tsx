@@ -1,6 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReactNode } from 'react';
 
+import { Card, CardBody, CardHeader } from '@/design-system/components/card.tsx';
+import { EmailText } from '@/design-system/components/data-table.tsx';
+import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { ChangeEmailForm } from './change-email-form.tsx';
@@ -14,12 +19,12 @@ export interface AccountPageProps {
   roleNames: string[];
 }
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
+function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 sm:flex-row sm:gap-6">
-      <dt className="font-semibold text-ink-secondary sm:w-40 sm:shrink-0">{label}</dt>
-      <dd className="min-w-0 break-words">{children}</dd>
-    </div>
+    <Card labelledBy={id}>
+      <CardHeader id={id} title={title} headingLevel={2} />
+      <CardBody>{children}</CardBody>
+    </Card>
   );
 }
 
@@ -28,52 +33,30 @@ export function AccountPage({ fullName, email, clinicName, roleNames }: AccountP
   const { t } = useLingui();
   usePageTitle(t`My account`);
   return (
-    <div className="flex max-w-reading flex-col gap-8">
-      <h1>{t`My account`}</h1>
+    <PageLayout width="reading">
+      <PageHeader title={t`My account`} />
 
-      <section
-        aria-labelledby="details-heading"
-        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
-      >
-        <h2 id="details-heading" className="text-h3">
-          {t`Your details`}
-        </h2>
+      <Part id="details-heading" title={t`Your details`}>
         <dl className="flex flex-col gap-3">
-          <Detail label={t`Email`}>{email}</Detail>
-          {clinicName !== '' && <Detail label={t`Clinic`}>{clinicName}</Detail>}
-          {roleNames.length > 0 && <Detail label={t`Role`}>{roleNames.join(', ')}</Detail>}
+          <DetailRow label={t`Email`}>
+            <EmailText email={email} />
+          </DetailRow>
+          {clinicName !== '' && <DetailRow label={t`Clinic`}>{clinicName}</DetailRow>}
+          {roleNames.length > 0 && <DetailRow label={t`Role`}>{roleNames.join(', ')}</DetailRow>}
         </dl>
-      </section>
+      </Part>
 
-      <section
-        aria-labelledby="name-heading"
-        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
-      >
-        <h2 id="name-heading" className="text-h3">
-          {t`Your name`}
-        </h2>
+      <Part id="name-heading" title={t`Your name`}>
         <ProfileNameForm fullName={fullName} />
-      </section>
+      </Part>
 
-      <section
-        aria-labelledby="email-heading"
-        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
-      >
-        <h2 id="email-heading" className="text-h3">
-          {t`Change email`}
-        </h2>
+      <Part id="email-heading" title={t`Change email`}>
         <ChangeEmailForm currentEmail={email} />
-      </section>
+      </Part>
 
-      <section
-        aria-labelledby="password-heading"
-        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
-      >
-        <h2 id="password-heading" className="text-h3">
-          {t`Change password`}
-        </h2>
+      <Part id="password-heading" title={t`Change password`}>
         <ChangePasswordForm email={email} />
-      </section>
-    </div>
+      </Part>
+    </PageLayout>
   );
 }

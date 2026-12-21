@@ -9,11 +9,11 @@ import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { SearchField } from '@/design-system/components/text-fields.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { useAdminUsers, type AdminUser, type UserStatus } from '../api/admin-users.ts';
-import { UserStatusPill } from './UserStatusPill.tsx';
 
 /** What the address keeps: the page, the page size and the status. Never the search text (it may be an email). */
 export interface UsersSearch {
@@ -62,7 +62,7 @@ export function UsersListPage({
       header: t`Status`,
       cell: (row: AdminUser) => (
         <span className="flex flex-wrap items-center gap-2">
-          <UserStatusPill status={row.status} />
+          <RecordStatus kind="user" status={row.status} />
           {row.platformRole === 'platform_admin' && (
             <span className="font-semibold">{t`Platform admin`}</span>
           )}

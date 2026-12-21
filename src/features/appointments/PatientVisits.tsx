@@ -8,6 +8,7 @@ import { DataTable } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { Tabs } from '@/design-system/components/tabs.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { branchTimeZone, useBranches } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { AppLink } from '@/lib/app-link.tsx';
@@ -17,7 +18,6 @@ import { can } from '@/lib/permissions.ts';
 import { usePatientAppointments, type Appointment } from './api/appointments.ts';
 import { appointmentTime } from './appointment-time.ts';
 import { PractitionerName } from './AppointmentPeople.tsx';
-import { StatusLabel } from './StatusLabel.tsx';
 
 type VisitTab = 'upcoming' | 'history';
 
@@ -99,7 +99,7 @@ function VisitList({
     {
       id: 'status',
       header: t`Status`,
-      cell: (row: Appointment) => <StatusLabel status={row.status} />,
+      cell: (row: Appointment) => <RecordStatus kind="appointment" status={row.status} />,
     },
   ];
 

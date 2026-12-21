@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { branchTimeZone, useBranches } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { formatDate, formatTime } from '@/lib/datetime/index.ts';
 
 import { usePatientEncounters, type EncounterHistory } from '../api/encounters.ts';
-import { StatusLabel } from '../StatusLabel.tsx';
 
 /** The most the API gives at once. */
 const ALL_BRANCHES = 100;
@@ -66,7 +66,7 @@ export function useConsultationHistory({
     {
       id: 'status',
       header: t`Status`,
-      cell: (row: EncounterHistory) => <StatusLabel status={row.status} />,
+      cell: (row: EncounterHistory) => <RecordStatus kind="consultation" status={row.status} />,
     },
     {
       id: 'complaint',

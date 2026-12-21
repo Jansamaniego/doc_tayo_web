@@ -29,6 +29,21 @@ describe('Card', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Details' })).toBeInTheDocument();
   });
 
+  it('is a region named by its heading when the page gives the heading an id', async () => {
+    const { container } = render(
+      <main>
+        <Card labelledBy="clinic-contact">
+          <CardHeader id="clinic-contact" title="Contact" headingLevel={2} />
+          <CardBody>hello@sunrise.test</CardBody>
+        </Card>
+      </main>,
+    );
+    const region = screen.getByRole('region', { name: 'Contact' });
+    expect(region).toContainElement(screen.getByText('hello@sunrise.test'));
+    expect(region).not.toHaveClass('shadow-1');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('can be one big link, and is reachable and activatable with the keyboard', async () => {
     render(
       <Card href="/branches/1">

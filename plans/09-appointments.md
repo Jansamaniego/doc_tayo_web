@@ -119,7 +119,6 @@ src/features/appointments/
                 useRescheduleAppointment; useCheckIn, useCancelAppointment, useMarkNoShow)
   appointment-actions.ts   appointmentActions (P9-19) (+ spec)
   appointment-time.ts      an appointment's time in a zone, shown and spoken (+ spec)
-  StatusLabel.tsx          the five statuses as StatusPill
   AppointmentPeople.tsx    patient and practitioner names, linked by permission
   view/         BranchViewFrame, ViewFilters (branch, practitioner, status tabs),
                 use-view-choice.ts and view-href.ts: shared by the day and week views

@@ -4,12 +4,15 @@ import { useLingui } from '@lingui/react/macro';
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
-import { StatusPill } from '@/design-system/components/badge.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { useBranches } from '@/features/clinic/api/branches.ts';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
@@ -90,12 +93,13 @@ export function PractitionersPage({
           {
             id: 'status',
             header: t`Status`,
-            cell: (row: Listed) =>
-              row.practitioner.isActive ? (
-                <StatusPill status="success">{t`Active`}</StatusPill>
-              ) : (
-                <StatusPill status="neutral">{t`Inactive`}</StatusPill>
-              ),
+            kind: 'status' as const,
+            cell: (row: Listed) => (
+              <RecordStatus
+                kind="practitioner"
+                status={row.practitioner.isActive ? 'active' : 'inactive'}
+              />
+            ),
           },
         ]
       : []),
@@ -103,6 +107,7 @@ export function PractitionersPage({
 
   const empty = branch ? (
     <EmptyState
+      topic="people"
       title={t`No practitioner works at this branch`}
       action={
         <Button
@@ -116,34 +121,33 @@ export function PractitionersPage({
       }
     />
   ) : (
-    <EmptyState title={t`No practitioners yet`} action={add} />
+    <EmptyState topic="people" title={t`No practitioners yet`} action={add} />
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1>{t`Practitioners`}</h1>
-        {add}
-      </div>
+    <PageLayout width="content">
+      <PageHeader title={t`Practitioners`} {...(add && { primaryAction: add })} />
 
-      <div className="md:w-80">
-        <SelectField
-          label={t`Branch`}
-          value={branch ?? ''}
-          options={[
-            { value: '', label: t`All branches` },
-            ...(branches.data?.data ?? []).map((item) => ({ value: item.id, label: item.name })),
-          ]}
-          onChange={chooseBranch}
-        />
-      </div>
-      <p role="status" className="sr-only">
-        {directory.data &&
-          plural(listed.length, {
-            one: '# practitioner found',
-            other: '# practitioners found',
-          })}
-      </p>
+      <FilterBar
+        label={t`Filter practitioners`}
+        summary={
+          directory.data
+            ? plural(listed.length, { one: '# practitioner', other: '# practitioners' })
+            : ''
+        }
+      >
+        <div className="w-full md:w-80">
+          <SelectField
+            label={t`Branch`}
+            value={branch ?? ''}
+            options={[
+              { value: '', label: t`All branches` },
+              ...(branches.data?.data ?? []).map((item) => ({ value: item.id, label: item.name })),
+            ]}
+            onChange={chooseBranch}
+          />
+        </div>
+      </FilterBar>
 
       <DataTable
         caption={t`Practitioners`}
@@ -175,6 +179,6 @@ export function PractitionersPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

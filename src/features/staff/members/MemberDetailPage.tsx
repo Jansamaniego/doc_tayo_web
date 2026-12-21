@@ -12,6 +12,7 @@ import { ErrorState, LoadingState } from '@/design-system/components/state-views
 import { notify } from '@/design-system/components/toast.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
 import { PermissionNote } from '@/design-system/patterns/permission.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { formatDate } from '@/lib/datetime/index.ts';
 import { can } from '@/lib/permissions.ts';
@@ -23,7 +24,6 @@ import { useRoles } from '../api/roles.ts';
 import { EditMemberForm } from './EditMemberForm.tsx';
 import { memberActions } from './member-actions.ts';
 import { isMemberRuleError, memberErrorMessage } from './member-errors.ts';
-import { MemberStatusPill } from './MemberStatusPill.tsx';
 
 export function MemberDetailPage({
   membershipId,
@@ -177,7 +177,7 @@ export function MemberDetailPage({
             <dl className="flex flex-col gap-3">
               <DetailRow label={t`Email`}>{email}</DetailRow>
               <DetailRow label={t`Status`}>
-                <MemberStatusPill status={status} />
+                <RecordStatus kind="member" status={status} />
               </DetailRow>
               <DetailRow label={t`Roles`}>
                 {member.data.roles.map((role) => role.name).join(', ')}

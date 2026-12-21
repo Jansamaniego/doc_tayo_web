@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from '@/design-system/components/state-views
 import { notify } from '@/design-system/components/toast.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
 import { PermissionNote } from '@/design-system/patterns/permission.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -18,7 +19,6 @@ import { usePageTitle } from '@/lib/use-page-title.ts';
 import { useBranch, useUpdateBranch, type Branch, type BranchChanges } from '../api/branches.ts';
 import { useClinicProfile } from '../api/tenant.ts';
 import { BranchForm, type BranchFormValues, type BranchSubmitResult } from './BranchForm.tsx';
-import { BranchStatusPill } from './BranchStatusPill.tsx';
 
 /** Only what differs from the branch is sent; an emptied optional field is sent as `null`. */
 function changesFrom(branch: Branch, values: BranchFormValues): BranchChanges {
@@ -158,7 +158,7 @@ export function BranchPage({
                   (clinicTimeZone ? t`Clinic's (${clinicTimeZone})` : t`Clinic's time zone`)}
               </DetailRow>
               <DetailRow label={t`Status`}>
-                <BranchStatusPill isActive={current.isActive} />
+                <RecordStatus kind="branch" status={current.isActive ? 'active' : 'inactive'} />
               </DetailRow>
             </dl>
             {mayManage ? (

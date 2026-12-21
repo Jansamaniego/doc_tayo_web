@@ -170,9 +170,29 @@ describe('PractitionersPage: inactive practitioners', () => {
     expect(within(rows).getByRole('row', { name: /Dr\. Person 1/ })).toHaveTextContent('Active');
     expect(within(rows).getByRole('row', { name: /Dr\. Person 2/ })).toHaveTextContent('Inactive');
   });
+
+  it('keeps the status on one line, with its icon', async () => {
+    manage();
+    serve(both);
+    renderWithProviders(<Harness />);
+    const rows = await table();
+    const cell = within(within(rows).getByRole('row', { name: /Dr\. Person 2/ }))
+      .getByText('Inactive')
+      .closest('td');
+    expect(cell?.firstElementChild).toHaveClass('whitespace-nowrap');
+    expect(cell?.querySelector('svg')).not.toBeNull();
+  });
 });
 
 describe('PractitionersPage: the branch filter', () => {
+  it('sits in one filter bar, with the count under it', async () => {
+    serve([entry(1), entry(2)]);
+    renderWithProviders(<Harness />);
+    const bar = screen.getByRole('group', { name: 'Filter practitioners' });
+    expect(within(bar).getByRole('combobox', { name: 'Branch' })).toBeInTheDocument();
+    expect(await within(bar).findByText('2 practitioners')).toBeVisible();
+  });
+
   it('offers All branches and the active branches', async () => {
     serve();
     renderWithProviders(<Harness />);

@@ -8,6 +8,7 @@ import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { useBranch, useBranchTimeZone, type Branch } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { ClinicalSummary } from '@/features/clinical-summary/ClinicalSummary.tsx';
@@ -28,7 +29,6 @@ import { SoapNotes } from '../note/SoapNotes.tsx';
 import { AmendDialog } from '../signing/AmendDialog.tsx';
 import { SignButton } from '../signing/SignButton.tsx';
 import { VoidDialog } from '../signing/VoidDialog.tsx';
-import { StatusLabel } from '../StatusLabel.tsx';
 import { AutosavedField } from './AutosavedField.tsx';
 import { ChangedElsewhere } from './ChangedElsewhere.tsx';
 import { ConsultationNotFound, isConsultationNotFound } from './ConsultationNotFound.tsx';
@@ -117,7 +117,7 @@ function Record({
           <DetailRow label={t`Practitioner`}>{practitioner.displayName}</DetailRow>
           <DetailRow label={t`Started`}>{t`${startDay} at ${startTime}`}</DetailRow>
           <DetailRow label={t`Status`}>
-            <StatusLabel status={status} />
+            <RecordStatus kind="consultation" status={status} />
           </DetailRow>
         </dl>
         {draft && <p>{t`Only ${signer} can sign this consultation.`}</p>}

@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { useSession } from '@/api/session/session-store.ts';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppButtonLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 
 import { useEncounterList, type EncounterSummary } from '../api/encounters.ts';
-import { StatusLabel } from '../StatusLabel.tsx';
 
 /**
  * The consultation of one opened appointment (P10-20), not voided: one request for the page, never
@@ -41,7 +41,7 @@ export function AppointmentConsultation({
   if (consultation === null) return t`Not started`;
   return (
     <span className="flex flex-wrap items-center gap-3">
-      <StatusLabel status={consultation.status} />
+      <RecordStatus kind="consultation" status={consultation.status} />
       <AppButtonLink href={`/consultations/${consultation.id}`} variant="secondary">
         {t`Open consultation`}
       </AppButtonLink>

@@ -9,6 +9,9 @@ import { Button } from '@/design-system/components/button.tsx';
 import { DateRangePicker } from '@/design-system/components/date-fields.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState, ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { useMembers } from '@/features/staff/api/members.ts';
 import { todayInZone } from '@/lib/datetime/index.ts';
@@ -144,27 +147,22 @@ function AuditLog({ timeZone }: { timeZone: string }) {
     <>
       <form
         noValidate
-        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-4"
+        className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           apply();
         }}
       >
-        <DateRangePicker
-          legend={t`Dates`}
-          value={draft}
-          onChange={({ from, to }) => {
-            setDraft((current) => ({ ...current, from, to }));
-          }}
-        />
-        {problem && (
-          <p role="alert" className="font-semibold text-danger">
-            {problem}
-          </p>
-        )}
-        <div className="flex flex-wrap items-end gap-4">
+        <FilterBar label={t`Filter the audit log`}>
+          <DateRangePicker
+            legend={t`Dates`}
+            value={draft}
+            onChange={({ from, to }) => {
+              setDraft((current) => ({ ...current, from, to }));
+            }}
+          />
           {mayListStaff && (
-            <div className="min-w-64">
+            <div className="w-full md:w-64">
               <StaffField
                 value={draft.actorMembershipId}
                 onChange={(actorMembershipId) => {
@@ -179,8 +177,15 @@ function AuditLog({ timeZone }: { timeZone: string }) {
               setDraft((current) => ({ ...current, actions }));
             }}
           />
-          <Button type="submit">{t`Apply`}</Button>
-        </div>
+          <div className="self-end">
+            <Button type="submit">{t`Apply`}</Button>
+          </div>
+        </FilterBar>
+        {problem && (
+          <p role="alert" className="font-semibold text-danger">
+            {problem}
+          </p>
+        )}
       </form>
       <Entries filters={applied.filters} round={applied.round} timeZone={timeZone} />
     </>
@@ -195,8 +200,8 @@ export function AuditLogPage() {
   const clinic = useClinicProfile();
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Audit log`}</h1>
+    <PageLayout width="reading">
+      <PageHeader title={t`Audit log`} />
       {clinic.data ? (
         // Another clinic starts afresh: its staff and its days are its own.
         <AuditLog key={tenantId} timeZone={clinic.data.timezone} />
@@ -211,6 +216,6 @@ export function AuditLogPage() {
       ) : (
         <LoadingState label={t`Loading the audit log…`} />
       )}
-    </div>
+    </PageLayout>
   );
 }

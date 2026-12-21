@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
@@ -7,12 +8,16 @@ import { useSession } from '@/api/session/session-store.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { ConfirmDialog } from '@/design-system/components/confirm-dialog.tsx';
-import { DataTable } from '@/design-system/components/data-table.tsx';
+import { DataTable, EmailText } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState, ErrorState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { PermissionNote } from '@/design-system/patterns/permission.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { formatDate } from '@/lib/datetime/index.ts';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -27,7 +32,6 @@ import {
 } from '../api/invitations.ts';
 import { StaffTabs } from '../StaffTabs.tsx';
 import { invitationActions } from './invitation-actions.ts';
-import { InvitationStatusPill } from './InvitationStatusPill.tsx';
 import { InviteDialog } from './InviteDialog.tsx';
 
 /** What the address keeps: the status (Pending is the default and is left out), the page and its size. */
@@ -99,25 +103,28 @@ export function InvitationsPage({
   }
 
   const columns = [
-    { id: 'email', header: t`Email`, cell: (row: Invitation) => row.email },
+    { id: 'email', header: t`Email`, cell: (row: Invitation) => <EmailText email={row.email} /> },
     { id: 'role', header: t`Role`, cell: (row: Invitation) => row.role.name },
     { id: 'invitedBy', header: t`Invited by`, cell: (row: Invitation) => row.invitedBy.fullName },
     {
       id: 'sent',
       header: t`Sent`,
+      kind: 'date' as const,
       cell: (row: Invitation) =>
         timeZone ? formatDate({ iso: row.createdAt, timeZone, style: 'medium' }) : '',
     },
     {
       id: 'expires',
       header: t`Expires`,
+      kind: 'date' as const,
       cell: (row: Invitation) =>
         timeZone ? formatDate({ iso: row.expiresAt, timeZone, style: 'medium' }) : '',
     },
     {
       id: 'status',
       header: t`Status`,
-      cell: (row: Invitation) => <InvitationStatusPill status={row.status} />,
+      kind: 'status' as const,
+      cell: (row: Invitation) => <RecordStatus kind="invitation" status={row.status} />,
     },
   ];
 
@@ -129,20 +136,22 @@ export function InvitationsPage({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1>{t`Invitations`}</h1>
-        {mayInvite && (
-          <Button
-            onClick={() => {
-              setFailure(undefined);
-              setInviting(true);
-            }}
-          >
-            {t`Invite someone`}
-          </Button>
-        )}
-      </div>
+    <PageLayout width="content">
+      <PageHeader
+        title={t`Invitations`}
+        {...(mayInvite && {
+          primaryAction: (
+            <Button
+              onClick={() => {
+                setFailure(undefined);
+                setInviting(true);
+              }}
+            >
+              {t`Invite someone`}
+            </Button>
+          ),
+        })}
+      />
       <StaffTabs current="invitations" />
 
       {failure &&
@@ -166,20 +175,29 @@ export function InvitationsPage({
         </PermissionNote>
       )}
 
-      <div className="md:w-64">
-        <SelectField
-          label={t`Status`}
-          value={status}
-          options={STATUSES.map((value) => ({ value, label: statusLabel[value] }))}
-          onChange={(value) => {
-            const next = value as InvitationStatus;
-            onSearchChange({
-              ...(pageSize !== undefined && { pageSize }),
-              ...(next !== 'pending' && { status: next }),
-            });
-          }}
-        />
-      </div>
+      <FilterBar
+        label={t`Filter invitations`}
+        summary={
+          list.data
+            ? plural(list.data.meta.totalItems, { one: '# invitation', other: '# invitations' })
+            : ''
+        }
+      >
+        <div className="w-full md:w-64">
+          <SelectField
+            label={t`Status`}
+            value={status}
+            options={STATUSES.map((value) => ({ value, label: statusLabel[value] }))}
+            onChange={(value) => {
+              const next = value as InvitationStatus;
+              onSearchChange({
+                ...(pageSize !== undefined && { pageSize }),
+                ...(next !== 'pending' && { status: next }),
+              });
+            }}
+          />
+        </div>
+      </FilterBar>
 
       <DataTable
         caption={t`Invitations`}
@@ -187,7 +205,7 @@ export function InvitationsPage({
         rows={list.data?.data ?? []}
         rowKey={(row) => row.id}
         loading={list.isPending ? t`Loading invitations…` : undefined}
-        empty={<EmptyState title={emptyTitle[status]} />}
+        empty={<EmptyState topic="people" title={emptyTitle[status]} />}
         error={
           list.isError
             ? {
@@ -279,6 +297,6 @@ export function InvitationsPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

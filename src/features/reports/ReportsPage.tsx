@@ -8,6 +8,8 @@ import { Button } from '@/design-system/components/button.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { LinkTabs } from '@/design-system/components/tabs.tsx';
 import { EmptyState, ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { renderRouterLink } from '@/lib/app-link.tsx';
 import { todayInZone } from '@/lib/datetime/index.ts';
@@ -350,8 +352,8 @@ export function ReportsPage({
   const clinic = useClinicProfile();
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1>{t`Reports`}</h1>
+    <PageLayout width="content">
+      <PageHeader title={t`Reports`} />
       <ReportTabs current={report} search={search} />
       {clinic.data ? (
         <ClinicReport
@@ -373,6 +375,6 @@ export function ReportsPage({
       ) : (
         <LoadingState label={t`Loading the report…`} />
       )}
-    </div>
+    </PageLayout>
   );
 }

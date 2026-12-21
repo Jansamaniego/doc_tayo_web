@@ -11,6 +11,7 @@ import {
   FormErrorSummary,
   type SummaryEntry,
 } from '@/design-system/patterns/form-error-summary.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import type { Branch } from '@/features/clinic/api/branches.ts';
 import { patientFullName } from '@/features/patients/patient-name.ts';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
@@ -25,7 +26,6 @@ import {
   useRescheduleAppointment,
   type Appointment,
 } from '../api/appointments.ts';
-import { StatusLabel } from '../StatusLabel.tsx';
 import {
   editMinutes,
   editProblems,
@@ -273,7 +273,7 @@ export function EditForm({
         <Alert variant="warning">
           <p>{t`This appointment was changed by someone else. Here is what it shows now.`}</p>
           <p className="my-2">
-            <StatusLabel status={movedOn.status} />
+            <RecordStatus kind="appointment" status={movedOn.status} />
           </p>
           <p>{t`It can no longer be edited.`}</p>
           <AppLink href={page} standalone>

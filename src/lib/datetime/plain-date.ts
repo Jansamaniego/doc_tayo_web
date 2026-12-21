@@ -104,6 +104,23 @@ export function formatPlainDate({
   }).format(new Date(Date.UTC(parts.year, parts.month - 1, parts.day)));
 }
 
+/** `Dec 1 – 21, 2026`: a range written once, sharing its month and year when it can. */
+export function formatPlainDateRange({ from, to }: { from: string; to: string }): string {
+  const start = parsePlainDate(from);
+  const end = parsePlainDate(to);
+  if (!start || !end) throw new RangeError(`Not a valid range: ${from} to ${to}`);
+  // UTC is only a container here, so the days cannot shift with the computer's zone.
+  return new Intl.DateTimeFormat('en-PH', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).formatRange(
+    new Date(Date.UTC(start.year, start.month - 1, start.day)),
+    new Date(Date.UTC(end.year, end.month - 1, end.day)),
+  );
+}
+
 /** For calendar widgets that want a Date: the local calendar day is only a container. */
 export function plainDateToLocalDate(value: string): Date {
   const parts = parsePlainDate(value);

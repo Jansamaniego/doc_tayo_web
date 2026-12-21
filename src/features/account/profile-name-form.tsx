@@ -66,7 +66,7 @@ export function ProfileNameForm({ fullName }: { fullName: string }) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
+      className="flex max-w-form flex-col gap-6"
       onSubmit={(event) => {
         void handleSubmit(save, () => {
           setAttempt((count) => count + 1);

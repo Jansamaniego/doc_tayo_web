@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 
@@ -6,18 +7,22 @@ import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
-import { DataTable } from '@/design-system/components/data-table.tsx';
+import { DataTable, EmailText } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { SearchField } from '@/design-system/components/text-fields.tsx';
+import { Avatar } from '@/design-system/patterns/avatar.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { formatDate } from '@/lib/datetime/index.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { useClinicTimeZone } from '../api/clinic-time-zone.ts';
 import { useMembers, type Member, type MemberStatusFilter } from '../api/members.ts';
-import { MemberStatusPill } from './MemberStatusPill.tsx';
 import { StaffTabs } from '../StaffTabs.tsx';
 import { RolesReference } from './RolesReference.tsx';
 
@@ -71,13 +76,20 @@ export function StaffListPage({
       id: 'name',
       header: t`Name`,
       cell: (row: Member) => (
-        <span className="flex flex-wrap items-center gap-x-2">
-          <AppLink href={`/staff/${row.membershipId}`}>{row.fullName}</AppLink>
-          {row.userId === ownUserId && <span className="text-ink-secondary">{t`(you)`}</span>}
+        <span className="flex items-start gap-3">
+          <Avatar name={row.fullName} id={row.userId} size="sm" />
+          <span className="flex min-w-0 flex-col">
+            <span className="flex flex-wrap items-center gap-x-2">
+              <AppLink href={`/staff/${row.membershipId}`}>{row.fullName}</AppLink>
+              {row.userId === ownUserId && <span className="text-ink-secondary">{t`(you)`}</span>}
+            </span>
+            <span className="text-small text-ink-secondary">
+              <EmailText email={row.email} />
+            </span>
+          </span>
         </span>
       ),
     },
-    { id: 'email', header: t`Email`, cell: (row: Member) => row.email },
     {
       id: 'roles',
       header: t`Roles`,
@@ -87,11 +99,13 @@ export function StaffListPage({
     {
       id: 'status',
       header: t`Status`,
-      cell: (row: Member) => <MemberStatusPill status={row.status} />,
+      kind: 'status' as const,
+      cell: (row: Member) => <RecordStatus kind="member" status={row.status} />,
     },
     {
       id: 'joined',
       header: t`Joined`,
+      kind: 'date' as const,
       cell: (row: Member) =>
         row.joinedAt !== null && timeZone !== undefined
           ? formatDate({ iso: row.joinedAt, timeZone, style: 'medium' })
@@ -101,6 +115,7 @@ export function StaffListPage({
 
   const empty = filtered ? (
     <EmptyState
+      topic="search"
       title={t`No staff match your search`}
       description={t`Check the spelling, or try another word.`}
       action={
@@ -117,12 +132,12 @@ export function StaffListPage({
       }
     />
   ) : (
-    <EmptyState title={t`No staff yet`} />
+    <EmptyState topic="people" title={t`No staff yet`} />
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1>{t`Staff`}</h1>
+    <PageLayout width="content">
+      <PageHeader title={t`Staff`} />
       <StaffTabs current="staff" />
 
       {notice === 'missing' && (
@@ -136,8 +151,15 @@ export function StaffListPage({
         </Alert>
       )}
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-end">
-        <div className="flex-1">
+      <FilterBar
+        label={t`Find staff`}
+        summary={
+          list.data
+            ? plural(list.data.meta.totalItems, { one: '# person found', other: '# people found' })
+            : ''
+        }
+      >
+        <div className="w-full md:w-96">
           <SearchField
             label={t`Search staff`}
             value={text}
@@ -146,7 +168,6 @@ export function StaffListPage({
               setQ(value.trim().slice(0, MAX_SEARCH_LENGTH));
               onSearchChange(withoutPage(search));
             }}
-            {...(list.data && { resultSummary: t`${list.data.meta.totalItems} people found` })}
           />
         </div>
         <div className="md:w-64">
@@ -167,7 +188,7 @@ export function StaffListPage({
             }}
           />
         </div>
-      </div>
+      </FilterBar>
 
       <DataTable
         caption={t`Staff`}
@@ -204,6 +225,6 @@ export function StaffListPage({
       )}
 
       <RolesReference />
-    </div>
+    </PageLayout>
   );
 }

@@ -98,6 +98,10 @@ const render = () => renderWithProviders(<AuditLogPage />);
 const list = () => screen.findByRole('list', { name: 'Entries' });
 const items = async () => within(await list()).getAllByRole('listitem');
 const apply = () => screen.getByRole('button', { name: 'Apply' });
+async function openDates(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(within(screen.getByRole('group', { name: 'Dates' })).getByRole('button'));
+  return screen.findByRole('dialog', { name: 'Dates' });
+}
 const query = (searches: URL[], index = -1) => [...(searches.at(index)?.searchParams ?? [])];
 
 beforeEach(() => {
@@ -231,14 +235,27 @@ describe('AuditLogPage', () => {
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
   });
 
+  it('keeps the dates, the person, the actions and Apply in one filter bar, the range on one button', async () => {
+    serve();
+    render();
+    await list();
+    const bar = screen.getByRole('group', { name: 'Filter the audit log' });
+    expect(
+      within(within(bar).getByRole('group', { name: 'Dates' })).getByRole('button'),
+    ).toHaveTextContent('Dec 16 – 22, 2026');
+    expect(within(bar).getByRole('button', { name: 'Apply' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'From' })).not.toBeInTheDocument();
+  });
+
   it('refuses more than 92 days before sending', async () => {
     const searches = serve();
     render();
     const user = userEvent.setup();
     await list();
-    const from = screen.getByRole('group', { name: 'From' });
+    const from = within(await openDates(user)).getByRole('group', { name: 'From' });
     await user.clear(within(from).getByRole('textbox', { name: 'Year' }));
     await user.type(within(from).getByRole('textbox', { name: 'Year' }), '2025');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     await user.click(apply());
     expect(screen.getByText('Choose a range of at most 92 days.')).toBeInTheDocument();
     expect(searches).toHaveLength(1);
@@ -249,8 +266,9 @@ describe('AuditLogPage', () => {
     render();
     const user = userEvent.setup();
     await list();
-    const to = screen.getByRole('group', { name: 'To' });
+    const to = within(await openDates(user)).getByRole('group', { name: 'To' });
     await user.clear(within(to).getByRole('textbox', { name: 'Day' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     await user.click(apply());
     expect(screen.getByText('Choose both dates.')).toBeInTheDocument();
     expect(searches).toHaveLength(1);

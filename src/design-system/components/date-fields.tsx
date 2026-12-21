@@ -10,6 +10,7 @@ import { MIN_PARTIAL_YEAR, parsePartialDate, partialDateOf } from '@/lib/datetim
 import {
   comparePlainDates,
   formatPlainDate,
+  formatPlainDateRange,
   localDateToPlainDate,
   parsePlainDate,
   plainDateToLocalDate,
@@ -401,22 +402,37 @@ const DAY_NAME = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-/** The typed DateField plus an optional calendar. The calendar is a convenience, never the only way. */
-export function DatePicker(props: DatePickerProps) {
+const CALENDAR_POPOVER =
+  'z-50 rounded-lg border border-divider bg-surface p-3 shadow-2 [--rdp-accent-background-color:var(--color-selected)] [--rdp-accent-color:var(--color-primary)] [--rdp-day-height:3rem] [--rdp-day-width:3rem] [--rdp-day_button-height:2.75rem] [--rdp-day_button-width:2.75rem] [--rdp-nav_button-height:2.75rem] [--rdp-nav_button-width:2.75rem] [--rdp-today-color:var(--color-primary)]';
+
+/**
+ * A day button shows "25", so its name must say "25" too ("25th" would not match what is seen, and
+ * voice control could not press it): "Wednesday, November 25, 2026".
+ */
+function useDayName() {
   const { t } = useLingui();
-  const [open, setOpen] = useState(false);
-  // A day button shows "25", so its name must say "25" too ("25th" would not match what is seen, and
-  // voice control could not press it): "Wednesday, November 25, 2026".
-  function dayName(
-    date: Date,
-    { today, selected }: { today?: boolean; selected?: boolean },
-  ): string {
+  return (date: Date, { today, selected }: { today?: boolean; selected?: boolean }): string => {
     const day = DAY_NAME.format(
       new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())),
     );
     const named = today ? t`Today, ${day}` : day;
     return selected ? t`${named}, selected` : named;
-  }
+  };
+}
+
+/** Days outside min and max cannot be picked on a calendar. */
+function outside({ min, max }: { min?: string | undefined; max?: string | undefined }) {
+  return [
+    ...(min ? [{ before: plainDateToLocalDate(min) }] : []),
+    ...(max ? [{ after: plainDateToLocalDate(max) }] : []),
+  ];
+}
+
+/** The typed DateField plus an optional calendar. The calendar is a convenience, never the only way. */
+export function DatePicker(props: DatePickerProps) {
+  const { t } = useLingui();
+  const [open, setOpen] = useState(false);
+  const dayName = useDayName();
   const selected = parsePlainDate(props.value) ? plainDateToLocalDate(props.value) : undefined;
   return (
     <DateField
@@ -437,7 +453,7 @@ export function DatePicker(props: DatePickerProps) {
               aria-label={t`Choose a date`}
               align="start"
               sideOffset={4}
-              className="z-50 rounded-lg border border-divider bg-surface p-3 shadow-2 [--rdp-accent-background-color:var(--color-selected)] [--rdp-accent-color:var(--color-primary)] [--rdp-day-height:3rem] [--rdp-day-width:3rem] [--rdp-day_button-height:2.75rem] [--rdp-day_button-width:2.75rem] [--rdp-nav_button-height:2.75rem] [--rdp-nav_button-width:2.75rem] [--rdp-today-color:var(--color-primary)]"
+              className={CALENDAR_POPOVER}
             >
               <DayPicker
                 mode="single"
@@ -449,10 +465,7 @@ export function DatePicker(props: DatePickerProps) {
                     setOpen(false);
                   }
                 }}
-                disabled={[
-                  ...(props.min ? [{ before: plainDateToLocalDate(props.min) }] : []),
-                  ...(props.max ? [{ after: plainDateToLocalDate(props.max) }] : []),
-                ]}
+                disabled={outside({ min: props.min, max: props.max })}
               />
             </Popover.Content>
           </Popover.Portal>
@@ -624,34 +637,109 @@ export interface DateRangePickerProps {
   max?: string;
 }
 
-/** Two dates, From and To. Says in words when the end is before the start. */
+/**
+ * Two dates, From and To, on one button that says the range in words ("Nov 1 – 30, 2026"). It opens a
+ * calendar (the start, then the end) and both dates as typed fields, so a keyboard user never needs the
+ * calendar. The fields have no calendar button of their own: that would open a second popover.
+ */
 export function DateRangePicker({ legend, value, onChange, min, max }: DateRangePickerProps) {
   const { t } = useLingui();
-  const reversed = !!value.from && !!value.to && comparePlainDates(value.to, value.from) < 0;
+  const dayName = useDayName();
+  const [open, setOpen] = useState(false);
+  /** The start picked on the calendar, while it waits for the end. */
+  const [start, setStart] = useState<string | null>(null);
+  const complete = !!parsePlainDate(value.from) && !!parsePlainDate(value.to);
+  const reversed = complete && comparePlainDates(value.to, value.from) < 0;
+  const reversedText = t`The end date must be on or after the start date.`;
+  const selected = {
+    from: parsePlainDate(value.from) ? plainDateToLocalDate(value.from) : undefined,
+    to: parsePlainDate(value.to) ? plainDateToLocalDate(value.to) : undefined,
+  };
+
+  function pick(date: Date): void {
+    const day = localDateToPlainDate(date);
+    if (start === null) {
+      setStart(day);
+      onChange({ from: day, to: '' });
+      return;
+    }
+    setStart(null);
+    onChange(
+      comparePlainDates(day, start) < 0 ? { from: day, to: start } : { from: start, to: day },
+    );
+  }
+
   return (
-    <fieldset className="flex flex-col gap-3">
-      <legend className="mb-1 text-label font-semibold">{legend}</legend>
-      <div className="flex flex-wrap gap-6">
-        <DatePicker
-          legend={t`From`}
-          value={value.from}
-          min={min}
-          max={max}
-          onChange={(from) => {
-            onChange({ ...value, from });
-          }}
-        />
-        <DatePicker
-          legend={t`To`}
-          value={value.to}
-          min={min}
-          max={max}
-          error={reversed ? t`The end date must be on or after the start date.` : undefined}
-          onChange={(to) => {
-            onChange({ ...value, to });
-          }}
-        />
-      </div>
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-1.5 text-label font-semibold">{legend}</legend>
+      <Popover.Root
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          setStart(null);
+        }}
+      >
+        <Popover.Trigger asChild>
+          <Button
+            variant="secondary"
+            className="self-start whitespace-nowrap"
+            icon={<CalendarDays className="size-5" />}
+          >
+            {complete && !reversed
+              ? formatPlainDateRange({ from: value.from, to: value.to })
+              : t`Choose dates`}
+          </Button>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            aria-label={legend}
+            align="start"
+            sideOffset={4}
+            className={cn(CALENDAR_POPOVER, 'flex max-w-[calc(100vw-2rem)] flex-col gap-4')}
+          >
+            <DayPicker
+              mode="range"
+              labels={{ labelDayButton: dayName }}
+              selected={selected}
+              {...(selected.from && { defaultMonth: selected.from })}
+              onSelect={(_range, date) => {
+                pick(date);
+              }}
+              disabled={outside({ min, max })}
+            />
+            <div className="flex flex-wrap gap-6">
+              <DateField
+                legend={t`From`}
+                value={value.from}
+                min={min}
+                max={max}
+                onChange={(from) => {
+                  onChange({ ...value, from });
+                }}
+              />
+              <DateField
+                legend={t`To`}
+                value={value.to}
+                min={min}
+                max={max}
+                error={reversed ? reversedText : undefined}
+                onChange={(to) => {
+                  onChange({ ...value, to });
+                }}
+              />
+            </div>
+            <Popover.Close asChild>
+              <Button className="self-start">{t`Done`}</Button>
+            </Popover.Close>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+      {reversed && !open && (
+        <p className="flex items-start gap-2 text-small font-semibold text-danger">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+          <span>{reversedText}</span>
+        </p>
+      )}
     </fieldset>
   );
 }

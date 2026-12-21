@@ -10,13 +10,13 @@ import { ConfirmDialog } from '@/design-system/components/confirm-dialog.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { formatDate } from '@/lib/datetime/index.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { useAdminTenant, useSetTenantStatus } from '../api/admin-tenants.ts';
 import { clinicActions, type ClinicAction, type ClinicActionId } from './clinic-status.ts';
-import { ClinicStatusPill } from './ClinicStatusPill.tsx';
 
 export function ClinicDetailPage({
   tenantId,
@@ -123,7 +123,7 @@ export function ClinicDetailPage({
         </h2>
         <dl className="flex flex-col gap-3">
           <DetailRow label={t`Status`}>
-            <ClinicStatusPill status={status} />
+            <RecordStatus kind="clinic" status={status} />
           </DetailRow>
           <DetailRow label={t`Web address name`}>{slug}</DetailRow>
           <DetailRow label={t`Time zone`}>{timezone}</DetailRow>

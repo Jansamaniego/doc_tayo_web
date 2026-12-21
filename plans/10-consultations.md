@@ -209,7 +209,6 @@ src/features/consultations/
   write-queue.ts            one write at a time per consultation, each with the last version (+ spec)
   use-autosave.ts           one self-saving text field: the pause, blur, flush, one save at a time (+ spec)
   vital-sign-rules.ts       limits, decimals, units, number parsing without floats (+ spec)
-  StatusLabel.tsx           In progress, Signed, Voided
   vital-signs-display.ts    a set of measurements, shown with units and spoken in words (+ spec)
   start/        StartConsultationPage
   record/       ConsultationPage (header, waits for the branch's zone), RecordSections
@@ -532,7 +531,7 @@ Built as planned (P10-1's start and record routes, P10-5 to P10-7, P10-20's **St
 - **Refusals (P10-6):** a refused branch says "This branch is closed."; a `404` and any other failure go through `SaveFailure`. A refused practitioner is cleared and the pickers are read again.
 - **The consultation page:** without `patients.read` the allergies section is left out; a failed allergies read says to check the patient record. A measurement taken on another day than the consultation started shows its date. The BMI is read out once (shown and spoken alike).
 - **Until 10.5** `/consultations` alone was an empty page, there was no **Consultations** navigation item, and a consultation page marked **Appointments** as current (10.5 changed all three). "We could not find this consultation" links to **Appointments**.
-- **Files:** `features/consultations/` (`start/`, `record/`, `StatusLabel.tsx`, `vital-signs-display.ts`, `api/encounters.ts` with `useStartEncounter`), routes `_clinic/consultations.tsx` and `_clinic/consultations/` (`new.tsx`, `$encounterId.tsx`), `features/appointments/` (`actions/AppointmentButtons.tsx`, `day/DayList.tsx`), `features/shell/AuthenticatedShell.tsx`, `src/lib/permissions.ts`, `src/test/encounters.ts`.
+- **Files:** `features/consultations/` (`start/`, `record/`, `StatusLabel.tsx` (since Phase 17 P4, `RecordStatus kind="consultation"`), `vital-signs-display.ts`, `api/encounters.ts` with `useStartEncounter`), routes `_clinic/consultations.tsx` and `_clinic/consultations/` (`new.tsx`, `$encounterId.tsx`), `features/appointments/` (`actions/AppointmentButtons.tsx`, `day/DayList.tsx`), `features/shell/AuthenticatedShell.tsx`, `src/lib/permissions.ts`, `src/test/encounters.ts`.
 
 Verified (2026-11-29): the new specs failed first for the expected reason; 148 Vitest files, 2306 specs pass (New York) and the Manila pass (674 for `src/lib`, `src/test`, `src/api`, appointments and consultations); lint, format check, typecheck, `api:check`, `tokens:check` and `build` pass; every string is in the catalogue. The route chunks are about 3.5 kB and 3.0 kB gzip. `size` still fails: startup JavaScript 246.5 kB gzip (242.7 after 10.0), most of it the message catalogue, which loads at startup and gained about 50 messages.
 

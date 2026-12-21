@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 
 import { messageForError } from '@/api/error-messages.ts';
@@ -8,6 +9,10 @@ import { DataTable } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -15,7 +20,6 @@ import { usePageTitle } from '@/lib/use-page-title.ts';
 import { useBranches, type Branch, type BranchStatusFilter } from '../api/branches.ts';
 import { useClinicProfile } from '../api/tenant.ts';
 import { ClinicTabs } from '../ClinicTabs.tsx';
-import { BranchStatusPill } from './BranchStatusPill.tsx';
 
 /**
  * What the address keeps: the page, the page size and the filter (Active is the default and is left
@@ -69,7 +73,10 @@ export function BranchesPage({
     {
       id: 'status',
       header: t`Status`,
-      cell: (row: Branch) => <BranchStatusPill isActive={row.isActive} />,
+      kind: 'status' as const,
+      cell: (row: Branch) => (
+        <RecordStatus kind="branch" status={row.isActive ? 'active' : 'inactive'} />
+      ),
     },
   ];
 
@@ -83,11 +90,13 @@ export function BranchesPage({
     );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>{t`Clinic`}</h1>
-        {mayManage && <AppButtonLink href="/clinic/branches/new">{t`Add branch`}</AppButtonLink>}
-      </div>
+    <PageLayout width="content">
+      <PageHeader
+        title={t`Clinic`}
+        {...(mayManage && {
+          primaryAction: <AppButtonLink href="/clinic/branches/new">{t`Add branch`}</AppButtonLink>,
+        })}
+      />
       <ClinicTabs current="branches" />
 
       {notice === 'missing' && (
@@ -101,25 +110,34 @@ export function BranchesPage({
         </Alert>
       )}
 
-      <div className="md:w-64">
-        <SelectField
-          label={t`Show`}
-          value={status ?? 'active'}
-          options={[
-            { value: 'active', label: t`Active` },
-            { value: 'inactive', label: t`Inactive` },
-            { value: 'all', label: t`All` },
-          ]}
-          onChange={(value) => {
-            onSearchChange(
-              withoutPage({
-                ...search,
-                status: value === 'active' ? undefined : (value as BranchStatusFilter),
-              }),
-            );
-          }}
-        />
-      </div>
+      <FilterBar
+        label={t`Filter branches`}
+        summary={
+          list.data
+            ? plural(list.data.meta.totalItems, { one: '# branch', other: '# branches' })
+            : ''
+        }
+      >
+        <div className="w-full md:w-64">
+          <SelectField
+            label={t`Show`}
+            value={status ?? 'active'}
+            options={[
+              { value: 'active', label: t`Active` },
+              { value: 'inactive', label: t`Inactive` },
+              { value: 'all', label: t`All` },
+            ]}
+            onChange={(value) => {
+              onSearchChange(
+                withoutPage({
+                  ...search,
+                  status: value === 'active' ? undefined : (value as BranchStatusFilter),
+                }),
+              );
+            }}
+          />
+        </div>
+      </FilterBar>
 
       <DataTable
         caption={t`Branches`}
@@ -151,6 +169,6 @@ export function BranchesPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

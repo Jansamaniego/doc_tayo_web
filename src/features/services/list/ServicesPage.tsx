@@ -1,14 +1,18 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
-import { StatusPill } from '@/design-system/components/badge.tsx';
 import { Checkbox } from '@/design-system/components/choice-fields.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { ClinicTabs } from '@/features/clinic/ClinicTabs.tsx';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { can } from '@/lib/permissions.ts';
@@ -79,11 +83,13 @@ export function ServicesPage({
     {
       id: 'duration',
       header: t`Usual length`,
+      kind: 'number' as const,
       cell: (row: Service) => formatDuration(row.defaultDurationMinutes),
     },
     {
       id: 'price',
       header: t`Price`,
+      kind: 'number' as const,
       cell: (row: Service) => <ServicePrice price={row.price} />,
     },
     ...(mayManage
@@ -91,34 +97,43 @@ export function ServicesPage({
           {
             id: 'status',
             header: t`Status`,
-            cell: (row: Service) =>
-              row.isActive ? (
-                <StatusPill status="success">{t`Active`}</StatusPill>
-              ) : (
-                <StatusPill status="neutral">{t`Inactive`}</StatusPill>
-              ),
+            kind: 'status' as const,
+            cell: (row: Service) => (
+              <RecordStatus kind="service" status={row.isActive ? 'active' : 'inactive'} />
+            ),
           },
         ]
       : []),
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>{t`Services and prices`}</h1>
-        {add}
-      </div>
+    <PageLayout width="content">
+      <PageHeader
+        title={t`Services and prices`}
+        lead={t`Prices the front desk quotes. Patients pay at the desk.`}
+        {...(add && { primaryAction: add })}
+      />
       <ClinicTabs current="services" />
-      <p className="text-ink-secondary">{t`Prices the front desk quotes. Patients pay at the desk.`}</p>
 
       {mayManage && (
-        <Checkbox
-          label={t`Show inactive services`}
-          checked={showInactive}
-          onCheckedChange={(checked) => {
-            onSearchChange(withoutPage({ ...search, inactive: checked === true ? 1 : undefined }));
-          }}
-        />
+        <FilterBar
+          label={t`Filter services`}
+          summary={
+            list.data
+              ? plural(list.data.meta.totalItems, { one: '# service', other: '# services' })
+              : ''
+          }
+        >
+          <Checkbox
+            label={t`Show inactive services`}
+            checked={showInactive}
+            onCheckedChange={(checked) => {
+              onSearchChange(
+                withoutPage({ ...search, inactive: checked === true ? 1 : undefined }),
+              );
+            }}
+          />
+        </FilterBar>
       )}
 
       <DataTable
@@ -151,6 +166,6 @@ export function ServicesPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

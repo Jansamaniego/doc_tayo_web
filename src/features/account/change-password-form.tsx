@@ -85,7 +85,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
+      className="flex max-w-form flex-col gap-6"
       onSubmit={(event) => {
         void handleSubmit(change, () => {
           setAttempt((count) => count + 1);

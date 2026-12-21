@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { DateRangePicker } from '@/design-system/components/date-fields.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
 import { useBranches } from '@/features/clinic/api/branches.ts';
 import { comparePlainDates } from '@/lib/datetime/plain-date.ts';
 
@@ -85,8 +86,8 @@ export function ReportFilters({
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-4">
-      <div className="grid gap-4 md:grid-cols-3">
+    <FilterBar label={t`Report filters`}>
+      <div className="w-full md:w-64">
         <SelectField
           label={t`Period`}
           value={showCustom ? 'custom' : matched}
@@ -100,6 +101,8 @@ export function ReportFilters({
             { value: 'custom', label: t`Custom range` },
           ]}
         />
+      </div>
+      <div className="w-full md:w-64">
         <SelectField
           label={t`Group by`}
           value={groupBy}
@@ -108,23 +111,28 @@ export function ReportFilters({
           }}
           options={groupings.map((name) => ({ value: name, label: groupLabels[name] }))}
         />
-        {withBranch && (
+      </div>
+      {withBranch && (
+        <div className="w-full md:w-64">
           <BranchField
             value={search.branchId ?? ''}
             onChange={(value) => {
               onSearchChange({ ...search, branchId: value || undefined });
             }}
           />
-        )}
-      </div>
-      {showCustom && (
-        <CustomRange
-          period={period}
-          onChange={(next) => {
-            onSearchChange({ ...search, ...next });
-          }}
-        />
+        </div>
       )}
-    </div>
+      {showCustom && (
+        // A row of its own, under the choices.
+        <div className="basis-full">
+          <CustomRange
+            period={period}
+            onChange={(next) => {
+              onSearchChange({ ...search, ...next });
+            }}
+          />
+        </div>
+      )}
+    </FilterBar>
   );
 }

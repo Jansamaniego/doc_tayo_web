@@ -181,16 +181,32 @@ describe('ReportsPage', () => {
     expect(changes.at(-1)).toEqual({ ...EMPTY, branchId: MAIN });
   });
 
+  it('keeps the period, the grouping, the branch and a custom range in one filter bar', async () => {
+    serve();
+    render();
+    await table();
+    const bar = screen.getByRole('group', { name: 'Report filters' });
+    expect(within(bar).getByRole('combobox', { name: 'Period' })).toBeInTheDocument();
+    expect(within(bar).getByRole('combobox', { name: 'Group by' })).toBeInTheDocument();
+    expect(await within(bar).findByRole('combobox', { name: 'Branch' })).toBeInTheDocument();
+    await userEvent
+      .setup()
+      .selectOptions(within(bar).getByRole('combobox', { name: 'Period' }), 'custom');
+    expect(within(bar).getByRole('group', { name: 'Dates' })).toBeInTheDocument();
+  });
+
   it('offers the two date fields for a custom range', async () => {
     serve();
     render();
     await table();
-    expect(screen.queryByRole('group', { name: 'From' })).not.toBeInTheDocument();
-    await userEvent
-      .setup()
-      .selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'custom');
-    expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'To' })).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Dates' })).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'custom');
+    // The range is one button; its From and To open from it.
+    await user.click(within(screen.getByRole('group', { name: 'Dates' })).getByRole('button'));
+    const dialog = await screen.findByRole('dialog', { name: 'Dates' });
+    expect(within(dialog).getByRole('group', { name: 'From' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'To' })).toBeInTheDocument();
   });
 
   it('asks for nothing while the end is before the start, and says so', async () => {
@@ -220,7 +236,7 @@ describe('ReportsPage', () => {
     });
     render('appointments', { from: '2024-01-01', to: '2026-12-01' });
     expect(await screen.findByText('The range is at most 366 days')).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Dates' })).toBeInTheDocument();
   });
 
   it('names a service-less group, and shows named groups as the API gave them', async () => {

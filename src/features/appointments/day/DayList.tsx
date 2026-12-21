@@ -10,6 +10,7 @@ import { Button } from '@/design-system/components/button.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { useMediaQuery } from '@/design-system/components/use-media-query.ts';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { patientFullName } from '@/features/patients/patient-name.ts';
 import { useSession } from '@/api/session/session-store.ts';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
@@ -20,7 +21,6 @@ import { useStatusActions } from '../actions/use-status-actions.tsx';
 import { useDayAppointments, type Appointment, type DayFilters } from '../api/appointments.ts';
 import { appointmentTime } from '../appointment-time.ts';
 import { PatientName, PractitionerName } from '../AppointmentPeople.tsx';
-import { StatusLabel } from '../StatusLabel.tsx';
 
 /** The appointments of the chosen day, as filtered. */
 export function DayList({
@@ -94,7 +94,7 @@ export function DayList({
       kind: 'status' as const,
       cell: (row: Appointment) => (
         <span className="flex gap-2">
-          <StatusLabel status={row.status} />
+          <RecordStatus kind="appointment" status={row.status} />
           {row.kind === 'walk_in' && <StatusPill status="neutral">{t`Walk-in`}</StatusPill>}
         </span>
       ),

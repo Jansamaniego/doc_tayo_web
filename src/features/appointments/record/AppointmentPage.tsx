@@ -6,6 +6,7 @@ import { asApiError } from '@/api/errors.ts';
 import { StatusPill } from '@/design-system/components/badge.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { useBranch, useBranchTimeZone, type Branch } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { formatDate, formatTime, isSameDayInZone, toClinicDateTime } from '@/lib/datetime/index.ts';
@@ -19,7 +20,6 @@ import { AppointmentButtons } from '../actions/AppointmentButtons.tsx';
 import { useStatusActions } from '../actions/use-status-actions.tsx';
 import { useAppointment, type Appointment } from '../api/appointments.ts';
 import { PatientName, PractitionerName } from '../AppointmentPeople.tsx';
-import { StatusLabel } from '../StatusLabel.tsx';
 import {
   AppointmentNotFound,
   BackToAppointments,
@@ -77,7 +77,7 @@ function Details({
       />
       <dl className="flex flex-col gap-3">
         <DetailRow label={t`Status`}>
-          <StatusLabel status={status} />
+          <RecordStatus kind="appointment" status={status} />
         </DetailRow>
         <DetailRow label={t`Kind`}>
           {kind === 'walk_in' ? (

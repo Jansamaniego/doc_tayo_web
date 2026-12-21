@@ -24,3 +24,11 @@ export const WholeCardIsALink: Story = {
     </Card>
   ),
 };
+export const NamedSection: Story = {
+  render: () => (
+    <Card labelledBy="story-contact" className="max-w-md">
+      <CardHeader id="story-contact" title="Contact" headingLevel={2} />
+      <CardBody>hello@sunrise.test</CardBody>
+    </Card>
+  ),
+};

@@ -11,12 +11,12 @@ import { ConfirmDialog } from '@/design-system/components/confirm-dialog.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import { useAdminUser, useSetUserStatus } from '../api/admin-users.ts';
 import { userAction, type UserAction } from './user-status.ts';
-import { UserStatusPill } from './UserStatusPill.tsx';
 
 export function UserDetailPage({
   userId,
@@ -120,7 +120,7 @@ export function UserDetailPage({
         <dl className="flex flex-col gap-3">
           <DetailRow label={t`Email`}>{email}</DetailRow>
           <DetailRow label={t`Status`}>
-            <UserStatusPill status={status} />
+            <RecordStatus kind="user" status={status} />
           </DetailRow>
           <DetailRow label={t`Platform role`}>
             {platformRole === 'platform_admin' ? t`Platform admin` : t`None`}

@@ -71,10 +71,12 @@ function signIn(
 function Harness({ initial = {} as InvitationsSearch }) {
   const [search, setSearch] = useState<InvitationsSearch>(initial);
   return (
-    <>
+    // The app shell puts every page in <main>; the count under the filters is a live region, which
+    // stays exposed while a dialog hides the rest, so it must sit in a landmark here too.
+    <main>
       <InvitationsPage search={search} onSearchChange={setSearch} />
       <output data-testid="url-state">{JSON.stringify(search)}</output>
-    </>
+    </main>
   );
 }
 
@@ -158,6 +160,27 @@ describe('InvitationsPage: the list', () => {
       'Revoked',
     );
     expect(screen.getByText(/Dates are shown in Asia\/Manila/)).toBeInTheDocument();
+  });
+
+  it('breaks an email only at @ and dots, and keeps dates and status on one line', async () => {
+    serve();
+    renderWithProviders(<Harness />);
+    const table = await screen.findByRole('table', { name: 'Invitations' });
+    const row = within(table).getByRole('row', { name: /new\.doctor@example\.com/ });
+    expect(row.querySelector('wbr')).not.toBeNull();
+    const sent = await within(row).findByText('Mar 2, 2026');
+    expect(sent.closest('td')?.firstElementChild).toHaveClass('whitespace-nowrap');
+    expect(within(row).getByText('Pending').closest('td')?.firstElementChild).toHaveClass(
+      'whitespace-nowrap',
+    );
+  });
+
+  it('keeps the status filter in one filter bar, with the count under it', async () => {
+    serve([invitation(), invitation({ id: 'i2', email: 'two@example.com' })]);
+    renderWithProviders(<Harness />);
+    const bar = screen.getByRole('group', { name: 'Filter invitations' });
+    expect(within(bar).getByRole('combobox', { name: 'Status' })).toBeInTheDocument();
+    expect(await within(bar).findByText('2 invitations')).toBeInTheDocument();
   });
 
   it('asks for Pending first, and the filter has Pending, Accepted, Revoked and Expired', async () => {
@@ -250,15 +273,16 @@ describe('InvitationsPage: the list', () => {
       http.get(`${API}/tenant`, () => HttpResponse.json({ data: tenant })),
     );
     renderWithProviders(<Harness />);
-    expect(await screen.findByText('ana@a.example')).toBeInTheDocument();
+    // The email is written with break points, so it is found by the row it names.
+    expect(await screen.findByRole('row', { name: /ana@a\.example/ })).toBeInTheDocument();
     act(() => {
       signIn(undefined, 'clinic-b');
     });
     await waitFor(() => {
-      expect(screen.queryByText('ana@a.example')).not.toBeInTheDocument();
+      expect(screen.queryByRole('row', { name: /ana@a\.example/ })).not.toBeInTheDocument();
     });
     release();
-    expect(await screen.findByText('beth@b.example')).toBeInTheDocument();
+    expect(await screen.findByRole('row', { name: /beth@b\.example/ })).toBeInTheDocument();
   });
 });
 

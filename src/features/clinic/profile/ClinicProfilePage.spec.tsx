@@ -126,9 +126,38 @@ describe('ClinicProfilePage: reading', () => {
       within(details).getByText('Set when the clinic was created; it cannot be changed.'),
     ).toBeInTheDocument();
     expect(within(details).getByText('Asia/Manila')).toBeInTheDocument();
-    expect(within(details).getByText('hello@sunrise.test')).toBeInTheDocument();
-    expect(within(details).getByText('+639171234567')).toBeInTheDocument();
     expect(within(details).getByText('Active')).toBeInTheDocument();
+  });
+
+  it('shows the contact email and phone in their own Contact card', async () => {
+    await open(MANAGER);
+    const contact = screen.getByRole('region', { name: 'Contact' });
+    expect(within(contact).getByText('hello@sunrise.test')).toBeInTheDocument();
+    expect(within(contact).getByText('+639171234567')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Details' })).queryByText('hello@sunrise.test'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('puts each section in a card of the reading width, with no shadow', async () => {
+    const { container } = await open(MANAGER);
+    expect(container.firstElementChild).toHaveClass('max-w-reading');
+    for (const name of ['Details', 'Contact', 'Appointment reminders']) {
+      const card = screen.getByRole('region', { name });
+      expect(card).toHaveClass('rounded-lg', 'border');
+      expect(card).not.toHaveClass('shadow-1');
+    }
+  });
+
+  it('edits the contact details in the one form, so the Contact card steps aside meanwhile', async () => {
+    await open(MANAGER);
+    await startEditing();
+    expect(screen.queryByRole('region', { name: 'Contact' })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Details' })).getByRole('textbox', {
+        name: /Contact email/,
+      }),
+    ).toBeInTheDocument();
   });
 
   it('says "Not set" for a missing email or phone, and a suspended clinic in words', async () => {
@@ -393,6 +422,12 @@ describe('ClinicProfilePage: appointment reminders (13.1)', () => {
     expect(within(region()).getByText(/opted out/)).toBeInTheDocument();
     expect(within(region()).queryByText(/Add the clinic's contact/)).not.toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('writes the state word right next to the switch label', async () => {
+    await open(MANAGER, { current: tenant({ appointmentRemindersEnabled: true }) });
+    const label = within(region()).getByText('Email patients a reminder the day before');
+    expect(label.parentElement).toHaveTextContent(/^Email patients a reminder the day beforeOn$/);
   });
 
   it('saves at once when switched, only that setting, and confirms', async () => {

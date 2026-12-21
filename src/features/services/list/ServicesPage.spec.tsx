@@ -177,6 +177,33 @@ describe('ServicesPage', () => {
     expect(within(rowOf('Old')).getByText('Inactive')).toBeInTheDocument();
   });
 
+  it('gives a manager one filter bar with the inactive switch and the count under it', async () => {
+    signIn(MANAGER);
+    serve();
+    render();
+    const bar = screen.getByRole('group', { name: 'Filter services' });
+    expect(
+      within(bar).getByRole('checkbox', { name: 'Show inactive services' }),
+    ).toBeInTheDocument();
+    expect(await within(bar).findByText('3 services')).toBeInTheDocument();
+  });
+
+  it('keeps the length, the price and the status on one line, with numbers to the right', async () => {
+    signIn(MANAGER);
+    serve();
+    render();
+    await screen.findByRole('table', { name: 'Services' });
+    const row = within(rowOf('General consultation'));
+    const length = row.getByText('1 hour 30 minutes').closest('td')?.firstElementChild;
+    expect(length).toHaveClass('whitespace-nowrap', 'justify-end');
+    const price = within(rowOf('Follow-up')).getByText('₱1,250.50').closest('td');
+    expect(price?.firstElementChild).toHaveClass('num', 'justify-end');
+    expect(row.getByText('Active').closest('td')?.firstElementChild).toHaveClass(
+      'whitespace-nowrap',
+    );
+    expect(row.getByText('Active').closest('td')?.querySelector('svg')).not.toBeNull();
+  });
+
   it('asks for inactive services when the address says so, with the box ticked', async () => {
     signIn(MANAGER);
     const queries = serve(() =>

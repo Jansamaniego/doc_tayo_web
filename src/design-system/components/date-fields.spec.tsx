@@ -295,23 +295,69 @@ describe('DateRangePicker', () => {
     return <DateRangePicker legend="Report period" value={range} onChange={setRange} />;
   }
 
-  it('has a legend and a From and a To date', () => {
+  const trigger = () =>
+    within(screen.getByRole('group', { name: 'Report period' })).getByRole('button');
+
+  it('shows the whole range on one button, in words, under its legend', () => {
     renderWithProviders(<Harness />);
-    expect(screen.getByRole('group', { name: 'Report period' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'From' })).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'To' })).toBeInTheDocument();
+    expect(trigger()).toHaveTextContent('Nov 1 – 30, 2026');
+    expect(screen.queryByRole('group', { name: 'From' })).not.toBeInTheDocument();
   });
 
-  it('says in words when the end is before the start', () => {
+  it('says "Choose dates" while a date is missing', () => {
+    renderWithProviders(<Harness initial={{ from: '2026-11-01', to: '' }} />);
+    expect(trigger()).toHaveTextContent('Choose dates');
+  });
+
+  it('opens a calendar, and From and To dates that can be typed', async () => {
+    renderWithProviders(<Harness />);
+    await userEvent.click(trigger());
+    const dialog = await screen.findByRole('dialog', { name: 'Report period' });
+    expect(within(dialog).getByRole('grid')).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'From' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'To' })).toBeInTheDocument();
+    // Typed fields only: a calendar button inside would open a second popover.
+    expect(
+      within(dialog).queryByRole('button', { name: 'Choose on calendar' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('changes the range from a typed day, and the button follows', async () => {
+    renderWithProviders(<Harness />);
+    await userEvent.click(trigger());
+    const to = within(await screen.findByRole('dialog')).getByRole('group', { name: 'To' });
+    await userEvent.clear(within(to).getByLabelText('Day'));
+    await userEvent.type(within(to).getByLabelText('Day'), '15');
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger()).toHaveTextContent('Nov 1 – 15, 2026');
+    expect(trigger()).toHaveFocus();
+  });
+
+  it('picks the range on the calendar: the start, then the end', async () => {
+    renderWithProviders(<Harness />);
+    await userEvent.click(trigger());
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: /November 10, 2026/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: /November 12, 2026/ }));
+    expect(trigger()).toHaveTextContent('Nov 10 – 12, 2026');
+  });
+
+  it('says in words when the end is before the start, also while closed', () => {
     renderWithProviders(<Harness initial={{ from: '2026-11-30', to: '2026-11-01' }} />);
     expect(
       screen.getByText('The end date must be on or after the start date.'),
     ).toBeInTheDocument();
   });
 
-  it('has no accessibility violations', async () => {
+  it('has no accessibility violations, closed or open', async () => {
     const { container } = renderWithProviders(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
+    await userEvent.click(trigger());
+    await screen.findByRole('dialog');
+    expect(
+      await axe(document.body, { rules: { region: { enabled: false } } }),
+    ).toHaveNoViolations();
   });
 });
 

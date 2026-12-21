@@ -28,6 +28,16 @@ msgid "{0, plural, one {# appointment found} other {# appointments found}}"
 msgstr "{0, plural, one {# appointment found} other {# appointments found}}"
 
 #. placeholder {0}: list.data.meta.totalItems
+#: src/features/clinic/branches/BranchesPage.tsx
+msgid "{0, plural, one {# branch} other {# branches}}"
+msgstr "{0, plural, one {# branch} other {# branches}}"
+
+#. placeholder {0}: list.data.meta.totalItems
+#: src/features/staff/invitations/InvitationsPage.tsx
+msgid "{0, plural, one {# invitation} other {# invitations}}"
+msgstr "{0, plural, one {# invitation} other {# invitations}}"
+
+#. placeholder {0}: list.data.meta.totalItems
 #: src/features/patients/list/PatientsPage.tsx
 msgid "{0, plural, one {# patient found} other {# patients found}}"
 msgstr "{0, plural, one {# patient found} other {# patients found}}"
@@ -37,15 +47,25 @@ msgstr "{0, plural, one {# patient found} other {# patients found}}"
 msgid "{0, plural, one {# patient} other {# patients}}"
 msgstr "{0, plural, one {# patient} other {# patients}}"
 
+#. placeholder {0}: list.data.meta.totalItems
+#: src/features/staff/members/StaffListPage.tsx
+msgid "{0, plural, one {# person found} other {# people found}}"
+msgstr "{0, plural, one {# person found} other {# people found}}"
+
 #. placeholder {0}: listed.length
 #: src/features/practitioners/list/PractitionersPage.tsx
-msgid "{0, plural, one {# practitioner found} other {# practitioners found}}"
-msgstr "{0, plural, one {# practitioner found} other {# practitioners found}}"
+msgid "{0, plural, one {# practitioner} other {# practitioners}}"
+msgstr "{0, plural, one {# practitioner} other {# practitioners}}"
 
 #. placeholder {0}: shown.length
 #: src/design-system/components/select-fields.tsx
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
+
+#. placeholder {0}: list.data.meta.totalItems
+#: src/features/services/list/ServicesPage.tsx
+msgid "{0, plural, one {# service} other {# services}}"
+msgstr "{0, plural, one {# service} other {# services}}"
 
 #. placeholder {0}: formatDate({ iso: joinedAt, timeZone, style: 'medium' })
 #: src/features/staff/members/MemberDetailPage.tsx
@@ -66,11 +86,6 @@ msgstr "{0} clinics found"
 #: src/features/clinic/branches/BranchPage.tsx
 msgid "{0} is active again."
 msgstr "{0} is active again."
-
-#. placeholder {0}: list.data.meta.totalItems
-#: src/features/staff/members/StaffListPage.tsx
-msgid "{0} people found"
-msgstr "{0} people found"
 
 #. placeholder {0}: list.data.meta.totalItems
 #: src/features/admin/users/UsersListPage.tsx
@@ -520,8 +535,8 @@ msgstr "About {end}"
 msgid "Accept invitation"
 msgstr "Accept invitation"
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/staff/invitations/InvitationsPage.tsx
-#: src/features/staff/invitations/InvitationStatusPill.tsx
 msgid "Accepted"
 msgstr "Accepted"
 
@@ -559,19 +574,14 @@ msgstr "actions for {name}"
 msgid "Actions: all"
 msgstr "Actions: all"
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/admin/clinics/ClinicsListPage.tsx
-#: src/features/admin/clinics/ClinicStatusPill.tsx
 #: src/features/admin/overview/OverviewBlocks.tsx
 #: src/features/admin/users/UsersListPage.tsx
-#: src/features/admin/users/UserStatusPill.tsx
 #: src/features/appointments/view/use-view-choice.ts
 #: src/features/clinic/branches/BranchesPage.tsx
-#: src/features/clinic/branches/BranchStatusPill.tsx
 #: src/features/clinical-summary/sections/ConditionSection.tsx
 #: src/features/patients/list/PatientsPage.tsx
-#: src/features/practitioners/list/PractitionersPage.tsx
-#: src/features/services/list/ServicesPage.tsx
-#: src/features/staff/members/MemberStatusPill.tsx
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Active"
 msgstr "Active"
@@ -1183,7 +1193,7 @@ msgstr "Cancel appointment"
 msgid "Cancel the appointment?"
 msgstr "Cancel the appointment?"
 
-#: src/features/appointments/StatusLabel.tsx
+#: src/design-system/patterns/record-status.tsx
 #: src/features/reports/ReportsPage.tsx
 msgid "Cancelled"
 msgstr "Cancelled"
@@ -1280,8 +1290,8 @@ msgstr "Check your clinic details"
 msgid "Check your email, including the spam folder."
 msgstr "Check your email, including the spam folder."
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/appointments/record/AppointmentPage.tsx
-#: src/features/appointments/StatusLabel.tsx
 #: src/features/appointments/view/use-view-choice.ts
 #: src/features/home/TodayOverview.tsx
 msgid "Checked in"
@@ -1395,6 +1405,10 @@ msgstr "Choose at most 5 roles."
 #: src/features/audit/AuditLogPage.tsx
 msgid "Choose both dates."
 msgstr "Choose both dates."
+
+#: src/design-system/components/date-fields.tsx
+msgid "Choose dates"
+msgstr "Choose dates"
 
 #: src/features/services/form/service-form-values.ts
 msgid "Choose Free for a service without charge."
@@ -1565,7 +1579,7 @@ msgstr "Collapse menu"
 msgid "Complete the birth date with a real date, or leave it empty."
 msgstr "Complete the birth date with a real date, or leave it empty."
 
-#: src/features/appointments/StatusLabel.tsx
+#: src/design-system/patterns/record-status.tsx
 #: src/features/reports/ReportsPage.tsx
 msgid "Completed"
 msgstr "Completed"
@@ -1643,6 +1657,7 @@ msgstr "Consultations started per day"
 msgid "Consultations started per month"
 msgstr "Consultations started per month"
 
+#: src/features/clinic/profile/ClinicProfilePage.tsx
 #: src/features/patients/record/PatientPage.tsx
 msgid "Contact"
 msgstr "Contact"
@@ -1806,11 +1821,10 @@ msgstr "Deactivate {fullName}?"
 msgid "Deactivate {name}?"
 msgstr "Deactivate {name}?"
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/admin/clinics/ClinicsListPage.tsx
-#: src/features/admin/clinics/ClinicStatusPill.tsx
 #: src/features/admin/overview/OverviewBlocks.tsx
 #: src/features/admin/users/UsersListPage.tsx
-#: src/features/admin/users/UserStatusPill.tsx
 msgid "Deactivated"
 msgstr "Deactivated"
 
@@ -1881,6 +1895,7 @@ msgstr "Doctors and front-desk staff each get their own sign-in."
 msgid "Does not contain your email address"
 msgstr "Does not contain your email address"
 
+#: src/design-system/components/date-fields.tsx
 #: src/design-system/components/stepper.tsx
 #: src/design-system/components/text-fields.tsx
 #: src/features/audit/ActionFilter.tsx
@@ -2016,7 +2031,6 @@ msgstr "Edit weekly schedule"
 #: src/features/staff/invitations/InvitationsPage.tsx
 #: src/features/staff/invitations/InviteDialog.tsx
 #: src/features/staff/members/MemberDetailPage.tsx
-#: src/features/staff/members/StaffListPage.tsx
 msgid "Email"
 msgstr "Email"
 
@@ -2316,8 +2330,8 @@ msgstr "Everyone on your staff is already a practitioner."
 msgid "Expand menu"
 msgstr "Expand menu"
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/staff/invitations/InvitationsPage.tsx
-#: src/features/staff/invitations/InvitationStatusPill.tsx
 msgid "Expired"
 msgstr "Expired"
 
@@ -2338,10 +2352,34 @@ msgstr "Family"
 msgid "Female"
 msgstr "Female"
 
+#: src/features/clinic/branches/BranchesPage.tsx
+msgid "Filter branches"
+msgstr "Filter branches"
+
+#: src/features/staff/invitations/InvitationsPage.tsx
+msgid "Filter invitations"
+msgstr "Filter invitations"
+
+#: src/features/practitioners/list/PractitionersPage.tsx
+msgid "Filter practitioners"
+msgstr "Filter practitioners"
+
+#: src/features/services/list/ServicesPage.tsx
+msgid "Filter services"
+msgstr "Filter services"
+
+#: src/features/audit/AuditLogPage.tsx
+msgid "Filter the audit log"
+msgstr "Filter the audit log"
+
 #: src/features/home/HomePage.tsx
 #: src/features/patients/list/PatientsPage.tsx
 msgid "Find a patient"
 msgstr "Find a patient"
+
+#: src/features/staff/members/StaffListPage.tsx
+msgid "Find staff"
+msgstr "Find staff"
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "First name"
@@ -2643,7 +2681,7 @@ msgstr "If it is started again, add it again."
 msgid "If there is an account for {sentTo}, we have sent a link to reset the password. The link works for 30 minutes."
 msgstr "If there is an account for {sentTo}, we have sent a link to reset the password. The link works for 30 minutes."
 
-#: src/features/consultations/StatusLabel.tsx
+#: src/design-system/patterns/record-status.tsx
 msgid "In progress"
 msgstr "In progress"
 
@@ -2651,10 +2689,8 @@ msgstr "In progress"
 msgid "In the patient’s own words. Saved as you type."
 msgstr "In the patient’s own words. Saved as you type."
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/clinic/branches/BranchesPage.tsx
-#: src/features/clinic/branches/BranchStatusPill.tsx
-#: src/features/practitioners/list/PractitionersPage.tsx
-#: src/features/services/list/ServicesPage.tsx
 msgid "Inactive"
 msgstr "Inactive"
 
@@ -2698,7 +2734,7 @@ msgstr "Invite someone"
 msgid "Invite your team"
 msgstr "Invite your team"
 
-#: src/features/staff/members/MemberStatusPill.tsx
+#: src/design-system/patterns/record-status.tsx
 msgid "Invited"
 msgstr "Invited"
 
@@ -3471,8 +3507,8 @@ msgstr "No weekly hours yet"
 msgid "No working hours: this practitioner is inactive."
 msgstr "No working hours: this practitioner is inactive."
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/appointments/actions/AppointmentButtons.tsx
-#: src/features/appointments/StatusLabel.tsx
 #: src/features/home/TodayOverview.tsx
 msgid "No-show"
 msgstr "No-show"
@@ -3909,10 +3945,9 @@ msgstr "Patients registered per month"
 msgid "Patients seen today"
 msgstr "Patients seen today"
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/admin/users/UsersListPage.tsx
-#: src/features/admin/users/UserStatusPill.tsx
 #: src/features/staff/invitations/InvitationsPage.tsx
-#: src/features/staff/invitations/InvitationStatusPill.tsx
 msgid "Pending"
 msgstr "Pending"
 
@@ -4368,7 +4403,7 @@ msgstr "Remove this prescription?"
 msgid "Remove your signature?"
 msgstr "Remove your signature?"
 
-#: src/features/staff/members/MemberStatusPill.tsx
+#: src/design-system/patterns/record-status.tsx
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Removed"
 msgstr "Removed"
@@ -4377,6 +4412,10 @@ msgstr "Removed"
 #: src/features/prescriptions/signature/SignatureDialog.tsx
 msgid "Replace signature"
 msgstr "Replace signature"
+
+#: src/features/reports/ReportFilters.tsx
+msgid "Report filters"
+msgstr "Report filters"
 
 #: src/features/reports/ReportsPage.tsx
 msgid "Report types"
@@ -4443,8 +4482,8 @@ msgstr "Revoke the invitation to {0}?"
 msgid "Revoke this link?"
 msgstr "Revoke this link?"
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/staff/invitations/InvitationsPage.tsx
-#: src/features/staff/invitations/InvitationStatusPill.tsx
 msgid "Revoked"
 msgstr "Revoked"
 
@@ -4608,7 +4647,7 @@ msgstr "Say why."
 msgid "Scan to verify"
 msgstr "Scan to verify"
 
-#: src/features/appointments/StatusLabel.tsx
+#: src/design-system/patterns/record-status.tsx
 msgid "Scheduled"
 msgstr "Scheduled"
 
@@ -4915,8 +4954,8 @@ msgstr "Signature removed."
 msgid "Signature stored."
 msgstr "Signature stored."
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/consultations/lists/ConsultationsPage.tsx
-#: src/features/consultations/StatusLabel.tsx
 #: src/features/reports/ReportsPage.tsx
 msgid "Signed"
 msgstr "Signed"
@@ -5212,11 +5251,10 @@ msgid "Suspend {name}?"
 msgstr "Suspend {name}?"
 
 #: src/design-system/patterns/clinic-switcher.tsx
+#: src/design-system/patterns/record-status.tsx
 #: src/features/admin/clinics/ClinicsListPage.tsx
-#: src/features/admin/clinics/ClinicStatusPill.tsx
 #: src/features/admin/overview/OverviewBlocks.tsx
 #: src/features/auth/select-clinic.tsx
-#: src/features/staff/members/MemberStatusPill.tsx
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Suspended"
 msgstr "Suspended"
@@ -6038,8 +6076,8 @@ msgstr "Void consultation"
 msgid "Void this consultation?"
 msgstr "Void this consultation?"
 
+#: src/design-system/patterns/record-status.tsx
 #: src/features/consultations/lists/ConsultationsPage.tsx
-#: src/features/consultations/StatusLabel.tsx
 #: src/features/reports/ReportsPage.tsx
 msgid "Voided"
 msgstr "Voided"

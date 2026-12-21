@@ -7,6 +7,7 @@ import { asApiError } from '@/api/errors.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { EmptyState, ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { patientFullName, patientListName } from '@/features/patients/patient-name.ts';
 import { AppLink } from '@/lib/app-link.tsx';
 import { toClinicDateTime } from '@/lib/datetime/index.ts';
@@ -14,7 +15,6 @@ import { addDays, formatPlainDate } from '@/lib/datetime/plain-date.ts';
 
 import { useWeekAppointments, type Appointment, type WeekFilters } from '../api/appointments.ts';
 import { appointmentTime } from '../appointment-time.ts';
-import { StatusLabel } from '../StatusLabel.tsx';
 
 function Entry({ appointment, timeZone }: { appointment: Appointment; timeZone: string }) {
   const { short, spoken } = appointmentTime({ appointment, timeZone });
@@ -29,7 +29,7 @@ function Entry({ appointment, timeZone }: { appointment: Appointment; timeZone: 
       </AppLink>
       <span className="break-words font-semibold">{patientListName(patient)}</span>
       <span className="break-words text-small text-ink-secondary">{practitioner.displayName}</span>
-      <StatusLabel status={status} />
+      <RecordStatus kind="appointment" status={status} />
     </li>
   );
 }

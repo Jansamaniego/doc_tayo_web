@@ -1,6 +1,6 @@
 # Phase 17: UI revamp
 
-Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1, P2 and P3 built** (2026-12-22, see "As Built" at the end); P4 and P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
+Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1 to P4 built** (2026-12-22, see "As Built" at the end); P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
 
 Date: 2026-12-21.
 
@@ -147,7 +147,7 @@ Per screen:
   - `MemberStatusPill`, `InvitationStatusPill` and `BranchStatusPill`;
   - `ClinicStatusPill` and `UserStatusPill` (admin).
 
-  The mapping is consistent today, but nothing keeps it so.
+  The mapping is consistent today, but nothing keeps it so. (Audit of 2026-12-21. P4 replaced these files with `RecordStatus`, §2.2.)
 - **Detail rows:** `DetailRow` and a private copy in `AccountPage` with a different width (R8).
 - **Button links:** `AppButtonLink` and `Button asChild` both exist, and both underline (R4).
 - **Empty and loading states:** `EmptyState` always shows the same inbox icon. `LoadingState` shows a spinner, then a skeleton after 1 s. Most pages show the spinner only.
@@ -234,7 +234,7 @@ Rules:
 
 ### 2.2 One status map
 
-A single file, `src/design-system/patterns/status-tones.ts` (`STATUS_TONES`), holds every status the app shows. Since P1 each feature's pill reads its tones from it, typed against the API's status union, so a new status fails the build until it is mapped. P4 shrinks the 7 pill files to one `StatusPill` call with a `kind` and a `status`, and adds the per-status icons below (today the icon follows the tone).
+A single file, `src/design-system/patterns/status-tones.ts` (`STATUS_TONES`), holds every record status the app shows, typed against the API's status union, so a new status fails the build until it is mapped. Since P4 one component shows them all: `RecordStatus` (`src/design-system/patterns/record-status.tsx`) takes a `kind` and a `status` and draws the word, the icon below and the tone. It replaced the 7 pill files. A status of a kind that has no icon in the table shows its tone's icon.
 
 | Kind | Status | Tone | Icon |
 | --- | --- | --- | --- |
@@ -249,10 +249,12 @@ A single file, `src/design-system/patterns/status-tones.ts` (`STATUS_TONES`), ho
 | member | active / suspended / removed / invited | success / warning / neutral / info | – |
 | invitation | pending / accepted / revoked / expired | info / success / neutral / warning | – |
 | branch | active / inactive | success / neutral | – |
+| practitioner | active / inactive | success / neutral | – |
+| service | active / inactive | success / neutral | – |
 | clinic | active / suspended / deactivated | success / warning / neutral | – |
 | user | pending / active / deactivated | info / success / neutral | – |
 
-Rule: a status always shows its word and its icon. Colour is never the only signal. The labels stay in each feature's Lingui messages, so the copy does not move.
+Rule: a status always shows its word and its icon. Colour is never the only signal. The words live in `RecordStatus` and keep what each screen said before (a consultation draft is still "In progress"). Tags that are not a record's status (Walk-in, Primary, Sample data, an allergy's state) stay plain `StatusPill`s.
 
 ### 2.3 Spacing
 
@@ -400,8 +402,8 @@ The existing global `prefers-reduced-motion` rule turns all of these off. Nothin
 | DataTable | `components/data-table.tsx` | Cards below md; `unbroken()` headers | Column `kind` (`text`, `date`, `time`, `number`, `status`, `code` for identifiers) sets wrapping and alignment; `EmailText` breaks an email only after `@` and `.` | – |
 | ActionMenu | new, `components/action-menu.tsx` | – | "More" menu of a page or a row; PageHeader uses it | **New** |
 | Pagination | `components/pagination.tsx` | Ragged | Left: "Showing 1–20 of 134". Right: Per page, Previous, Next on one line | – |
-| StatusPill | `components/badge.tsx` | 5 tones + icon | Reads `status-tones.ts` | – |
-| 7 status pill files | features | Each maps its own | One `StatusPill kind=… status=…` | **Merge** |
+| StatusPill | `components/badge.tsx` | 5 tones + icon | 5 tones; an `icon` prop; never wraps | – |
+| 7 status pill files | features | Each maps its own | One `RecordStatus kind=… status=…` (`patterns/record-status.tsx`) | **Merged** (P4) |
 | DetailRow | `patterns/detail-row.tsx` | `sm:w-48` | One width token | – |
 | Account's private row | `features/account/AccountPage.tsx` | `sm:w-40` | Use `DetailRow` | **Remove** |
 | Avatar | `patterns/avatar.tsx` | One colour, 40 px | Three tints by id hash; three sizes | – |
@@ -526,24 +528,24 @@ Record:
 
 ### Practitioners, Staff
 
-- FilterBar fixes the misaligned Status select. The count moves below the bar.
+- FilterBar fixes the misaligned Status select (Staff) and holds the Branch select (Practitioners). The count moves below the bar.
 - Staff columns: name with avatar, role, job title, status, joined. Joined and status never wrap. Email shows under the name in `text-small` and breaks only at `@` and `.`.
-- Invitations tab: same table pattern.
+- Invitations tab: same table pattern (Invite someone in the header, the Status filter and the count in a FilterBar, the email breaking only at `@` and `.`, dates and status on one line).
 
 ### Clinic
 
 - `ClinicTabs` scroll sideways on phones.
-- Profile: `reading` width, cards per section (Details, Contact, Reminders, Data export). The reminders switch has its state word right next to the label ("Reminders: On").
-- Branches and Services: list pattern like Patients.
+- Profile: `reading` width, cards per section (Details, Contact, Reminders, Data export). The reminders switch has its state word right next to the label ("Email patients a reminder the day before On"). Editing the details edits the contact too, so the Contact card steps aside while the form is open.
+- Branches and Services: list pattern like Patients (PageHeader, a FilterBar with the count, status and numbers on one line).
 
 ### Reports
 
-- Tabs scroll on phones. FilterBar holds period and branch.
+- Tabs scroll on phones. FilterBar holds the period, the grouping and the branch; a custom range sits on its own line inside it.
 - Chart and table keep their current behaviour. The chart keeps its colours; no change to the dataviz rules from 13.2.
 
 ### Audit log
 
-- From and To sit on one line as a `DateRangePicker` button ("1–21 Dec 2026") instead of two sets of Month/Day/Year parts. Typed entry stays available inside the picker for keyboard users.
+- From and To sit on one line as a `DateRangePicker` button ("Dec 1 – 21, 2026") instead of two sets of Month/Day/Year parts. It opens a calendar (the start, then the end) and the typed From and To for keyboard users. The FilterBar holds the dates, the staff member, the actions and Apply.
 - Entries list keeps "Load more".
 
 ### My account
@@ -610,7 +612,7 @@ R1 is the one visible change. It is a bug fix, so P1 ships it on its own with be
 - Move each page onto the P2 components. Remove the hand-written cards and headers there.
 - Home: greeting, Up next, Today, quick actions, role-aware Getting started (Q4 and Q5).
 
-### P4: Practitioners, Staff, Clinic, Reports, Audit log, My account
+### P4: Practitioners, Staff, Clinic, Reports, Audit log, My account (built 2026-12-22)
 
 - Same moves. Merge the status pill files. Remove the Account page's private row.
 
@@ -855,3 +857,37 @@ Checks run:
   - A dialog opened from a "More" menu lost its focus to the menu's button. `ActionMenu` now runs the chosen action after the menu has closed and given focus back, so the dialog keeps focus on its safe choice and returns it to "More actions".
   - A long unbroken name in a `PageHeader` title pushed the page sideways at 360 px. The title now breaks (`break-words`).
 
+### P4 (2026-12-22)
+
+What was built:
+
+- **One status component:** `RecordStatus kind status` (`patterns/record-status.tsx`) shows the word, the §2.2 icon and the tone. It replaced the 7 pill files; `StatusPill` gained an `icon` prop and never wraps. Practitioners and Services had their Active / Inactive pills written in place, so they became `practitioner` and `service` kinds in `STATUS_TONES`.
+- **Staff:** `PageHeader`, a `FilterBar` "Find staff" (search and Status) with the count under it; the name with an avatar and the email under it (`EmailText`); status and joined on one line.
+- **Invitations:** Invite someone in the header, a `FilterBar` with Status and the count, `EmailText`, dates and status on one line.
+- **Practitioners:** `PageHeader` with Add a practitioner, a `FilterBar` with Branch and a visible count, `RecordStatus`.
+- **Clinic:** Profile at `reading` width with Details, Contact, Appointment reminders and the clinic's data as `Card`s (no shadow). Branches and Services with `PageHeader`, a `FilterBar` and the count; Services' length and price align right and do not wrap.
+- **Reports:** `PageHeader`, and one `FilterBar` for the period, the grouping, the branch and a custom range.
+- **Audit log:** `PageHeader`, one `FilterBar` (dates, staff member, actions, Apply). The dates are the new `DateRangePicker`.
+- **My account:** `reading` width, `PageHeader`, each part a `Card`, `DetailRow` for the summary (the private `sm:w-40` row is gone), the email with `EmailText`, each form `max-w-form` with its own Save.
+- **Design system:** `Card labelledBy` (a named region) and `CardHeader id`; `DateRangePicker` is one button with the range in words, opening a calendar and the typed dates; `formatPlainDateRange` in `src/lib/datetime/plain-date.ts`.
+
+Tests added or changed (written first, seen failing):
+
+- New: `record-status.spec` (every status: word, icon, tone, no wrap, axe).
+- Extended: `StaffListPage.spec`, `InvitationsPage.spec`, `PractitionersPage.spec`, `BranchesPage.spec`, `ServicesPage.spec`, `ClinicProfilePage.spec`, `ReportsPage.spec`, `AuditLogPage.spec`, `AccountPage.spec`, `card.spec`, `date-fields.spec` (the range picker), `plain-date.spec` (`formatPlainDateRange`), `status-tones.spec` (the two new kinds).
+- Changed because the requirement changed: the Clinic profile's contact moved to its own card; the typed dates are now inside the range picker (`ReportsPage.spec`, `AuditLogPage.spec`); the invitation email is found by its row, since it now has break points. The old `StatusLabel.spec` went with its file; `record-status.spec` covers it.
+
+Deviations from the plan above:
+
+- **The range reads "Dec 1 – 21, 2026", not "1–21 Dec 2026".** It follows every other date in the app ("Dec 7, 2026", en-PH), from `Intl.DateTimeFormat.formatRange`.
+- **The range picker's typed dates have no calendar button each.** A calendar button would open a second popover inside the first (see "Go to a day" in P3). The one calendar picks the start, then the end.
+- **The reminders switch keeps its own label.** The Switch already writes On or Off right next to its label, so the state word needed no change; a spec now guards it.
+- **Patients' Active / Archived** (P3) is still a plain `StatusPill`: P4 did not reach back into P3's pages.
+- **Detail pages** (a staff member, a branch, a service, the admin pages) and some P3 cards still have hand-written cards with a shadow. P4 moved the list pages, the clinic profile and My account; P5 sweeps the rest.
+
+Checks run:
+
+- `npm test`: 207 files, 3,262 specs pass; the Manila pass (`src/lib`, `src/test`) 251.
+- `lint`, `format:check`, `typecheck` pass; `i18n:extract` run. Storybook builds, and axe passes on every story (244).
+- The startup JavaScript is 167.1 of 170 kB; the largest lazy chunk is 21.5 kB (`date-fields`).
+- The Chromium e2e suite against the real API passes (167 tests), except "the nurse opens an unsigned consultation", which also fails on the code before P1. One test is skipped, as before: it needs the production nginx image (`E2E_NGINX_ORIGIN`).

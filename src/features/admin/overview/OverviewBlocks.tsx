@@ -7,6 +7,7 @@ import { asApiError } from '@/api/errors.ts';
 import { Button } from '@/design-system/components/button.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { ErrorState } from '@/design-system/components/state-views.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 
 import {
@@ -16,7 +17,6 @@ import {
 } from '../api/admin-tenants.ts';
 import { useAdminUsers, type UserStatus } from '../api/admin-users.ts';
 import { useServiceReady } from '../api/admin-overview.ts';
-import { ClinicStatusPill } from '../clinics/ClinicStatusPill.tsx';
 import { CountTile } from './CountTile.tsx';
 
 /** A titled block that fails on its own: its error, with the request id, stays inside it. */
@@ -190,7 +190,7 @@ export function ClinicsPreview() {
     {
       id: 'status',
       header: t`Status`,
-      cell: (row: AdminTenantListItem) => <ClinicStatusPill status={row.status} />,
+      cell: (row: AdminTenantListItem) => <RecordStatus kind="clinic" status={row.status} />,
     },
     {
       id: 'members',

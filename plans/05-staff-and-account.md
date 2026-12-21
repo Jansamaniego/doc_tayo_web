@@ -184,8 +184,8 @@ src/features/staff/
   api/            members.ts (useMembers, useMember, useUpdateMember, useSetMemberStatus),
                   invitations.ts (useInvitations, useCreateInvitation, useResendInvitation, useRevokeInvitation),
                   roles.ts (useRoles, usePermissionDescriptions), clinic-time-zone.ts (useClinicTimeZone: the zone of `useClinicProfile`, which now lives in `features/clinic/api/tenant.ts`)
-  members/        StaffListPage, MemberDetailPage, EditMemberForm, MemberStatusPill, member-actions.ts (+ spec), RolesReference
-  invitations/    InvitationsPage, InviteDialog, InvitationStatusPill, invitation-actions.ts (+ spec)
+  members/        StaffListPage, MemberDetailPage, EditMemberForm, member-actions.ts (+ spec), RolesReference
+  invitations/    InvitationsPage, InviteDialog, invitation-actions.ts (+ spec)
   StaffTabs.tsx   the Staff / Invitations tab bar (route links; built in 5.3)
 src/features/account/
   profile-name-form.tsx, change-email-form.tsx (+ specs); AccountPage gains both
@@ -195,7 +195,7 @@ src/features/clinic/
   api/            tenant.ts (useClinicProfile, useUpdateClinicProfile), branches.ts (useBranches, useBranch, useCreateBranch, useUpdateBranch)
   profile/        ClinicProfilePage, ClinicProfileForm
   contact-phone.ts (+ spec)   moved here from profile/ in 10.15: the branch form uses it too
-  branches/       BranchesPage, NewBranchPage, BranchPage, BranchForm, BranchStatusPill
+  branches/       BranchesPage, NewBranchPage, BranchPage, BranchForm
   ClinicTabs.tsx  the Profile / Branches tab bar (route links; Phase 8.1 added the Services tab)
 src/design-system/patterns/detail-row.tsx  one "label: value" row of a details list (shared, see As Built 5.6)
 src/routes/_app/_clinic/staff/  index.tsx, $membershipId.tsx, invitations.tsx (thin: guard + compose)
@@ -373,7 +373,7 @@ Not verified or not done: the real API's `OWNER_REQUIRED`, `LAST_OWNER` and `CON
 
 Built as planned (the status table, the invite dialog, resend and revoke, the error texts, tests of M3), with these differences, which the plan body above already describes or which are recorded here:
 
-- **Files:** `StaffTabs.tsx` (a `nav` named "Staff sections" with two links; also shown on the Staff list), `invitations/InvitationsPage.tsx`, `InviteDialog.tsx`, `InvitationStatusPill.tsx`, `invitation-actions.ts`, `api/invitations.ts`, and the route `staff/invitations.tsx` (a static path, so it wins over `$membershipId`).
+- **Files:** `StaffTabs.tsx` (a `nav` named "Staff sections" with two links; also shown on the Staff list), `invitations/InvitationsPage.tsx`, `InviteDialog.tsx`, `InvitationStatusPill.tsx` (since Phase 17 P4, `RecordStatus kind="invitation"`), `invitation-actions.ts`, `api/invitations.ts`, and the route `staff/invitations.tsx` (a static path, so it wins over `$membershipId`).
 - **The page's heading is "Invitations"** (the Staff list keeps "Staff"); Invite someone is the primary action beside it.
 - **Pending is the default and stays out of the address;** the other statuses, the page and its size are in it. The request always carries an explicit `status`.
 - **Row buttons keep the visible words "Resend" and "Revoke"** and carry the person in their accessible name ("Resend invitation to {email}"), since a table repeats them.
@@ -422,11 +422,11 @@ Not verified or not done: the flow against the real API in a browser (suspend or
 
 Built as planned (P5-14 to P5-19, the screens of §5.6, the tests of M6 and the e2e of M7 for this sub-phase), with these differences, which the plan body above already describes or which are recorded here:
 
-- **Files:** `clinic/api/tenant.ts`, `clinic/api/branches.ts`, `clinic/ClinicTabs.tsx`, `clinic/profile/` (`ClinicProfilePage`, `ClinicProfileForm`), `clinic/contact-phone.ts`, `clinic/branches/` (`BranchesPage`, `NewBranchPage`, `BranchPage`, `BranchForm`, `BranchStatusPill`), the routes under `routes/_app/_clinic/clinic*`, the **Clinic** item in the shell (hospital icon, `requires: 'tenant.read'`, current for every path under `/clinic`), and `timeZoneOptions()` in `lib/datetime` (also used by `NewClinicForm` now).
+- **Files:** `clinic/api/tenant.ts`, `clinic/api/branches.ts`, `clinic/ClinicTabs.tsx`, `clinic/profile/` (`ClinicProfilePage`, `ClinicProfileForm`), `clinic/contact-phone.ts`, `clinic/branches/` (`BranchesPage`, `NewBranchPage`, `BranchPage`, `BranchForm`, `BranchStatusPill` (since Phase 17 P4, `RecordStatus kind="branch"`)), the routes under `routes/_app/_clinic/clinic*`, the **Clinic** item in the shell (hospital icon, `requires: 'tenant.read'`, current for every path under `/clinic`), and `timeZoneOptions()` in `lib/datetime` (also used by `NewClinicForm` now).
 - **`useClinicProfile` moved** to `features/clinic/api/tenant.ts` with the same query key (`[tenantId, 'tenant']`) and cache time; `useClinicTimeZone` (Staff dates) now reads from it, so Staff and Clinic share one cached `GET /tenant`.
 - **`BranchForm` is shared by "add" and "edit".** It checks the lengths and the required name, then hands trimmed values to the page, which builds the request (create: empty optional fields left out and `isActive: true` sent, because the contract marks it required; edit: only the changes, `null` for an emptied field or to go back to the clinic's zone). `CONFLICT_UNIQUE` is shown on the name by the form. The branch time-zone picker's first choice is "Clinic's time zone ({zone})" (empty).
 - **Time-zone confirmation** is a `ConfirmDialog` with the title "Change the time zone?" and the button "Change time zone"; it names the clinic's new name when the name changed in the same save.
-- **Reused:** `ClinicStatusPill` (Phase 4) for the clinic's status in words; `AppButtonLink` for "Add branch".
+- **Reused:** `ClinicStatusPill` (Phase 4; since Phase 17 P4, `RecordStatus kind="clinic"`) for the clinic's status in words; `AppButtonLink` for "Add branch".
 - **`DetailRow`** (`design-system/patterns/detail-row.tsx`) replaces three identical private `Detail` helpers (`ClinicDetailPage`, `UserDetailPage`, `MemberDetailPage`) and is used by the two new pages. `AccountPage` keeps its own, whose label column is narrower.
 - **A new clinic starts with one branch, "Main"**, with no time zone of its own (seen in the e2e: the platform admin creates the clinic and its owner's branch list already has it). The e2e expects it.
 - **Name change:** the page calls `refreshPermissions()` after a save that changed the name, so the switcher and the picker show it without a reload (P5-17); the e2e checks the top bar.

@@ -125,6 +125,18 @@ describe('BranchesPage', () => {
     expect(queries[0]?.get('isActive')).toBe(isActive);
   });
 
+  it('keeps the Show filter in one filter bar with the count under it, and the status on one line', async () => {
+    signIn(MANAGER);
+    serve(() => HttpResponse.json(page([branch(), branch({ id: 'b2', name: 'Annex' })])));
+    render();
+    const bar = screen.getByRole('group', { name: 'Filter branches' });
+    expect(within(bar).getByRole('combobox', { name: 'Show' })).toBeInTheDocument();
+    expect(await within(bar).findByText('2 branches')).toBeInTheDocument();
+    const table = screen.getByRole('table', { name: 'Branches' });
+    const status = within(table).getAllByText('Active')[0]?.closest('td');
+    expect(status?.firstElementChild).toHaveClass('whitespace-nowrap');
+  });
+
   it('puts the chosen filter in the address, and starts again at page 1', async () => {
     signIn(MANAGER);
     serve();

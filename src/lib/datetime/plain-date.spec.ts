@@ -6,6 +6,7 @@ import {
   comparePlainDates,
   daysInMonth,
   formatPlainDate,
+  formatPlainDateRange,
   formatPlainMonth,
   localDateToPlainDate,
   parsePlainDate,
@@ -182,5 +183,33 @@ describe('formatPlainMonth', () => {
   it('writes the month and year, and refuses anything else', () => {
     expect(formatPlainMonth('2027-01')).toBe('Jan 2027');
     expect(() => formatPlainMonth('2027-13')).toThrow(RangeError);
+  });
+});
+
+describe('formatPlainDateRange', () => {
+  // Intl puts thin spaces around the dash.
+  it('writes the month and year once when both days share them', () => {
+    expect(formatPlainDateRange({ from: '2026-12-01', to: '2026-12-21' })).toBe(
+      'Dec 1\u2009–\u200921, 2026',
+    );
+  });
+
+  it('names both months, or both years, when they differ', () => {
+    expect(formatPlainDateRange({ from: '2026-11-25', to: '2026-12-21' })).toBe(
+      'Nov 25\u2009–\u2009Dec 21, 2026',
+    );
+    expect(formatPlainDateRange({ from: '2025-12-25', to: '2026-01-02' })).toBe(
+      'Dec 25, 2025\u2009–\u2009Jan 2, 2026',
+    );
+  });
+
+  it('writes one day once', () => {
+    expect(formatPlainDateRange({ from: '2026-12-21', to: '2026-12-21' })).toBe('Dec 21, 2026');
+  });
+
+  it('refuses a date that is not real', () => {
+    expect(() => formatPlainDateRange({ from: '2026-02-30', to: '2026-03-01' })).toThrow(
+      RangeError,
+    );
   });
 });

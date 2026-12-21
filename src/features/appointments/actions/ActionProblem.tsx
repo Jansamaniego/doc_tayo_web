@@ -2,10 +2,10 @@ import { useLingui } from '@lingui/react/macro';
 
 import type { ApiError } from '@/api/errors.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { SaveFailure, type OpenedClinic } from '@/lib/opened-clinic.tsx';
 
 import { useFreshAppointment } from '../api/appointments.ts';
-import { StatusLabel } from '../StatusLabel.tsx';
 
 /** Answers that mean the screen was out of date: someone else got there first. */
 export const isStale = (error: ApiError): boolean =>
@@ -16,7 +16,7 @@ function StatusNow({ appointmentId }: { appointmentId: string }) {
   const appointment = useFreshAppointment(appointmentId);
   return appointment.data && appointment.isFetchedAfterMount ? (
     <p className="mt-2">
-      <StatusLabel status={appointment.data.status} />
+      <RecordStatus kind="appointment" status={appointment.data.status} />
     </p>
   ) : null;
 }
