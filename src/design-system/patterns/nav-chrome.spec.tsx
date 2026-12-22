@@ -219,6 +219,12 @@ describe('UserMenu', () => {
 });
 
 describe('PageHeader', () => {
+  it('breaks a long title or lead rather than pushing the page sideways', () => {
+    renderWithProviders(<PageHeader title="Edit service" lead="Averyveryverylongservicename" />);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('break-words');
+    expect(screen.getByText('Averyveryverylongservicename')).toHaveClass('break-words');
+  });
+
   it('has the one level-1 heading of the page', () => {
     renderWithProviders(<PageHeader title="Branches" />);
     expect(screen.getByRole('heading', { level: 1, name: 'Branches' })).toBeInTheDocument();

@@ -253,9 +253,7 @@ describe('SignatureDialog: refusals (P10-60)', () => {
     draw();
     await typePassword();
     await userEvent.click(saveButton());
-    expect(
-      await screen.findByText('Please wait 2 minutes before trying again.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Wait 2 minutes, then try again.')).toBeInTheDocument();
     expect(saveButton()).toHaveAttribute('aria-disabled', 'true');
   });
 

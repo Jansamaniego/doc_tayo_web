@@ -274,6 +274,9 @@ describe('ServicesPage', () => {
     const { onPageGone } = render();
     expect(screen.getByText('Loading services…')).toBeInTheDocument();
     expect(await screen.findByText('No services yet')).toBeInTheDocument();
+    expect(
+      screen.getByText('Add what the clinic offers, with its usual length and price.'),
+    ).toBeInTheDocument();
     expect(onPageGone).not.toHaveBeenCalled();
   });
 

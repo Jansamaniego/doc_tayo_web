@@ -7,6 +7,8 @@ import { useSession } from '@/api/session/session-store.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { can } from '@/lib/permissions.ts';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
@@ -21,13 +23,12 @@ function Details({ service, children }: { service: Service; children?: ReactNode
   const { t } = useLingui();
   usePageTitle(service.name);
   return (
-    <div className="flex max-w-reading flex-col gap-8">
-      <BackToServices />
+    <PageLayout width="reading">
+      <PageHeader title={service.name} back={<BackToServices />} />
       {!service.isActive && (
         <Alert variant="warning">{t`This service is inactive. It is not offered when booking.`}</Alert>
       )}
-      <h1 className="break-words">{service.name}</h1>
-      <dl className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-6 shadow-1">
+      <dl className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-6">
         <DetailRow label={t`Description`}>
           <span className="break-words whitespace-pre-line">
             {service.description ?? t`No description`}
@@ -41,7 +42,7 @@ function Details({ service, children }: { service: Service; children?: ReactNode
         </DetailRow>
       </dl>
       {children}
-    </div>
+    </PageLayout>
   );
 }
 

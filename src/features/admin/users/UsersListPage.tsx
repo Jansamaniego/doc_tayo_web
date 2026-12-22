@@ -4,11 +4,14 @@ import { useState } from 'react';
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
 import { Button } from '@/design-system/components/button.tsx';
-import { DataTable } from '@/design-system/components/data-table.tsx';
+import { DataTable, EmailText } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { SearchField } from '@/design-system/components/text-fields.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -56,10 +59,11 @@ export function UsersListPage({
       header: t`Name`,
       cell: (row: AdminUser) => <AppLink href={`/admin/users/${row.id}`}>{row.fullName}</AppLink>,
     },
-    { id: 'email', header: t`Email`, cell: (row: AdminUser) => row.email },
+    { id: 'email', header: t`Email`, cell: (row: AdminUser) => <EmailText email={row.email} /> },
     {
       id: 'status',
       header: t`Status`,
+      kind: 'status' as const,
       cell: (row: AdminUser) => (
         <span className="flex flex-wrap items-center gap-2">
           <RecordStatus kind="user" status={row.status} />
@@ -69,12 +73,17 @@ export function UsersListPage({
         </span>
       ),
     },
-    { id: 'clinics', header: t`Clinics`, cell: (row: AdminUser) => row.membershipCount },
+    {
+      id: 'clinics',
+      header: t`Clinics`,
+      kind: 'number' as const,
+      cell: (row: AdminUser) => row.membershipCount,
+    },
   ];
 
   const empty = filtered ? (
     <EmptyState
-      title={t`No users match your search`}
+      title={q === '' ? t`No users match your search` : t`No users match “${q}”`}
       description={t`Check the spelling, or try another word.`}
       action={
         <Button
@@ -94,11 +103,14 @@ export function UsersListPage({
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1>{t`Users`}</h1>
+    <PageLayout width="content">
+      <PageHeader title={t`Users`} />
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-end">
-        <div className="flex-1">
+      <FilterBar
+        label={t`Find users`}
+        summary={list.data ? t`${list.data.meta.totalItems} users found` : ''}
+      >
+        <div className="w-full md:w-96">
           <SearchField
             label={t`Search users`}
             value={text}
@@ -107,10 +119,9 @@ export function UsersListPage({
               setQ(value.trim());
               onSearchChange(withoutPage(search));
             }}
-            {...(list.data && { resultSummary: t`${list.data.meta.totalItems} users found` })}
           />
         </div>
-        <div className="md:w-64">
+        <div className="w-full md:w-64">
           <SelectField
             label={t`Status`}
             value={status ?? ''}
@@ -128,7 +139,7 @@ export function UsersListPage({
             }}
           />
         </div>
-      </div>
+      </FilterBar>
 
       <DataTable
         caption={t`Users`}
@@ -160,6 +171,6 @@ export function UsersListPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

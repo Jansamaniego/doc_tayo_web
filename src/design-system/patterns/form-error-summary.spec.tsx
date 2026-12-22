@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/render.tsx';
 import { FormErrorSummary } from './form-error-summary.tsx';
 
 const ERRORS = [
-  { name: 'name', label: 'Branch name', message: 'Please fill in this field.' },
+  { name: 'name', label: 'Branch name', message: 'Fill in this field.' },
   { name: 'city', label: 'City', message: 'This is too long.' },
 ];
 
@@ -26,7 +26,7 @@ describe('FormErrorSummary', () => {
   it('lists each problem as a link to its field, with the message in plain words', () => {
     renderWithProviders(<FormErrorSummary errors={ERRORS} />);
     expect(screen.getByRole('link', { name: 'Branch name' })).toBeInTheDocument();
-    expect(screen.getByText('Please fill in this field.')).toBeInTheDocument();
+    expect(screen.getByText('Fill in this field.')).toBeInTheDocument();
   });
 
   it('moves focus to the summary when it appears, so a screen reader reads it first', () => {

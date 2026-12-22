@@ -116,7 +116,7 @@ export function StaffListPage({
   const empty = filtered ? (
     <EmptyState
       topic="search"
-      title={t`No staff match your search`}
+      title={q === '' ? t`No staff match your search` : t`No staff match “${q}”`}
       description={t`Check the spelling, or try another word.`}
       action={
         <Button

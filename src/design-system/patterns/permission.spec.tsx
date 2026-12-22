@@ -59,14 +59,14 @@ describe('ActionWithReason (temporarily unavailable)', () => {
   it('shows the action disabled with the reason written next to it, and linked to it', async () => {
     const onClick = vi.fn();
     renderWithProviders(
-      <ActionWithReason reason="Please wait 2 minutes before trying again." onClick={onClick}>
+      <ActionWithReason reason="Wait 2 minutes, then try again." onClick={onClick}>
         Sign in
       </ActionWithReason>,
     );
     const button = screen.getByRole('button', { name: 'Sign in' });
-    expect(screen.getByText('Please wait 2 minutes before trying again.')).toBeInTheDocument();
+    expect(screen.getByText('Wait 2 minutes, then try again.')).toBeInTheDocument();
     expect(button).toHaveAttribute('aria-disabled', 'true');
-    expect(button).toHaveAccessibleDescription('Please wait 2 minutes before trying again.');
+    expect(button).toHaveAccessibleDescription('Wait 2 minutes, then try again.');
     await userEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });

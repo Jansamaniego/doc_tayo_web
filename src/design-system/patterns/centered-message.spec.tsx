@@ -3,7 +3,9 @@ import { SearchX } from 'lucide-react';
 import { axe } from 'vitest-axe';
 import { describe, expect, it } from 'vitest';
 
-import { CenteredMessage } from './centered-message.tsx';
+import { renderWithProviders } from '@/test/render.tsx';
+
+import { CenteredMessage, RecordNotFound } from './centered-message.tsx';
 
 function renderMessage() {
   return render(
@@ -46,6 +48,26 @@ describe('CenteredMessage (not found, errors, misconfiguration)', () => {
 
   it('has no accessibility violations', async () => {
     const { container } = renderMessage();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('RecordNotFound (a record that is missing, or another clinic’s)', () => {
+  it('names the record, says why without telling which, and offers the way back', async () => {
+    const { container } = renderWithProviders(
+      <RecordNotFound
+        title="We could not find this patient"
+        back={<a href="/patients">All patients</a>}
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'We could not find this patient' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('The link may be wrong, or the record may belong to another clinic.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'All patients' })).toHaveAttribute('href', '/patients');
+    expect(container.querySelector('[data-illustration]')).not.toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
 });

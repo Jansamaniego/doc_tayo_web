@@ -149,7 +149,7 @@ export function Combobox({
     options.find((option) => option.value === value)?.label;
   const count =
     shown.length === 0
-      ? t`No results`
+      ? t`Nothing matches. Check the spelling.`
       : plural(shown.length, { one: '# result', other: '# results' });
 
   function choose(option: Option): void {

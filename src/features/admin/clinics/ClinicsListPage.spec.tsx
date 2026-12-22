@@ -49,6 +49,32 @@ function Harness({ initial = {} as ClinicsSearch }) {
 mockWideScreen();
 
 describe('ClinicsListPage', () => {
+  it('keeps the status, the member count and the date on one line, numbers to the right', async () => {
+    server.use(http.get(`${API}/admin/tenants`, () => HttpResponse.json(page([clinic()]))));
+    renderWithProviders(<Harness />);
+    const row = within(await screen.findByRole('table')).getByRole('row', { name: /Bayview/ });
+    const cell = (text: string) => within(row).getByText(text).closest('td')?.firstElementChild;
+    expect(cell('Active')).toHaveClass('whitespace-nowrap');
+    expect(cell('4')).toHaveClass('num', 'justify-end');
+    expect(cell('Nov 21, 2026')).toHaveClass('whitespace-nowrap');
+  });
+
+  it('keeps the search and the status filter in one filter bar, with the count under it', async () => {
+    server.use(
+      http.get(`${API}/admin/tenants`, () =>
+        HttpResponse.json(page([clinic(), clinic({ id: 'x2' })])),
+      ),
+    );
+    renderWithProviders(<Harness />);
+    const bar = screen.getByRole('group', { name: 'Find clinics' });
+    expect(within(bar).getByRole('searchbox', { name: 'Search clinics' })).toBeInTheDocument();
+    expect(within(bar).getByRole('combobox', { name: 'Status' })).toBeInTheDocument();
+    expect(await within(bar).findByText('2 clinics found')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1 }).closest('[data-page-header-row]'),
+    ).not.toBeNull();
+  });
+
   it("lists clinics with their status in words, active members and created date in the clinic's own time zone", async () => {
     server.use(
       http.get(`${API}/admin/tenants`, () =>
@@ -169,7 +195,7 @@ describe('ClinicsListPage', () => {
     renderWithProviders(<Harness />);
     await screen.findByRole('table');
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search clinics' }), 'zzz{Enter}');
-    expect(await screen.findByText(/No clinics match/)).toBeInTheDocument();
+    expect(await screen.findByText('No clinics match “zzz”')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(await screen.findByRole('table')).toBeInTheDocument();
   });

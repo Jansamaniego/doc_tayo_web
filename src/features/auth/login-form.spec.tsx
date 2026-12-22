@@ -97,6 +97,24 @@ describe('LoginForm', () => {
     });
   });
 
+  it('checks the form of the email when the person leaves the field, before anything is sent', async () => {
+    const controller = fakeController();
+    renderWithProviders(<LoginForm onSignedIn={() => undefined} />, { controller });
+    const email = screen.getByLabelText('Email');
+    await userEvent.type(email, 'ana.example.com');
+    await userEvent.tab();
+    expect(
+      await screen.findByText('Enter an email address like name@example.com.'),
+    ).toBeInTheDocument();
+    expect(email).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.clear(email);
+    await userEvent.type(email, 'ana@example.com');
+    expect(
+      screen.queryByText('Enter an email address like name@example.com.'),
+    ).not.toBeInTheDocument();
+    expect(controller.signIn).not.toHaveBeenCalled();
+  });
+
   it('asks for what is missing in plain words, with a summary, and does not call the server', async () => {
     const controller = fakeController();
     renderWithProviders(<LoginForm onSignedIn={() => undefined} />, { controller });
@@ -139,18 +157,16 @@ describe('LoginForm', () => {
       await user.type(screen.getByLabelText('Email'), 'owner@sunrise.test');
       await user.type(screen.getByLabelText('Password'), 'password-123456');
       await user.click(screen.getByRole('button', { name: 'Sign in' }));
-      expect(
-        await screen.findByText('Please wait 2 minutes before trying again.'),
-      ).toBeInTheDocument();
+      expect(await screen.findByText('Wait 2 minutes, then try again.')).toBeInTheDocument();
       const button = screen.getByRole('button', { name: 'Sign in' });
       expect(button).toHaveAttribute('aria-disabled', 'true');
-      expect(button).toHaveAccessibleDescription('Please wait 2 minutes before trying again.');
+      expect(button).toHaveAccessibleDescription('Wait 2 minutes, then try again.');
       await user.click(button);
       expect(controller.signIn).toHaveBeenCalledTimes(1);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(31_000);
       });
-      expect(screen.getByText('Please wait 59 seconds before trying again.')).toBeInTheDocument();
+      expect(screen.getByText('Wait 59 seconds, then try again.')).toBeInTheDocument();
     });
 
     it('lets the person try again when the wait is over', async () => {
@@ -167,7 +183,7 @@ describe('LoginForm', () => {
       await user.type(screen.getByLabelText('Email'), 'owner@sunrise.test');
       await user.type(screen.getByLabelText('Password'), 'password-123456');
       await user.click(screen.getByRole('button', { name: 'Sign in' }));
-      await screen.findByText(/Please wait 3 seconds/);
+      await screen.findByText(/Wait 3 seconds, then try again/);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(4000);
       });
@@ -185,7 +201,7 @@ describe('LoginForm', () => {
     await fill('owner@sunrise.test', 'password-123456');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(
-      await screen.findByText('The service is not available right now. Please try again shortly.'),
+      await screen.findByText('DocTayo is not available right now. Try again in a few minutes.'),
     ).toBeInTheDocument();
     expect(screen.getByText(/req-77/)).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toHaveValue('password-123456');
@@ -204,7 +220,7 @@ describe('LoginForm', () => {
   describe('why the person is here', () => {
     it.each([
       ['inactive', 'You were signed out because the computer was not used for 10 minutes.'],
-      ['expired', 'Your session ended. Please sign in again.'],
+      ['expired', 'Your session ended. Sign in again.'],
       ['signed-out-elsewhere', 'You signed out in another window.'],
       [
         'password-changed',

@@ -15,7 +15,7 @@ import {
   Users,
   UsersRound,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { messageForError } from '@/api/error-messages.ts';
 import { isApiError, networkError, type ApiError } from '@/api/errors.ts';
@@ -27,13 +27,17 @@ import { ClinicSwitcher } from '@/design-system/patterns/clinic-switcher.tsx';
 import { UserMenu } from '@/design-system/patterns/user-menu.tsx';
 import { useSessionController } from '@/features/auth/session-context.tsx';
 import { renderRouterLink } from '@/lib/app-link.tsx';
+import { InShell } from '@/lib/in-shell.ts';
 import { readPreference, writePreference } from '@/lib/preferences.ts';
 
 // A brand name is not translated.
 const PRODUCT_NAME = 'DocTayo';
 
-/** The frame around every page inside a clinic: navigation, the clinic, and the person's menu. */
-export function AuthenticatedShell() {
+/**
+ * The frame around every page inside a clinic: navigation, the clinic, and the person's menu. It shows
+ * the matched page, or `children` when a page outside the route tree (not found) asks for the frame.
+ */
+export function AuthenticatedShell({ children }: { children?: ReactNode }) {
   const { t } = useLingui();
   const session = useSession();
   const controller = useSessionController();
@@ -242,7 +246,7 @@ export function AuthenticatedShell() {
           <Alert variant="danger">{messageForError(switchFailure)}</Alert>
         </div>
       )}
-      <Outlet />
+      <InShell.Provider value>{children ?? <Outlet />}</InShell.Provider>
       <ConfirmDialog
         open={confirmingSignOutAll}
         onOpenChange={setConfirmingSignOutAll}

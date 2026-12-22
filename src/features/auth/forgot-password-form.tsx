@@ -10,6 +10,7 @@ import { ErrorState } from '@/design-system/components/state-views.tsx';
 import { TextField } from '@/design-system/components/text-fields.tsx';
 import { ActionWithReason } from '@/design-system/patterns/permission.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
+import { looksLikeEmail } from '@/lib/email.ts';
 
 import { useRateLimitReason } from './rate-limit.ts';
 
@@ -17,6 +18,8 @@ export function ForgotPasswordForm() {
   const { t } = useLingui();
   const { register, handleSubmit, formState } = useForm<{ email: string }>({
     defaultValues: { email: '' },
+    // A field is checked when the person leaves it, then again as they correct it.
+    mode: 'onTouched',
   });
   const [sentTo, setSentTo] = useState<string | undefined>();
   const [failure, setFailure] = useState<ApiError | undefined>();
@@ -67,7 +70,11 @@ export function ForgotPasswordForm() {
         autoCapitalize="none"
         spellCheck={false}
         error={formState.errors.email?.message}
-        {...register('email', { required: t`Enter your email address.` })}
+        {...register('email', {
+          required: t`Enter your email address.`,
+          validate: (value) =>
+            looksLikeEmail(value.trim()) || t`Enter an email address like name@example.com.`,
+        })}
       />
       <ActionWithReason
         type="submit"

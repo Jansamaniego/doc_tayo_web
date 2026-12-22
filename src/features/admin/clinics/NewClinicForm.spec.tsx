@@ -223,9 +223,7 @@ describe('NewClinicForm', () => {
     renderWithProviders(<NewClinicForm onCreated={() => undefined} />);
     await fill();
     await submit();
-    expect(
-      await screen.findByText('Please wait 2 minutes before trying again.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Wait 2 minutes, then try again.')).toBeInTheDocument();
   });
 
   it('has no accessibility violations, empty and with errors', async () => {

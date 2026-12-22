@@ -139,6 +139,33 @@ describe('route guards', () => {
   );
 });
 
+describe('page not found and a failing page', () => {
+  it('shows "page not found" inside the app shell when signed in, with one way home', async () => {
+    signedIn();
+    renderAt('/no-such-page');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'We could not find this page' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation', { name: 'Main' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
+  });
+
+  it('shows "page not found" on its own, centred, when signed out', async () => {
+    sessionStore.set({ status: 'signed-out' });
+    renderAt('/no-such-page');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'We could not find this page' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
+  it('catches a failing page where it is, so the shell around it stays', () => {
+    expect(createAppRouter().options.defaultErrorComponent).toBeDefined();
+  });
+});
+
 describe('sign-in page', () => {
   it('explains why the person was signed out', async () => {
     sessionStore.set({ status: 'signed-out', notice: 'inactive' });

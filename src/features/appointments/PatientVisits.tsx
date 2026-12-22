@@ -169,7 +169,7 @@ export function PatientVisits({ patientId }: { patientId: string }) {
   return (
     <section
       aria-labelledby={heading}
-      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6"
     >
       <h2 id={heading} className="text-h3">
         {t`Visits`}

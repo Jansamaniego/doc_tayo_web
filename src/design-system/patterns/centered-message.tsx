@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react/macro';
+import { SearchX } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /**
@@ -28,5 +30,18 @@ export function CenteredMessage({
       {children}
       {action}
     </div>
+  );
+}
+
+/**
+ * A record that cannot be opened: an unknown id, another clinic's record or a broken link. The API
+ * never says which, so neither does the message.
+ */
+export function RecordNotFound({ title, back }: { title: string; back: ReactNode }) {
+  const { t } = useLingui();
+  return (
+    <CenteredMessage icon={<SearchX />} title={title} action={back}>
+      <p>{t`The link may be wrong, or the record may belong to another clinic.`}</p>
+    </CenteredMessage>
   );
 }

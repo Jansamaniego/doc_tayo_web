@@ -189,9 +189,7 @@ describe('ExportSection', () => {
     serve(() => failure({ status: 429, code: 'RATE_LIMITED', headers: { 'Retry-After': '7200' } }));
     render();
     const { dialog } = await submit();
-    expect(
-      await within(dialog).findByText('Please wait 2 hours before trying again.'),
-    ).toBeInTheDocument();
+    expect(await within(dialog).findByText('Wait 2 hours, then try again.')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Download' })).toHaveAttribute(
       'aria-disabled',
       'true',

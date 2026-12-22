@@ -88,3 +88,26 @@ describe('error messages', () => {
     }
   });
 });
+
+describe('error messages: the warm voice (plans/17-ui-revamp.md §5.1)', () => {
+  it.each([...errorCodes, 'NETWORK_ERROR'])(
+    'says %s plainly: no "Please", no exclamation mark',
+    (code) => {
+      const text = messageForError(apiError(code));
+      expect(text).not.toMatch(/please/i);
+      expect(text).not.toContain('!');
+    },
+  );
+
+  it.each(fieldCodes)('says the field problem %s plainly: no "Please"', (code) => {
+    expect(
+      messageForFieldError({ field: 'x', code: code as never, message: 'Server' }),
+    ).not.toMatch(/please/i);
+  });
+
+  it('says what happened on our side, and what to do next', () => {
+    expect(messageForError(apiError('INTERNAL_ERROR'))).toBe(
+      'We could not finish that on our side. Try again, or come back in a minute.',
+    );
+  });
+});

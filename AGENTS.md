@@ -64,6 +64,10 @@ tests/e2e/          Playwright, <feature>.spec.ts
 - Spacing stays on the 4 px base, 8 px rhythm: no `5`, `7`, `9`, `10`, `11` steps, no half steps in padding or
   gaps, no arbitrary values (`p-[13px]`). Use `1, 2, 3, 4, 6, 8, 12, 16` or the layout tokens (`px-page-x`,
   `gap-section`, `p-card`). Print and the TV display are exempt.
+- Pages (`src/features`, `src/app`, `src/routes`) draw no shadow (`shadow-1`…): a card is `Card` (one border).
+  A page's title comes from `PageHeader` (or `CenteredMessage` / `RecordNotFound` for a message page), never
+  a hand-written `<h1>`; the sign-in frame, Home's greeting, the appointment heading that takes focus and the
+  public prescription page are the listed exceptions in `eslint.config.js`.
 
 ## Code patterns
 
@@ -100,7 +104,9 @@ tests/e2e/          Playwright, <feature>.spec.ts
   `FilterBar` with the count as its `summary`. `DataTable` columns set a `kind` (`date`, `time`, `number`, `status`
   never wrap; numbers align right; `code` for a patient number or phone); show an email with `EmailText`.
   Secondary actions of a page or a row go in an `ActionMenu` ("More"; `PageHeader` `moreActions` uses it); a
-  menu item that opens a page calls `useGoTo()` from `src/lib/app-link.tsx`. Sections that are pages use `LinkTabs` with
+  menu item that opens a page calls `useGoTo()` from `src/lib/app-link.tsx`. A page that may also stand alone (not found,
+  an error) reads `InShell` (`src/lib/in-shell.ts`) and leaves out its own `<main>` inside the shell; a record that
+  cannot be opened shows `RecordNotFound`. Sections that are pages use `LinkTabs` with
   `renderLink={renderRouterLink}` (`src/lib/app-link.tsx`). `LoadingState variant` is `list` (default), `record`
   or `form`; `EmptyState` takes a `topic` icon.
 - **Nothing may inject styles at runtime** (the CSP has no `'unsafe-inline'`): no Sonner, no CSS-in-JS. Radix's scroll lock does, so the build aliases `react-remove-scroll` to `src/design-system/scroll-lock.tsx`; keep that alias in `vite.config.ts`, `vitest.config.ts` and `.storybook/main.ts`. Toasts are

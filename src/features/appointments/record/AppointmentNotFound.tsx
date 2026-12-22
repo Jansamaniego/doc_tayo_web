@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft } from 'lucide-react';
 
 import type { ApiError } from '@/api/errors.ts';
+import { RecordNotFound } from '@/design-system/patterns/centered-message.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 
 export function BackToAppointments({ href = '/appointments' }: { href?: string }) {
@@ -22,9 +23,6 @@ export function isAppointmentNotFound(error: ApiError): boolean {
 export function AppointmentNotFound() {
   const { t } = useLingui();
   return (
-    <div className="flex flex-col gap-4">
-      <h1>{t`We could not find this appointment`}</h1>
-      <BackToAppointments />
-    </div>
+    <RecordNotFound title={t`We could not find this appointment`} back={<BackToAppointments />} />
   );
 }

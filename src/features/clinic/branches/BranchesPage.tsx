@@ -84,7 +84,13 @@ export function BranchesPage({
     status === 'inactive' ? (
       <EmptyState title={t`No inactive branches`} />
     ) : status === 'all' ? (
-      <EmptyState title={t`No branches yet`} />
+      <EmptyState
+        title={t`No branches yet`}
+        {...(mayManage && {
+          description: t`Add the clinic's first branch to start booking appointments.`,
+          action: <AppButtonLink href="/clinic/branches/new">{t`Add branch`}</AppButtonLink>,
+        })}
+      />
     ) : (
       <EmptyState title={t`No active branches`} />
     );

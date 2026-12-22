@@ -20,6 +20,15 @@ const errorBody = (status: number, code: string, details?: unknown[]) =>
   );
 
 describe('ForgotPasswordForm', () => {
+  it('checks the form of the email when the person leaves the field', async () => {
+    renderWithProviders(<ForgotPasswordForm />);
+    await userEvent.type(screen.getByLabelText('Email'), 'ana@example');
+    await userEvent.tab();
+    expect(
+      await screen.findByText('Enter an email address like name@example.com.'),
+    ).toBeInTheDocument();
+  });
+
   it('asks for the email only, and always gives the same answer (never says whether the account exists)', async () => {
     const bodies: unknown[] = [];
     server.use(
@@ -65,9 +74,7 @@ describe('ForgotPasswordForm', () => {
     renderWithProviders(<ForgotPasswordForm />);
     await userEvent.type(screen.getByLabelText('Email'), 'ana@example.com');
     await userEvent.click(screen.getByRole('button', { name: 'Send me a link' }));
-    expect(
-      await screen.findByText('Please wait 10 minutes before trying again.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Wait 10 minutes, then try again.')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com');
   });
 
@@ -117,7 +124,7 @@ describe('ResetPasswordForm', () => {
   it('a link that is missing, used or expired says so and offers a new one', () => {
     renderWithProviders(<ResetPasswordForm token={null} onDone={() => undefined} />);
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'This link is not valid or has expired. Please ask for a new one.',
+      'This link is not valid or has expired. Ask for a new one.',
     );
     expect(screen.getByRole('link', { name: 'Send a new link' })).toHaveAttribute(
       'href',
@@ -132,7 +139,7 @@ describe('ResetPasswordForm', () => {
     await userEvent.type(screen.getByLabelText('New password'), 'a-long-enough-password');
     await userEvent.click(screen.getByRole('button', { name: 'Save new password' }));
     expect(
-      await screen.findByText('This link is not valid or has expired. Please ask for a new one.'),
+      await screen.findByText('This link is not valid or has expired. Ask for a new one.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Send a new link' })).toBeInTheDocument();
   });
@@ -149,7 +156,7 @@ describe('ResetPasswordForm', () => {
     await userEvent.type(screen.getByLabelText('New password'), 'password1234567');
     await userEvent.click(screen.getByRole('button', { name: 'Save new password' }));
     expect(
-      await screen.findAllByText('This password is too easy to guess. Please choose another.'),
+      await screen.findAllByText('This password is too easy to guess. Choose another.'),
     ).not.toHaveLength(0);
     expect(screen.getByLabelText('New password')).toHaveValue('password1234567');
   });
@@ -206,7 +213,7 @@ describe('AccountSetupForm (a new clinic owner)', () => {
     await userEvent.type(screen.getByLabelText(/New password/), 'a-long-enough-password');
     await userEvent.click(screen.getByRole('button', { name: 'Set up my account' }));
     expect(
-      await screen.findByText('This link is not valid or has expired. Please ask for a new one.'),
+      await screen.findByText('This link is not valid or has expired. Ask for a new one.'),
     ).toBeInTheDocument();
   });
 
@@ -279,7 +286,7 @@ describe('AcceptInvitationForm (the page cannot know whether the email already h
     renderWithProviders(<AcceptInvitationForm token="inv" onDone={() => undefined} />);
     await userEvent.click(screen.getByRole('button', { name: 'Accept invitation' }));
     expect(
-      await screen.findByText('This link is not valid or has expired. Please ask for a new one.'),
+      await screen.findByText('This link is not valid or has expired. Ask for a new one.'),
     ).toBeInTheDocument();
     expect(
       screen.getByText('Ask your clinic admin to send you a new invitation.'),

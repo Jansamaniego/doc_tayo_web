@@ -42,7 +42,7 @@ describe('summaryFailure (what a refused summary change says, and whether to rea
 
   it('falls back to the usual message for anything else', () => {
     expect(summaryFailure({ error: apiError('IDEMPOTENCY_KEY_IN_USE', 409) })).toEqual({
-      message: 'Still saving. Please wait a moment.',
+      message: 'Still saving. Wait a moment.',
       reread: false,
     });
   });

@@ -1,6 +1,6 @@
 # Phase 17: UI revamp
 
-Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1 to P4 built** (2026-12-22, see "As Built" at the end); P5 not started. The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
+Status: **approved** 2026-12-21 with the recommended answers to Q1 to Q12 (§7). **P1 to P5 built** (2026-12-22, see "As Built" at the end). The visual and assistive-technology items of §8 were not run (see P5). The phase is numbered 17 because 14 to 16 were already taken; it is meant to run before launch, ahead of Phases 14 to 16.
 
 Date: 2026-12-21.
 
@@ -571,13 +571,15 @@ Record:
 - From 64em: brand panel left (40%), form right. Below 64em: a short brand band above the form.
 - The brand panel is `bg-primary` with white text (6.25:1) (Q6). The shapes are inline SVG in tokens' colours, no image files.
 - Password show/hide inside the field.
-- Inline checks on blur for format; server errors stay in the summary above the form as today.
+- Inline checks on blur for format (the email on Sign in and Forgot password); the summary above the form appears only when Sign in is pressed, and server errors stay there as today.
 - There is no sign-up page: the app has no self-registration. Accounts start from an invitation. See Q3.
 
 ### Not found, route error, misconfigured
 
 - Inside the shell when signed in; centred `CenteredMessage` otherwise.
-- An illustration, a plain title ("We could not find that page"), one line, and "Go to Home".
+- An illustration, a plain title ("We could not find this page"), one line, and "Go to the home page".
+- A failing page is caught where it is (the router's default error component), so the shell around it stays: "We could not load this page" with the reason, the request id and Try again.
+- A record that cannot be opened (a patient, a practitioner, a service, an appointment, a consultation) uses `RecordNotFound`: its title, "The link may be wrong, or the record may belong to another clinic." and the way back.
 
 ### Dialogs
 
@@ -616,7 +618,7 @@ R1 is the one visible change. It is a bug fix, so P1 ships it on its own with be
 
 - Same moves. Merge the status pill files. Remove the Account page's private row.
 
-### P5: auth pages, states, polish
+### P5: auth pages, states, polish (built 2026-12-22)
 
 - Split auth layout and brand panel.
 - Every page's empty, loading and error state checked and written in the warm voice.
@@ -891,3 +893,35 @@ Checks run:
 - `lint`, `format:check`, `typecheck` pass; `i18n:extract` run. Storybook builds, and axe passes on every story (244).
 - The startup JavaScript is 167.1 of 170 kB; the largest lazy chunk is 21.5 kB (`date-fields`).
 - The Chromium e2e suite against the real API passes (167 tests), except "the nurse opens an unsigned consultation", which also fails on the code before P1. One test is skipped, as before: it needs the production nginx image (`E2E_NGINX_ORIGIN`).
+
+### P5 (2026-12-22)
+
+What was built:
+
+- **Auth pages:** `AuthPage` has a brand band (`bg-primary`, white text) that becomes a left panel of 40% from 64em, with the tagline and decorative SVG shapes in the accent colours, and a form column with no card. The sign-in and Forgot password forms check the email's format on blur (`looksLikeEmail`, `src/lib/email.ts`); the sign-in summary shows only after Sign in is pressed.
+- **Not found, route error, misconfigured:** `CenteredMessage` with an icon, a plain title and one line. Signed in, the not-found page sits inside a lazily loaded `AuthenticatedShell`, so the shell stays out of the startup JavaScript. The router's `defaultErrorComponent` (`RouteErrorPage`) catches a failing page where it is, so the shell stays. `StandaloneMain` is the one `<main>` for pages outside the shell. `InShell` moved to `src/lib/in-shell.ts`.
+- **Records that cannot be opened:** `RecordNotFound` (patient, practitioner, service, appointment, consultation).
+- **Copy pass (§5.1):** every error message in `error-messages.ts`, the rate-limit text and the sign-in notices are in the warm voice (no "Please", no "!"; a spec guards both). New empty states: Patients, Staff, Users and Clinics searches name what was typed; Services, Practitioners and Branches say what to add.
+- **Leftover cards and headers:** the detail and form pages that P3 and P4 skipped now use `PageLayout` and `PageHeader`; every `shadow-*` on a page is gone. Users and Clinics have a `FilterBar` and column kinds. Two lint rules keep it so: no `shadow-<n>` and no hand-written `<h1>` in `src/features`, `src/app` and `src/routes` (listed exceptions in `eslint.config.js`).
+- **Patients' status:** the new `patient` kind in `STATUS_TONES` (Active, Archived with its icon), so no page keeps a plain pill for a record status.
+
+Tests added or changed (written first, seen failing): `AuthPage.spec`, `email.spec`, `login-form.spec` and `account-forms.spec` (blur check, summary after submit), `NotFoundPage.spec`, `RouteErrorPage.spec`, `MisconfiguredPage.spec`, `centered-message.spec` (`RecordNotFound`), `error-messages.spec`, `record-status.spec` and `status-tones.spec` (patient kind), `UsersListPage.spec`, `ClinicsListPage.spec`, `PatientsPage.spec`, `select-fields.spec`, `nav-chrome.spec` (lead breaks), `scripts/eslint-rules.spec.ts` (the two rules). Changed because the wording changed: the copy in about 15 specs and 3 e2e specs ("No patients match “…”", "No staff match “…”").
+
+Deviations from the plan above:
+
+- **Not found keeps "Go to the home page"** as its one action, and no illustration: an icon in the message instead.
+- **The invite dialog keeps its own email check**; only Sign in and Forgot password got the blur check.
+- **Lint exceptions for `<h1>`:** the sign-in frame, the clinic picker, Home's greeting, the appointment heading that takes focus and the public prescription page.
+- **A page outside the shell** (not found when signed out, error, misconfigured) uses `StandaloneMain`; there is no separate layout component for it.
+
+Checks run:
+
+- `npm test`: 209 files, 3,366 tests pass; the Manila pass (`src/lib`, `src/test`) 260. `lint`, `format:check`, `typecheck`, `tokens:check`, `api:check` pass; `i18n:extract` run (1,470 messages).
+- `build` passes; the startup JavaScript is 168.4 of 170 kB (a static import of the shell had made it 200 kB; the lazy load fixed it). Storybook builds and axe passes on all 246 stories.
+- Playwright against the real API (a throwaway database): **Chromium** all pass (153 of 154, the Staff spec rerun after its copy change) except the nurse "opens an unsigned consultation", which also failed before P1; one test skipped (needs the nginx image). **Firefox** 33 pass, the rest skip by design (data-creating specs run on Chromium only), and one fails: axe crashes the Firefox page on a patient record at 360 px. The same crash happens on the P4 commit, so P5 did not cause it; not yet explained.
+
+Not verified:
+
+- **WebKit** was not run: this machine lacks its system libraries (`docker compose run --rm e2e` has them).
+- **Visual and assistive-technology items of §8** were not done: screenshots at five widths, 200% and 400% zoom by hand, forced colours, a screen reader pass, and a before and after network log compare. Axe and the e2e overflow checks cover part of this.
+

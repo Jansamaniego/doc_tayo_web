@@ -6,6 +6,8 @@ import { asApiError } from '@/api/errors.ts';
 import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useOpenedClinic } from '@/lib/opened-clinic.tsx';
 
 import { useFreshService, useUpdateService, type Service } from '../api/services.ts';
@@ -53,9 +55,8 @@ export function EditService({ serviceId, onDone }: { serviceId: string; onDone: 
   }
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Edit service`}</h1>
-      <p className="text-body-lg font-semibold break-words">{opened.name}</p>
+    <PageLayout width="form">
+      <PageHeader title={t`Edit service`} lead={opened.name} />
       <ServiceForm
         initial={toFormValues(opened)}
         openedIn={clinic}
@@ -74,6 +75,6 @@ export function EditService({ serviceId, onDone }: { serviceId: string; onDone: 
           setMissing(true);
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

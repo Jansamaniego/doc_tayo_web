@@ -9,7 +9,7 @@ import { TextArea, TextField } from '@/design-system/components/text-fields.tsx'
 import type { PatientValues } from './patient-form-values.ts';
 import { EARLIEST_BIRTH_DATE, type PatientFormModel } from './use-patient-form.ts';
 
-const SECTION = 'flex flex-col gap-6 rounded-lg border border-divider bg-surface p-6 shadow-1';
+const SECTION = 'flex flex-col gap-6 rounded-lg border border-divider bg-surface p-6';
 
 /** Every field of a patient, in the same order for registering and editing. */
 export function PatientFields({ model }: { model: PatientFormModel }) {

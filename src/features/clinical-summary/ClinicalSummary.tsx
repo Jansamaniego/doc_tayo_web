@@ -306,7 +306,7 @@ export function ClinicalSummary({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6"
     >
       <h2 id={headingId} className="text-h3">
         {t`Clinical summary`}

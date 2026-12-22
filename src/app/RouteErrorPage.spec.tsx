@@ -4,6 +4,7 @@ import { axe } from 'vitest-axe';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '@/api/errors.ts';
+import { InShell } from '@/lib/in-shell.ts';
 import { renderWithProviders } from '@/test/render.tsx';
 
 import { RouteErrorPage } from './RouteErrorPage.tsx';
@@ -21,6 +22,30 @@ const apiError = new ApiError({
 });
 
 describe('RouteErrorPage', () => {
+  it('says plainly that the page could not load, with a picture', () => {
+    const { container } = renderWithProviders(
+      <RouteErrorPage error={new Error('x')} reset={() => undefined} />,
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'We could not load this page' }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('[data-illustration]')).not.toBeNull();
+  });
+
+  it('has a main of its own on its own, and none inside the app shell', () => {
+    const { unmount } = renderWithProviders(
+      <RouteErrorPage error={new Error('x')} reset={() => undefined} />,
+    );
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+    unmount();
+    renderWithProviders(
+      <InShell.Provider value>
+        <RouteErrorPage error={new Error('x')} reset={() => undefined} />
+      </InShell.Provider>,
+    );
+    expect(screen.queryByRole('main')).not.toBeInTheDocument();
+  });
+
   it('shows plain-language text for an API error, never the technical code', () => {
     renderWithProviders(<RouteErrorPage error={apiError} reset={() => undefined} />);
     expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -38,7 +63,7 @@ describe('RouteErrorPage', () => {
     renderWithProviders(
       <RouteErrorPage error={new Error('boom: internal detail')} reset={() => undefined} />,
     );
-    expect(screen.getByText('Please try again.')).toBeInTheDocument();
+    expect(screen.getByText('Try again, or come back in a minute.')).toBeInTheDocument();
     expect(screen.queryByText(/boom/)).not.toBeInTheDocument();
     expect(screen.queryByText('Details for support')).not.toBeInTheDocument();
   });

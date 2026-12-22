@@ -8,6 +8,8 @@ import { useSession } from '@/api/session/session-store.ts';
 import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useAppointment, type Appointment } from '@/features/appointments/api/appointments.ts';
 import { appointmentTime } from '@/features/appointments/appointment-time.ts';
 import { PractitionerPicker } from '@/features/appointments/form/PractitionerPicker.tsx';
@@ -300,9 +302,9 @@ export function StartConsultationPage({
   }
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Start a consultation`}</h1>
+    <PageLayout width="reading">
+      <PageHeader title={t`Start a consultation`} />
       {content()}
-    </div>
+    </PageLayout>
   );
 }

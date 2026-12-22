@@ -9,6 +9,8 @@ import { Combobox } from '@/design-system/components/select-fields.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import { FormErrorSummary } from '@/design-system/patterns/form-error-summary.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useSessionController } from '@/features/auth/session-context.tsx';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { LeaveGuard } from '@/lib/leave-guard.tsx';
@@ -136,17 +138,16 @@ export function NewPractitionerPage({
   }
   if (candidates.length === 0 && personError === undefined) {
     return (
-      <div className="flex max-w-reading flex-col gap-4">
-        <BackToPractitioners />
-        <h1>{t`Add a practitioner`}</h1>
+      <PageLayout width="form">
+        <PageHeader title={t`Add a practitioner`} back={<BackToPractitioners />} />
         <p>{t`Everyone on your staff is already a practitioner.`}</p>
-      </div>
+      </PageLayout>
     );
   }
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Add a practitioner`}</h1>
+    <PageLayout width="form">
+      <PageHeader title={t`Add a practitioner`} />
       <form
         noValidate
         className="flex flex-col gap-6"
@@ -192,6 +193,6 @@ export function NewPractitionerPage({
           (isDirty || membershipId !== '')
         }
       />
-    </div>
+    </PageLayout>
   );
 }

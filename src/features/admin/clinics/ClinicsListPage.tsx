@@ -9,6 +9,9 @@ import { Pagination } from '@/design-system/components/pagination.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { SearchField } from '@/design-system/components/text-fields.tsx';
+import { FilterBar } from '@/design-system/patterns/filter-bar.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
 import { formatDate } from '@/lib/datetime/index.ts';
@@ -62,17 +65,20 @@ export function ClinicsListPage({
     {
       id: 'status',
       header: t`Status`,
+      kind: 'status' as const,
       cell: (row: AdminTenantListItem) => <RecordStatus kind="clinic" status={row.status} />,
     },
     { id: 'timezone', header: t`Time zone`, cell: (row: AdminTenantListItem) => row.timezone },
     {
       id: 'members',
       header: t`Active members`,
+      kind: 'number' as const,
       cell: (row: AdminTenantListItem) => row.memberCount,
     },
     {
       id: 'created',
       header: t`Created`,
+      kind: 'date' as const,
       // In the clinic's own time zone, which is always in the response.
       cell: (row: AdminTenantListItem) =>
         formatDate({ iso: row.createdAt, timeZone: row.timezone, style: 'medium' }),
@@ -81,7 +87,7 @@ export function ClinicsListPage({
 
   const empty = filtered ? (
     <EmptyState
-      title={t`No clinics match your search`}
+      title={q === '' ? t`No clinics match your search` : t`No clinics match “${q}”`}
       description={t`Check the spelling, or try another word.`}
       action={
         <Button
@@ -105,14 +111,17 @@ export function ClinicsListPage({
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1>{t`Clinics`}</h1>
-        <AppButtonLink href="/admin/clinics/new">{t`New clinic`}</AppButtonLink>
-      </div>
+    <PageLayout width="content">
+      <PageHeader
+        title={t`Clinics`}
+        primaryAction={<AppButtonLink href="/admin/clinics/new">{t`New clinic`}</AppButtonLink>}
+      />
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-end">
-        <div className="flex-1">
+      <FilterBar
+        label={t`Find clinics`}
+        summary={list.data ? t`${list.data.meta.totalItems} clinics found` : ''}
+      >
+        <div className="w-full md:w-96">
           <SearchField
             label={t`Search clinics`}
             value={text}
@@ -121,12 +130,9 @@ export function ClinicsListPage({
               setQ(value.trim());
               onSearchChange(withoutPage(search));
             }}
-            {...(list.data && {
-              resultSummary: t`${list.data.meta.totalItems} clinics found`,
-            })}
           />
         </div>
-        <div className="md:w-64">
+        <div className="w-full md:w-64">
           <SelectField
             label={t`Status`}
             value={status ?? ''}
@@ -149,7 +155,7 @@ export function ClinicsListPage({
             }}
           />
         </div>
-      </div>
+      </FilterBar>
 
       <DataTable
         caption={t`Clinics`}
@@ -181,6 +187,6 @@ export function ClinicsListPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

@@ -19,6 +19,7 @@ export const STATUS_TONES = {
   branch: { active: 'success', inactive: 'neutral' },
   practitioner: { active: 'success', inactive: 'neutral' },
   service: { active: 'success', inactive: 'neutral' },
+  patient: { active: 'success', archived: 'neutral' },
   clinic: { active: 'success', suspended: 'warning', deactivated: 'neutral' },
   user: { pending: 'info', active: 'success', deactivated: 'neutral' },
 } as const satisfies Record<string, Record<string, Status>>;

@@ -76,9 +76,7 @@ describe('applyApiErrors (server VALIDATION_FAILED into the form)', () => {
       />,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Save branch' }));
-    expect(screen.getByLabelText('Branch name')).toHaveAccessibleDescription(
-      'Please fill in this field.',
-    );
+    expect(screen.getByLabelText('Branch name')).toHaveAccessibleDescription('Fill in this field.');
     expect(screen.getByLabelText('City')).toHaveAccessibleDescription('This is too long.');
   });
 
@@ -122,9 +120,9 @@ describe('applyApiErrors (server VALIDATION_FAILED into the form)', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Save branch' }));
     // Once under the field and once in the summary.
-    expect(
-      screen.getAllByText('This password is too easy to guess. Please choose another.'),
-    ).toHaveLength(2);
+    expect(screen.getAllByText('This password is too easy to guess. Choose another.')).toHaveLength(
+      2,
+    );
     expect(screen.queryByText(/PASSWORD_TOO_COMMON/)).not.toBeInTheDocument();
   });
 
@@ -148,7 +146,7 @@ describe('applyApiErrors (server VALIDATION_FAILED into the form)', () => {
     renderWithProviders(<BranchForm fail={rateLimited} />);
     await userEvent.click(screen.getByRole('button', { name: 'Save branch' }));
     expect(
-      screen.getByText('Too many attempts. Please wait a moment and try again.'),
+      screen.getByText('Too many attempts. Wait a moment, then try again.'),
     ).toBeInTheDocument();
     expect(screen.queryByText(/need fixing/)).not.toBeInTheDocument();
     expect(screen.getByLabelText('Branch name')).not.toHaveAttribute('aria-invalid');

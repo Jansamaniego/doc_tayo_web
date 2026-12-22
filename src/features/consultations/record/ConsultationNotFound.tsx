@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
 import type { ApiError } from '@/api/errors.ts';
+import { RecordNotFound } from '@/design-system/patterns/centered-message.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 
 /** An unknown id, another clinic's consultation (the API never says which) or a broken link. */
@@ -11,11 +12,13 @@ export function isConsultationNotFound(error: ApiError): boolean {
 export function ConsultationNotFound() {
   const { t } = useLingui();
   return (
-    <div className="flex flex-col gap-4">
-      <h1>{t`We could not find this consultation`}</h1>
-      <AppLink href="/appointments" standalone>
-        {t`Appointments`}
-      </AppLink>
-    </div>
+    <RecordNotFound
+      title={t`We could not find this consultation`}
+      back={
+        <AppLink href="/appointments" standalone>
+          {t`Appointments`}
+        </AppLink>
+      }
+    />
   );
 }

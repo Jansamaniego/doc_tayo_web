@@ -9,7 +9,7 @@ export function InvalidLinkAlert({ children }: { children?: ReactNode }) {
   const { t } = useLingui();
   return (
     <Alert variant="danger">
-      <p>{t`This link is not valid or has expired. Please ask for a new one.`}</p>
+      <p>{t`This link is not valid or has expired. Ask for a new one.`}</p>
       {children}
     </Alert>
   );

@@ -96,7 +96,7 @@ Done and verified by Vitest (70 files, 937 specs in New York time; the Manila pa
 
 Deviations from the draft above:
 
-- `RootLayout` no longer renders `<main>`; each layout (app shell, sign-in card, not-found, error page) renders its own `<main id="main">`.
+- `RootLayout` no longer renders `<main>`; each layout (app shell, sign-in page, not-found, error page) renders its own `<main id="main">`. Since Phase 17 P5 a not-found or error page shown inside the app shell uses the shell's `<main>` (`InShell`, `src/lib/in-shell.ts`).
 - The sign-in page also shows three notices after the email-link flows (`password-reset`, `account-ready`, `invitation-accepted`) through a `notice` search parameter.
 
 Changed by Phase 4 (see plans/04-platform-admin.md): the `_app` layout needs only a signed-in session; `_clinic` (home) needs a chosen clinic; `/account` needs none. The session holds `platformRole`. `createQueryClient` refreshes `GET /me` on any `FORBIDDEN` (the "403 → refresh permissions" item). The shared e2e `page` fixture stubs `/auth/refresh` unless `realSession` is set.

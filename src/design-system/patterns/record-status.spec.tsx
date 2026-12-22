@@ -39,6 +39,8 @@ const CASES: [RecordKind, string, string, string][] = [
   ['practitioner', 'inactive', 'Inactive', 'lucide-circle'],
   ['service', 'active', 'Active', 'lucide-circle-check'],
   ['service', 'inactive', 'Inactive', 'lucide-circle'],
+  ['patient', 'active', 'Active', 'lucide-circle-check'],
+  ['patient', 'archived', 'Archived', 'lucide-archive'],
   ['clinic', 'active', 'Active', 'lucide-circle-check'],
   ['clinic', 'suspended', 'Suspended', 'lucide-clock'],
   ['clinic', 'deactivated', 'Deactivated', 'lucide-circle'],

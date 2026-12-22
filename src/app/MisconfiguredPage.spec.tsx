@@ -16,6 +16,12 @@ describe('MisconfiguredPage', () => {
     expect(screen.getByText('VITE_APP_ENV')).toBeInTheDocument();
   });
 
+  it('is a centred message with a picture, like the other message pages', () => {
+    const { container } = renderWithProviders(<MisconfiguredPage invalidKeys={['VITE_APP_ENV']} />);
+    expect(container.querySelector('[data-illustration]')).not.toBeNull();
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = renderWithProviders(
       <MisconfiguredPage invalidKeys={['VITE_API_ORIGIN']} />,

@@ -19,7 +19,7 @@ export function CountTile({
     <a
       href={href}
       onClick={onClick}
-      className="flex min-h-target flex-col gap-1 rounded-lg border border-divider bg-surface p-6 no-underline shadow-1 hover:bg-hover active:bg-selected"
+      className="flex min-h-target flex-col gap-1 rounded-lg border border-divider bg-surface p-6 no-underline hover:bg-hover active:bg-selected"
     >
       <span className="font-semibold text-ink-secondary">{label}</span>
       {count === undefined ? (

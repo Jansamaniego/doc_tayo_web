@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft } from 'lucide-react';
 
 import type { ApiError } from '@/api/errors.ts';
+import { RecordNotFound } from '@/design-system/patterns/centered-message.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 
 export function BackToPractitioners() {
@@ -25,9 +26,6 @@ export function isPractitionerNotFound(error: ApiError): boolean {
 export function PractitionerNotFound() {
   const { t } = useLingui();
   return (
-    <div className="flex flex-col gap-4">
-      <h1>{t`We could not find this practitioner`}</h1>
-      <BackToPractitioners />
-    </div>
+    <RecordNotFound title={t`We could not find this practitioner`} back={<BackToPractitioners />} />
   );
 }

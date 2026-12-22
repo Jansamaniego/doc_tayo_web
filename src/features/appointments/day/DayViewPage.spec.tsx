@@ -310,7 +310,9 @@ describe('DayViewPage: the branch', () => {
       ),
     );
     renderWithProviders(<Harness />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'We could not finish that on our side',
+    );
     expect(screen.getByText('Reference: req-b')).toBeInTheDocument();
   });
 });

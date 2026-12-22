@@ -1,5 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
-import { Ban, Check, CheckCheck, Clock, Lock, Pencil, TriangleAlert, X } from 'lucide-react';
+import {
+  Archive,
+  Ban,
+  Check,
+  CheckCheck,
+  Clock,
+  Lock,
+  Pencil,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { StatusPill } from '../components/badge.tsx';
@@ -17,6 +27,7 @@ const ICONS: Partial<Record<string, ComponentProps<typeof StatusPill>['icon']>> 
   'consultation.draft': Pencil,
   'consultation.finalized': Lock,
   'consultation.voided': Ban,
+  'patient.archived': Archive,
 };
 
 /**
@@ -56,6 +67,7 @@ export function RecordStatus<Kind extends RecordKind>({
     branch: { active: t`Active`, inactive: t`Inactive` },
     practitioner: { active: t`Active`, inactive: t`Inactive` },
     service: { active: t`Active`, inactive: t`Inactive` },
+    patient: { active: t`Active`, archived: t`Archived` },
     clinic: { active: t`Active`, suspended: t`Suspended`, deactivated: t`Deactivated` },
     user: { pending: t`Pending`, active: t`Active`, deactivated: t`Deactivated` },
   };

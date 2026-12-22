@@ -74,7 +74,7 @@ All text in the English catalogue; lists use `DataTable` + `Pagination` + `Searc
 
 - **Register a patient** is the primary action (with `patients.manage`; built in 6.3).
 - Search and "Show archived" as in P6-11. "{n} patients found" is announced politely.
-- States: loading, empty ("No patients yet", with Register a patient), no results ("No patient matches your search", Clear search, and Register a patient), error (message, request id, Try again).
+- States: loading, empty ("No patients yet", with Register a patient), no results ("No patients match “…”" naming the search, "Check the spelling or try their number.", Clear search, and Register a patient; Phase 17 P5), error (message, request id, Try again).
 - A name opens `/patients/$patientId` (built in 6.2).
 
 ### 6.2 Patient page (M2)

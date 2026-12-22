@@ -142,7 +142,15 @@ export function ServicesPage({
         rows={list.data?.data ?? []}
         rowKey={(row) => row.id}
         loading={list.isPending || pastTheEnd ? t`Loading services…` : undefined}
-        empty={<EmptyState title={t`No services yet`} action={add} />}
+        empty={
+          <EmptyState
+            title={t`No services yet`}
+            {...(add && {
+              description: t`Add what the clinic offers, with its usual length and price.`,
+            })}
+            action={add}
+          />
+        }
         error={
           list.isError
             ? {

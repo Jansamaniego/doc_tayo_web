@@ -57,6 +57,25 @@ const BASE_SYNTAX = [
   },
 ];
 
+// §2.4 of plans/17-ui-revamp.md: a card has one border and no shadow on the page. Shadows belong to
+// what floats above it (menus, popovers, dialogs), which the design system draws.
+const PAGE_SHADOW = String.raw`(?:^|[\s:])shadow-\d(?=\s|$)`;
+const SHADOW_MESSAGE =
+  'No shadow on a page: use Card (one border, no shadow) from the design system (plans/17-ui-revamp.md §2.4).';
+const SHADOW_SYNTAX = [
+  { selector: `Literal[value=/${PAGE_SHADOW}/]`, message: SHADOW_MESSAGE },
+  { selector: `TemplateElement[value.raw=/${PAGE_SHADOW}/]`, message: SHADOW_MESSAGE },
+];
+
+// R2 of plans/17-ui-revamp.md: every page's title comes from PageHeader (title, back, lead, actions).
+const HEADING_SYNTAX = [
+  {
+    selector: "JSXOpeningElement[name.name='h1']",
+    message:
+      'Use PageHeader for a page title (or CenteredMessage for a message page): plans/17-ui-revamp.md R2.',
+  },
+];
+
 const SPACING_SYNTAX = [
   { selector: `Literal[value=/${OFF_SCALE}/]`, message: SPACING_MESSAGE },
   { selector: `TemplateElement[value.raw=/${OFF_SCALE}/]`, message: SPACING_MESSAGE },
@@ -142,9 +161,40 @@ export default tseslint.config(
       ],
     },
   },
+  // Pages: no shadowed cards and no page title of their own.
+  {
+    files: ['src/features/**', 'src/app/**', 'src/routes/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...BASE_SYNTAX,
+        ...SPACING_SYNTAX,
+        ...SHADOW_SYNTAX,
+        ...HEADING_SYNTAX,
+      ],
+    },
+  },
+  // Pages whose title is part of their own design: the sign-in frame, Home's greeting, the appointment
+  // heading that takes focus after an action, and the shared prescription outside the app.
+  {
+    files: [
+      'src/features/auth/AuthPage.tsx',
+      'src/features/auth/select-clinic.tsx',
+      'src/features/home/HomePage.tsx',
+      'src/features/appointments/record/AppointmentPage.tsx',
+      'src/features/prescription-public/**',
+    ],
+    rules: {
+      'no-restricted-syntax': ['error', ...BASE_SYNTAX, ...SPACING_SYNTAX, ...SHADOW_SYNTAX],
+    },
+  },
   // Printed documents are laid out in points, and the TV display scales with the screen.
   {
-    files: ['src/features/prescriptions/print/**', 'src/design-system/tv/**'],
+    files: ['src/features/prescriptions/print/**'],
+    rules: { 'no-restricted-syntax': ['error', ...BASE_SYNTAX, ...SHADOW_SYNTAX] },
+  },
+  {
+    files: ['src/design-system/tv/**'],
     rules: { 'no-restricted-syntax': ['error', ...BASE_SYNTAX] },
   },
   // Tests, scripts and tool config may use Node, fetch (MSW, Playwright) and literal text.

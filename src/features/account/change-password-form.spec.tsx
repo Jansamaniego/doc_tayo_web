@@ -135,9 +135,7 @@ describe('ChangePasswordForm', () => {
     renderWithProviders(<ChangePasswordForm email="ana@example.com" />);
     await fill('old-password-123', 'a-brand-new-password');
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
-    expect(
-      await screen.findByText('Please wait 10 minutes before trying again.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Wait 10 minutes, then try again.')).toBeInTheDocument();
   });
 
   it('shows other failures on the page with the request id', async () => {

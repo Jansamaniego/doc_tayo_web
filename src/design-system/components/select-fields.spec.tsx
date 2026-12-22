@@ -170,7 +170,7 @@ describe('Combobox (searchable list, for long lists)', () => {
     renderWithProviders(<ComboboxHarness />);
     await userEvent.click(screen.getByRole('combobox', { name: /Doctor/ }));
     await userEvent.type(await screen.findByRole('searchbox', { name: 'Search' }), 'zzz');
-    expect(screen.getByText('No results')).toBeInTheDocument();
+    expect(screen.getByText('Nothing matches. Check the spelling.')).toBeInTheDocument();
     expect(screen.queryAllByRole('option')).toHaveLength(0);
   });
 
@@ -294,7 +294,7 @@ describe('Combobox searched by the server', () => {
   it('offers what the caller gives when nothing is found', async () => {
     renderWithProviders(<ServerSearchHarness options={[]} />);
     await open();
-    expect(screen.getByText('No results')).toBeInTheDocument();
+    expect(screen.getByText('Nothing matches. Check the spelling.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Add them' })).toBeInTheDocument();
   });
 

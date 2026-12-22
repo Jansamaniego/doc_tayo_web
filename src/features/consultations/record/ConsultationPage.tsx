@@ -8,6 +8,8 @@ import { Alert } from '@/design-system/components/alert.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { useBranch, useBranchTimeZone, type Branch } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
@@ -85,8 +87,8 @@ function Record({
   const signedBy = encounter.finalizedBy?.fullName ?? '';
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Consultation`}</h1>
+    <PageLayout width="reading">
+      <PageHeader title={t`Consultation`} />
       <LeaveGuard shouldBlock={writes.hasUnsaved} beforeLeaving={writes.flushAll} />
       {writes.notSaved.length > 0 && (
         <NotSavedBox entries={writes.notSaved} onAmend={mayAmend ? setAmending : undefined} />
@@ -217,7 +219,7 @@ function Record({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }
 

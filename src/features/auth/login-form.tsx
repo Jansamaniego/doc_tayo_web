@@ -15,6 +15,7 @@ import {
 } from '@/design-system/patterns/form-error-summary.tsx';
 import { ActionWithReason } from '@/design-system/patterns/permission.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
+import { looksLikeEmail } from '@/lib/email.ts';
 import { readPreference } from '@/lib/preferences.ts';
 
 import { useRateLimitReason } from './rate-limit.ts';
@@ -39,6 +40,8 @@ export function LoginForm({ notice, onSignedIn }: LoginFormProps) {
   const controller = useSessionController();
   const { register, handleSubmit, setValue, setFocus, formState } = useForm<Values>({
     defaultValues: { email: '', password: '' },
+    // A field is checked when the person leaves it, then again as they correct it.
+    mode: 'onTouched',
   });
   const [shared, setShared] = useState(() => readPreference('sharedComputer'));
   const [failure, setFailure] = useState<ApiError | undefined>();
@@ -47,7 +50,7 @@ export function LoginForm({ notice, onSignedIn }: LoginFormProps) {
 
   const NOTICES: Record<LoginNotice, string> = {
     inactive: t`You were signed out because the computer was not used for 10 minutes.`,
-    expired: t`Your session ended. Please sign in again.`,
+    expired: t`Your session ended. Sign in again.`,
     'signed-out-elsewhere': t`You signed out in another window.`,
     'password-changed': t`Your password was changed. For your safety, every device was signed out.`,
     'email-changed': t`Your email was changed. Sign in with your new address.`,
@@ -93,7 +96,8 @@ export function LoginForm({ notice, onSignedIn }: LoginFormProps) {
       }}
     >
       {notice && <Alert variant="info">{NOTICES[notice]}</Alert>}
-      <FormErrorSummary errors={summary} focusKey={attempt} />
+      {/* Checks made on blur stay by their field; the summary is for a refused Sign in. */}
+      <FormErrorSummary errors={attempt > 0 ? summary : []} focusKey={attempt} />
       {failure?.code === 'INVALID_CREDENTIALS' && (
         <Alert variant="danger">{messageForError(failure)}</Alert>
       )}
@@ -112,7 +116,11 @@ export function LoginForm({ notice, onSignedIn }: LoginFormProps) {
         autoCapitalize="none"
         spellCheck={false}
         error={formState.errors.email?.message}
-        {...register('email', { required: t`Enter your email address.` })}
+        {...register('email', {
+          required: t`Enter your email address.`,
+          validate: (value) =>
+            looksLikeEmail(value.trim()) || t`Enter an email address like name@example.com.`,
+        })}
       />
       <PasswordField
         label={t`Password`}

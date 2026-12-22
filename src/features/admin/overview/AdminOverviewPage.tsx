@@ -1,5 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 import {
@@ -19,17 +21,14 @@ export function AdminOverviewPage() {
   const { t } = useLingui();
   usePageTitle(t`Platform overview`);
   return (
-    <div className="flex flex-col gap-12">
-      <div className="flex flex-col gap-2">
-        <h1>{t`Platform overview`}</h1>
-        <p className="text-body-lg text-ink-secondary">{t`All clinics on DocTayo`}</p>
-      </div>
+    <PageLayout width="content">
+      <PageHeader title={t`Platform overview`} lead={t`All clinics on DocTayo`} />
       <ClinicCounts />
       <PeopleCounts />
       <NeedsAttention />
       <ClinicsPreview />
       <SampleActivity />
       <SystemStatus />
-    </div>
+    </PageLayout>
   );
 }

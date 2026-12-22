@@ -88,7 +88,7 @@ export const ReadOnlyForViewers: Story = {
 export const NoAccessPage: Story = { render: () => <NoAccess /> };
 export const TemporarilyUnavailable: Story = {
   render: () => (
-    <ActionWithReason reason="Please wait 2 minutes before trying again.">Sign in</ActionWithReason>
+    <ActionWithReason reason="Wait 2 minutes, then try again.">Sign in</ActionWithReason>
   ),
 };
 export const PrintTemplate: Story = {

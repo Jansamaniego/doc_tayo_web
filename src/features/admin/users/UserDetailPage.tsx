@@ -11,6 +11,8 @@ import { ConfirmDialog } from '@/design-system/components/confirm-dialog.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import { DetailRow } from '@/design-system/patterns/detail-row.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -89,15 +91,16 @@ export function UserDetailPage({
   }
 
   return (
-    <div className="flex max-w-reading flex-col gap-8">
-      <AppLink
-        href="/admin/users"
-        className="inline-flex min-h-target items-center gap-2 self-start"
-      >
-        <ArrowLeft aria-hidden="true" className="size-5" />
-        {t`All users`}
-      </AppLink>
-      <h1>{fullName}</h1>
+    <PageLayout width="reading">
+      <PageHeader
+        title={fullName}
+        back={
+          <AppLink href="/admin/users" className="inline-flex items-center gap-2">
+            <ArrowLeft aria-hidden="true" className="size-5" />
+            {t`All users`}
+          </AppLink>
+        }
+      />
 
       {failure &&
         (failure.code === 'CONFLICT' ? (
@@ -112,7 +115,7 @@ export function UserDetailPage({
 
       <section
         aria-labelledby="user-details"
-        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6"
       >
         <h2 id="user-details" className="text-h3">
           {t`Details`}
@@ -131,7 +134,7 @@ export function UserDetailPage({
 
       <section
         aria-labelledby="user-access"
-        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+        className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6"
       >
         <h2 id="user-access" className="text-h3">
           {t`Access`}
@@ -172,6 +175,6 @@ export function UserDetailPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

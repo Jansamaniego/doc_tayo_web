@@ -5,13 +5,13 @@ import { useState } from 'react';
 import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
-import { StatusPill } from '@/design-system/components/badge.tsx';
 import { Button } from '@/design-system/components/button.tsx';
 import { Checkbox } from '@/design-system/components/choice-fields.tsx';
 import { DataTable } from '@/design-system/components/data-table.tsx';
 import { Pagination } from '@/design-system/components/pagination.tsx';
 import { EmptyState } from '@/design-system/components/state-views.tsx';
 import { SearchField } from '@/design-system/components/text-fields.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { useClinicTimeZone } from '@/features/staff/api/clinic-time-zone.ts';
 import { todayInZone } from '@/lib/datetime/index.ts';
 import { AppButtonLink, AppLink } from '@/lib/app-link.tsx';
@@ -97,12 +97,10 @@ export function PatientsPage({
           {
             id: 'status',
             header: t`Status`,
-            cell: (row: Patient) =>
-              row.archivedAt ? (
-                <StatusPill status="neutral">{t`Archived`}</StatusPill>
-              ) : (
-                <StatusPill status="success">{t`Active`}</StatusPill>
-              ),
+            kind: 'status' as const,
+            cell: (row: Patient) => (
+              <RecordStatus kind="patient" status={row.archivedAt ? 'archived' : 'active'} />
+            ),
           },
         ]
       : []),
@@ -110,12 +108,17 @@ export function PatientsPage({
 
   const empty =
     q === '' ? (
-      <EmptyState topic="people" title={t`No patients yet`} action={register} />
+      <EmptyState
+        topic="people"
+        title={t`No patients yet`}
+        {...(register && { description: t`Register a patient to book their first visit.` })}
+        action={register}
+      />
     ) : (
       <EmptyState
         topic="search"
-        title={t`No patient matches your search`}
-        description={t`Check the spelling, or try the patient number or phone number.`}
+        title={t`No patients match “${q}”`}
+        description={t`Check the spelling or try their number.`}
         action={
           <div className="flex flex-wrap justify-center gap-3">
             <Button

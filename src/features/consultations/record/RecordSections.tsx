@@ -32,7 +32,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
   return (
     <section
       aria-labelledby={id}
-      className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-6 shadow-1"
+      className="flex flex-col gap-3 rounded-lg border border-divider bg-surface p-6"
     >
       <h2 id={id} className="text-h3">
         {title}

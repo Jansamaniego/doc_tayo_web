@@ -5,6 +5,8 @@ import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { branchTimeZone, useBranch } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { AppLink } from '@/lib/app-link.tsx';
@@ -134,9 +136,8 @@ export function EditAppointmentPage({
   if (isGone) return <AppointmentNotFound />;
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <BackToAppointments />
-      <h1>{t`Edit appointment`}</h1>
+    <PageLayout width="form">
+      <PageHeader title={t`Edit appointment`} back={<BackToAppointments />} />
       {missing.length > 0 ? (
         missing.map(({ permission, reason }) => <p key={permission}>{reason}</p>)
       ) : (
@@ -149,6 +150,6 @@ export function EditAppointmentPage({
           }}
         />
       )}
-    </div>
+    </PageLayout>
   );
 }

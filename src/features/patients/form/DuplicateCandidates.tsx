@@ -2,7 +2,7 @@ import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { useEffect, useId, useState } from 'react';
 
-import { StatusPill } from '@/design-system/components/badge.tsx';
+import { RecordStatus } from '@/design-system/patterns/record-status.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { formatPlainDate } from '@/lib/datetime/plain-date.ts';
 
@@ -96,7 +96,7 @@ export function DuplicateCandidates({
                   <span className="font-semibold">{reasons[reason]}</span>
                   {patient.archivedAt && (
                     <span>
-                      <StatusPill status="neutral">{t`Archived`}</StatusPill>
+                      <RecordStatus kind="patient" status="archived" />
                     </span>
                   )}
                   <AppLink

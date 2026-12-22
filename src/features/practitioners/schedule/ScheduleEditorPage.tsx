@@ -13,6 +13,8 @@ import {
   FormErrorSummary,
   type SummaryEntry,
 } from '@/design-system/patterns/form-error-summary.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useBranches, type Branch } from '@/features/clinic/api/branches.ts';
 import { useClinicTimeZone } from '@/features/staff/api/clinic-time-zone.ts';
 import { AppButtonLink } from '@/lib/app-link.tsx';
@@ -213,9 +215,8 @@ function Editor({
   if (missing) return <PractitionerNotFound />;
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Edit weekly schedule`}</h1>
-      <p className="break-words text-body-lg font-semibold">{name}</p>
+    <PageLayout width="reading">
+      <PageHeader title={t`Edit weekly schedule`} lead={name} />
       <p>{t`Times are the local time of each branch.`}</p>
       {active.length === 0 && (
         <Alert variant="warning">{t`Add an active branch before adding hours.`}</Alert>
@@ -314,7 +315,7 @@ function Editor({
           !isSameWeek(draft, original)
         }
       />
-    </div>
+    </PageLayout>
   );
 }
 

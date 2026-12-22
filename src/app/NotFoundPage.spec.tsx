@@ -15,6 +15,15 @@ describe('NotFoundPage', () => {
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/');
   });
 
+  it('is a centred message with a picture, a line of help and the way home', () => {
+    const { container } = renderWithProviders(<NotFoundPage />);
+    expect(container.querySelector('[data-illustration]')).not.toBeNull();
+    expect(
+      screen.getByText('The address may be wrong, or the page may have moved.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+  });
+
   it('sets the page title', () => {
     renderWithProviders(<NotFoundPage />);
     expect(document.title).toBe('Page not found');

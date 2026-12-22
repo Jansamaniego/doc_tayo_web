@@ -168,8 +168,15 @@ describe('BranchesPage', () => {
     const first = render({ status: 'inactive' });
     expect(await screen.findByText('No inactive branches')).toBeInTheDocument();
     first.unmount();
-    render();
+    const second = render();
     expect(await screen.findByText('No active branches')).toBeInTheDocument();
+    second.unmount();
+    render({ status: 'all' });
+    expect(await screen.findByText('No branches yet')).toBeInTheDocument();
+    expect(
+      screen.getByText("Add the clinic's first branch to start booking appointments."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Add branch' }).length).toBe(2);
   });
 
   it('shows the error with its request id and tries again', async () => {

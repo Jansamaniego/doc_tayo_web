@@ -131,9 +131,7 @@ describe('ChangeEmailForm', () => {
     setup(() => errorBody(429, 'RATE_LIMITED', [], { 'Retry-After': '120' }));
     await fill();
     await send();
-    expect(
-      await screen.findByText(/Please wait 2 minutes before trying again/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Wait 2 minutes, then try again/)).toBeInTheDocument();
     expect(emailField()).toHaveValue('new@example.com');
   });
 

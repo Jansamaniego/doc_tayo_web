@@ -305,7 +305,7 @@ test.describe('the front desk registers a patient', () => {
     await expectNoAxeViolations(page);
 
     await searchList(page);
-    await expect(page.getByText('No patient matches your search').or(row)).toBeVisible();
+    await expect(page.getByText(/No patients match “/).or(row)).toBeVisible();
     await expect(row).toHaveCount(0);
     await page.getByRole('checkbox', { name: 'Show archived' }).check();
     await row.click();

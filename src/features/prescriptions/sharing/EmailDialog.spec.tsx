@@ -264,9 +264,7 @@ describe('EmailDialog: the clinic emails a signed prescription (10.19)', () => {
       expect(toField(dialog)).toHaveValue('juan@example.com');
     });
     await user.click(dialog.getByRole('button', { name: 'Send email' }));
-    expect(
-      await dialog.findByText('Please wait 1 minute before trying again.'),
-    ).toBeInTheDocument();
+    expect(await dialog.findByText('Wait 1 minute, then try again.')).toBeInTheDocument();
     expect(dialog.getByRole('button', { name: 'Send email' })).toHaveAttribute(
       'aria-disabled',
       'true',

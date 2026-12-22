@@ -2,6 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { ArrowLeft } from 'lucide-react';
 
 import { notify } from '@/design-system/components/toast.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
@@ -11,15 +13,16 @@ export function NewClinicPage({ onCreated }: { onCreated: (tenantId: string) => 
   const { t } = useLingui();
   usePageTitle(t`New clinic`);
   return (
-    <div className="flex flex-col gap-6">
-      <AppLink
-        href="/admin/clinics"
-        className="inline-flex min-h-target items-center gap-2 self-start"
-      >
-        <ArrowLeft aria-hidden="true" className="size-5" />
-        {t`All clinics`}
-      </AppLink>
-      <h1>{t`New clinic`}</h1>
+    <PageLayout width="form">
+      <PageHeader
+        title={t`New clinic`}
+        back={
+          <AppLink href="/admin/clinics" className="inline-flex items-center gap-2">
+            <ArrowLeft aria-hidden="true" className="size-5" />
+            {t`All clinics`}
+          </AppLink>
+        }
+      />
       <NewClinicForm
         onCreated={({ id, ownerEmail }) => {
           // The page cannot tell which email went out (a setup link for a new owner, a notice for an
@@ -28,6 +31,6 @@ export function NewClinicPage({ onCreated }: { onCreated: (tenantId: string) => 
           onCreated(id);
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

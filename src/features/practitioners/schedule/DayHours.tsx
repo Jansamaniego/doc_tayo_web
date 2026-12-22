@@ -43,7 +43,7 @@ export function DayHours({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-4 shadow-1 md:p-6"
+      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-4 md:p-6"
     >
       <h2 id={headingId} className="text-h3">
         {day}

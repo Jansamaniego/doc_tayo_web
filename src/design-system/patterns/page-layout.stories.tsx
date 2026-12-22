@@ -8,7 +8,7 @@ import { SearchField } from '@/design-system/components/text-fields.tsx';
 import { SelectField } from '@/design-system/components/select-fields.tsx';
 
 import { Avatar } from './avatar.tsx';
-import { CenteredMessage } from './centered-message.tsx';
+import { CenteredMessage, RecordNotFound } from './centered-message.tsx';
 import { FilterBar } from './filter-bar.tsx';
 import { PageHeader } from './page-header.tsx';
 import { PageLayout } from './page-layout.tsx';
@@ -95,5 +95,13 @@ export const MessagePage: Story = {
     >
       <p>The link may be old, or the page was moved.</p>
     </CenteredMessage>
+  ),
+};
+export const RecordMissing: Story = {
+  render: () => (
+    <RecordNotFound
+      title="We could not find this patient"
+      back={<Button variant="secondary">All patients</Button>}
+    />
   ),
 };

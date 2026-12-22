@@ -82,7 +82,7 @@ function Section({ patientId, timeZone }: { patientId: string; timeZone: string 
   return (
     <section
       aria-labelledby="access-history"
-      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6"
     >
       <h2 id="access-history" className="text-h3">
         {t`Access history`}

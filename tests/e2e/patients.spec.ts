@@ -110,7 +110,7 @@ test.describe('the front desk', () => {
       expect(new URL(page.url()).search).toBe('');
     }
     await search('nobody-called-this-zzz');
-    await expect(page.getByText('No patient matches your search')).toBeVisible();
+    await expect(page.getByText(/No patients match “/)).toBeVisible();
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Clear search' }).click();
     await expect(row('Dela Cruz, Juan')).toBeVisible();
@@ -208,7 +208,7 @@ test.describe('another clinic', () => {
     await expect(page.getByRole('row', { name: /Dela Cruz/ })).toHaveCount(0);
     await page.getByRole('searchbox', { name: SEARCH }).fill('Dela Cruz');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('No patient matches your search')).toBeVisible();
+    await expect(page.getByText(/No patients match “/)).toBeVisible();
     // A Sunrise patient's address, opened from Lakeside: the API says "not found", never whose it is.
     expect(sunrisePatientPath).not.toBe('');
     await page.goto(sunrisePatientPath);

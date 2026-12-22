@@ -291,6 +291,13 @@ describe('StaffListPage', () => {
     expect(await screen.findByText('No staff yet')).toBeInTheDocument();
   });
 
+  it('names the words searched for when nothing matched', async () => {
+    server.use(http.get(`${API}/members`, () => HttpResponse.json(page([]))));
+    renderWithProviders(<Harness />);
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Search staff' }), 'zzz{Enter}');
+    expect(await screen.findByText('No staff match “zzz”')).toBeInTheDocument();
+  });
+
   it('says nothing matched and offers to clear the search', async () => {
     server.use(http.get(`${API}/members`, () => HttpResponse.json(page([]))));
     renderWithProviders(<Harness initial={{ status: 'removed' }} />);

@@ -104,7 +104,7 @@ test.describe('an owner', () => {
 
     await page.getByRole('searchbox', { name: 'Search staff' }).fill('nobody-called-this-zzz');
     await page.keyboard.press('Enter');
-    await expect(page.getByText('No staff match your search')).toBeVisible();
+    await expect(page.getByText(/No staff match “/)).toBeVisible();
     await expectNoAxeViolations(page);
   });
 

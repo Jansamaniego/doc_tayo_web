@@ -41,7 +41,7 @@ export function PageHeader({
       >
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="break-words">{title}</h1>
-          {lead && <div className="text-body-lg text-ink-secondary">{lead}</div>}
+          {lead && <div className="text-body-lg break-words text-ink-secondary">{lead}</div>}
           {details && <div className="flex flex-wrap items-center gap-3">{details}</div>}
         </div>
         {hasActions && (

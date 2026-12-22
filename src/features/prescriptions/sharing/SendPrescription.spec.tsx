@@ -256,7 +256,9 @@ describe('SendPrescription: the PDF of a signed prescription (10.18)', () => {
     renderConsultationPage();
     await user.click(await screen.findByRole('button', { name: 'Share…' }));
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Something went wrong on our side. Please try again.');
+    expect(alert).toHaveTextContent(
+      'We could not finish that on our side. Try again, or come back in a minute.',
+    );
     expect(alert).toHaveTextContent('req-1');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(shared).toEqual([]);

@@ -6,6 +6,8 @@ import { messageForError } from '@/api/error-messages.ts';
 import type { ApiError } from '@/api/errors.ts';
 import { ErrorState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { AppLink } from '@/lib/app-link.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
@@ -40,15 +42,16 @@ export function NewBranchPage({
   }
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <AppLink
-        href="/clinic/branches"
-        className="inline-flex min-h-target items-center gap-2 self-start"
-      >
-        <ArrowLeft aria-hidden="true" className="size-5" />
-        {t`All branches`}
-      </AppLink>
-      <h1>{t`Add a branch`}</h1>
+    <PageLayout width="form">
+      <PageHeader
+        title={t`Add a branch`}
+        back={
+          <AppLink href="/clinic/branches" className="inline-flex items-center gap-2">
+            <ArrowLeft aria-hidden="true" className="size-5" />
+            {t`All branches`}
+          </AppLink>
+        }
+      />
       {failure && <ErrorState message={messageForError(failure)} requestId={failure.requestId} />}
       <BranchForm
         submitLabel={t`Add branch`}
@@ -56,6 +59,6 @@ export function NewBranchPage({
         onSubmit={createBranch}
         onFailed={setFailure}
       />
-    </div>
+    </PageLayout>
   );
 }

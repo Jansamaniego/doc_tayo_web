@@ -110,7 +110,7 @@ describe('VerifyEmailForm', () => {
   it('RATE_LIMITED asks the person to wait', async () => {
     setup({ reply: () => errorBody(429, 'RATE_LIMITED', { 'Retry-After': '60' }) });
     await confirm();
-    expect(await screen.findByText(/Please wait 1 minute before trying again/)).toBeInTheDocument();
+    expect(await screen.findByText(/Wait 1 minute, then try again/)).toBeInTheDocument();
   });
 
   it('any other failure shows its words with the request id', async () => {

@@ -581,7 +581,6 @@ msgstr "Actions: all"
 #: src/features/appointments/view/use-view-choice.ts
 #: src/features/clinic/branches/BranchesPage.tsx
 #: src/features/clinical-summary/sections/ConditionSection.tsx
-#: src/features/patients/list/PatientsPage.tsx
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Active"
 msgstr "Active"
@@ -612,6 +611,10 @@ msgstr "Add a branch"
 #: src/features/practitioners/list/PractitionersPage.tsx
 msgid "Add a practitioner"
 msgstr "Add a practitioner"
+
+#: src/features/practitioners/list/PractitionersPage.tsx
+msgid "Add a practitioner so the front desk can book visits with them."
+msgstr "Add a practitioner so the front desk can book visits with them."
 
 #: src/features/services/form/NewServicePage.tsx
 #: src/features/services/list/ServicesPage.tsx
@@ -694,6 +697,14 @@ msgstr "Add service"
 #: src/features/clinic/profile/RemindersSection.tsx
 msgid "Add the clinic's contact email above so patients' replies reach you. Reminders ask patients to call the branch phone, or the clinic's phone if the branch has none."
 msgstr "Add the clinic's contact email above so patients' replies reach you. Reminders ask patients to call the branch phone, or the clinic's phone if the branch has none."
+
+#: src/features/clinic/branches/BranchesPage.tsx
+msgid "Add the clinic's first branch to start booking appointments."
+msgstr "Add the clinic's first branch to start booking appointments."
+
+#: src/features/services/list/ServicesPage.tsx
+msgid "Add what the clinic offers, with its usual length and price."
+msgstr "Add what the clinic offers, with its usual length and price."
 
 #: src/features/home/HomePage.tsx
 msgid "Add your branches"
@@ -953,8 +964,7 @@ msgstr "Archive {name}?"
 msgid "Archive patient"
 msgstr "Archive patient"
 
-#: src/features/patients/form/DuplicateCandidates.tsx
-#: src/features/patients/list/PatientsPage.tsx
+#: src/design-system/patterns/record-status.tsx
 msgid "Archived"
 msgstr "Archived"
 
@@ -1212,6 +1222,10 @@ msgstr "Cancelled on {cancelledOn}: {0}"
 msgid "Cancelling…"
 msgstr "Cancelling…"
 
+#: src/features/auth/AuthPage.tsx
+msgid "Care runs smoother when the front desk and the doctor see the same day."
+msgstr "Care runs smoother when the front desk and the doctor see the same day."
+
 #: src/features/clinical-summary/record/use-entry-forms.ts
 msgid "Category"
 msgstr "Category"
@@ -1267,15 +1281,15 @@ msgstr "Check the address before sending."
 msgid "Check the recipient before sending."
 msgstr "Check the recipient before sending."
 
+#: src/features/patients/list/PatientsPage.tsx
+msgid "Check the spelling or try their number."
+msgstr "Check the spelling or try their number."
+
 #: src/features/admin/clinics/ClinicsListPage.tsx
 #: src/features/admin/users/UsersListPage.tsx
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Check the spelling, or try another word."
 msgstr "Check the spelling, or try another word."
-
-#: src/features/patients/list/PatientsPage.tsx
-msgid "Check the spelling, or try the patient number or phone number."
-msgstr "Check the spelling, or try the patient number or phone number."
 
 #: src/features/clinical-summary/record/EntryDialog.tsx
 #: src/features/clinical-summary/status/StatusChangeDialog.tsx
@@ -1333,6 +1347,10 @@ msgstr "Choose a category."
 #: src/features/auth/select-clinic.tsx
 msgid "Choose a clinic"
 msgstr "Choose a clinic"
+
+#: src/api/error-messages.ts
+msgid "Choose a clinic to continue."
+msgstr "Choose a clinic to continue."
 
 #: src/design-system/components/date-fields.tsx
 msgid "Choose a date"
@@ -1887,6 +1905,14 @@ msgstr "Do not send"
 msgid "Do not send appointment reminders"
 msgstr "Do not send appointment reminders"
 
+#: src/api/error-messages.ts
+msgid "DocTayo is not available right now. Try again in a few minutes."
+msgstr "DocTayo is not available right now. Try again in a few minutes."
+
+#: src/api/error-messages.ts
+msgid "DocTayo is starting up. Try again in a moment."
+msgstr "DocTayo is starting up. Try again in a moment."
+
 #: src/features/home/HomePage.tsx
 msgid "Doctors and front-desk staff each get their own sign-in."
 msgstr "Doctors and front-desk staff each get their own sign-in."
@@ -2156,6 +2182,11 @@ msgstr "Enter a year from {MIN_PARTIAL_YEAR}."
 msgid "Enter an amount, for example 1,250.50."
 msgstr "Enter an amount, for example 1,250.50."
 
+#: src/features/auth/forgot-password-form.tsx
+#: src/features/auth/login-form.tsx
+msgid "Enter an email address like name@example.com."
+msgstr "Enter an email address like name@example.com."
+
 #: src/features/consultations/vital-sign-rules.ts
 msgid "Enter at least one measurement."
 msgstr "Enter at least one measurement."
@@ -2352,6 +2383,10 @@ msgstr "Family"
 msgid "Female"
 msgstr "Female"
 
+#: src/api/error-messages.ts
+msgid "Fill in this field."
+msgstr "Fill in this field."
+
 #: src/features/clinic/branches/BranchesPage.tsx
 msgid "Filter branches"
 msgstr "Filter branches"
@@ -2377,9 +2412,17 @@ msgstr "Filter the audit log"
 msgid "Find a patient"
 msgstr "Find a patient"
 
+#: src/features/admin/clinics/ClinicsListPage.tsx
+msgid "Find clinics"
+msgstr "Find clinics"
+
 #: src/features/staff/members/StaffListPage.tsx
 msgid "Find staff"
 msgstr "Find staff"
+
+#: src/features/admin/users/UsersListPage.tsx
+msgid "Find users"
+msgstr "Find users"
 
 #: src/features/patients/form/use-patient-form.ts
 msgid "First name"
@@ -3298,6 +3341,10 @@ msgid "No clinics are suspended."
 msgstr "No clinics are suspended."
 
 #: src/features/admin/clinics/ClinicsListPage.tsx
+msgid "No clinics match “{q}”"
+msgstr "No clinics match “{q}”"
+
+#: src/features/admin/clinics/ClinicsListPage.tsx
 msgid "No clinics match your search"
 msgstr "No clinics match your search"
 
@@ -3403,8 +3450,8 @@ msgid "No patient found"
 msgstr "No patient found"
 
 #: src/features/patients/list/PatientsPage.tsx
-msgid "No patient matches your search"
-msgstr "No patient matches your search"
+msgid "No patients match “{q}”"
+msgstr "No patients match “{q}”"
 
 #: src/features/patients/list/PatientsPage.tsx
 msgid "No patients yet"
@@ -3429,10 +3476,6 @@ msgstr "No practitioners yet"
 #: src/features/prescriptions/editor/PrescriptionEditor.tsx
 msgid "No prescription"
 msgstr "No prescription"
-
-#: src/design-system/components/select-fields.tsx
-msgid "No results"
-msgstr "No results"
 
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "No revoked invitations"
@@ -3464,6 +3507,10 @@ msgid "No signed consultations"
 msgstr "No signed consultations"
 
 #: src/features/staff/members/StaffListPage.tsx
+msgid "No staff match “{q}”"
+msgstr "No staff match “{q}”"
+
+#: src/features/staff/members/StaffListPage.tsx
 msgid "No staff match your search"
 msgstr "No staff match your search"
 
@@ -3478,6 +3525,10 @@ msgstr "No unsigned consultations"
 #: src/features/appointments/PatientVisits.tsx
 msgid "No upcoming visits"
 msgstr "No upcoming visits"
+
+#: src/features/admin/users/UsersListPage.tsx
+msgid "No users match “{q}”"
+msgstr "No users match “{q}”"
 
 #: src/features/admin/users/UsersListPage.tsx
 msgid "No users match your search"
@@ -3634,6 +3685,10 @@ msgstr "Nothing in this period"
 #: src/features/audit/AccessHistory.tsx
 msgid "Nothing is recorded yet."
 msgstr "Nothing is recorded yet."
+
+#: src/design-system/components/select-fields.tsx
+msgid "Nothing matches. Check the spelling."
+msgstr "Nothing matches. Check the spelling."
 
 #: src/features/consultations/record/ChangedElsewhere.tsx
 msgid "Nothing shown here changed. Your text is still in its field: press Save again to save it."
@@ -4008,29 +4063,9 @@ msgstr "Platform role"
 msgid "Please check with reception."
 msgstr "Please check with reception."
 
-#: src/api/error-messages.ts
-msgid "Please choose a clinic to continue."
-msgstr "Please choose a clinic to continue."
-
-#: src/api/error-messages.ts
-msgid "Please fill in this field."
-msgstr "Please fill in this field."
-
 #: src/design-system/tv/tv-display.tsx
 msgid "Please have your queue number ready."
 msgstr "Please have your queue number ready."
-
-#: src/api/error-messages.ts
-msgid "Please sign in to continue."
-msgstr "Please sign in to continue."
-
-#: src/app/RouteErrorPage.tsx
-msgid "Please try again."
-msgstr "Please try again."
-
-#: src/features/auth/rate-limit.ts
-msgid "Please wait {duration} before trying again."
-msgstr "Please wait {duration} before trying again."
 
 #: src/design-system/components/date-fields.tsx
 msgid "PM"
@@ -4314,6 +4349,10 @@ msgstr "Reference: {requestId}"
 #: src/features/patients/list/PatientsPage.tsx
 msgid "Register a patient"
 msgstr "Register a patient"
+
+#: src/features/patients/list/PatientsPage.tsx
+msgid "Register a patient to book their first visit."
+msgstr "Register a patient to book their first visit."
 
 #: src/features/appointments/day/DayViewPage.tsx
 msgid "Register a walk-in"
@@ -4911,6 +4950,10 @@ msgstr "Sign consultation"
 msgid "Sign in"
 msgstr "Sign in"
 
+#: src/api/error-messages.ts
+msgid "Sign in to continue."
+msgstr "Sign in to continue."
+
 #: src/design-system/patterns/user-menu.tsx
 #: src/features/auth/select-clinic.tsx
 msgid "Sign out"
@@ -5024,8 +5067,8 @@ msgid "Someone else changed this patient. Check the record, then try again."
 msgstr "Someone else changed this patient. Check the record, then try again."
 
 #: src/api/error-messages.ts
-msgid "Someone else changed this while you were working. Please reload it and try again."
-msgstr "Someone else changed this while you were working. Please reload it and try again."
+msgid "Someone else changed this while you were working. Reload it, then try again."
+msgstr "Someone else changed this while you were working. Reload it, then try again."
 
 #: src/features/patients/form/VersionConflictNotice.tsx
 msgid "Someone else saved changes to this patient while you were editing"
@@ -5044,14 +5087,6 @@ msgstr "Someone else started using this address. Your email was not changed."
 #: src/lib/api-form-errors.ts
 msgid "Something else"
 msgstr "Something else"
-
-#: src/app/RouteErrorPage.tsx
-msgid "Something went wrong"
-msgstr "Something went wrong"
-
-#: src/api/error-messages.ts
-msgid "Something went wrong on our side. Please try again."
-msgstr "Something went wrong on our side. Please try again."
 
 #: src/features/appointments/form/BookingForm.tsx
 #: src/features/appointments/form/EditForm.tsx
@@ -5175,8 +5210,8 @@ msgid "Step {position} of {total}: {name}"
 msgstr "Step {position} of {total}: {name}"
 
 #: src/api/error-messages.ts
-msgid "Still saving. Please wait a moment."
-msgstr "Still saving. Please wait a moment."
+msgid "Still saving. Wait a moment."
+msgstr "Still saving. Wait a moment."
 
 #: src/features/clinical-summary/ClinicalSummary.tsx
 #: src/features/clinical-summary/sections/MedicationSection.tsx
@@ -5305,8 +5340,8 @@ msgid "That is already your email address."
 msgstr "That is already your email address."
 
 #: src/api/error-messages.ts
-msgid "That is too large to send. Please send less information."
-msgstr "That is too large to send. Please send less information."
+msgid "That is too large to send. Send less at a time."
+msgstr "That is too large to send. Send less at a time."
 
 #: src/api/error-messages.ts
 msgid "That kind of file is not supported."
@@ -5373,10 +5408,6 @@ msgstr "The file holds patients’ personal data: keep it somewhere safe. Every 
 msgid "The file was downloaded."
 msgstr "The file was downloaded."
 
-#: src/api/error-messages.ts
-msgid "The information could not be read. Please try again."
-msgstr "The information could not be read. Please try again."
-
 #. placeholder {0}: invitation.email
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "The invitation to {0} was revoked."
@@ -5389,6 +5420,10 @@ msgstr "The link could not be copied. Select it in the Link field and copy it."
 #: src/features/staff/invitations/InvitationsPage.tsx
 msgid "The link in their email will stop working. You can invite them again later."
 msgstr "The link in their email will stop working. You can invite them again later."
+
+#: src/design-system/patterns/centered-message.tsx
+msgid "The link may be wrong, or the record may belong to another clinic."
+msgstr "The link may be wrong, or the record may belong to another clinic."
 
 #: src/features/staff/invitations/InviteDialog.tsx
 msgid "The Owner role is given afterwards, from the person's page."
@@ -5439,10 +5474,6 @@ msgstr "The practitioner’s profile lacks details a prescription must show, suc
 msgid "The record is kept and marked voided. Its appointment stays checked in, so a new consultation can be started."
 msgstr "The record is kept and marked voided. Its appointment stays checked in, so a new consultation can be started."
 
-#: src/api/error-messages.ts
-msgid "The service is not available right now. Please try again shortly."
-msgstr "The service is not available right now. Please try again shortly."
-
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "The service is not ready right now"
 msgstr "The service is not ready right now"
@@ -5450,10 +5481,6 @@ msgstr "The service is not ready right now"
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "The service is ready"
 msgstr "The service is ready"
-
-#: src/api/error-messages.ts
-msgid "The service is starting up. Please try again in a moment."
-msgstr "The service is starting up. Please try again in a moment."
 
 #: src/features/consultations/intake/VitalSignsIntake.tsx
 msgid "The set measured at {removingWhen} is removed from this consultation."
@@ -5680,8 +5707,8 @@ msgstr "This link has expired, was already used, or a newer link was sent."
 
 #: src/api/error-messages.ts
 #: src/features/auth/token-form-parts.tsx
-msgid "This link is not valid or has expired. Please ask for a new one."
-msgstr "This link is not valid or has expired. Please ask for a new one."
+msgid "This link is not valid or has expired. Ask for a new one."
+msgstr "This link is not valid or has expired. Ask for a new one."
 
 #: src/features/prescription-public/SharedPrescriptionPage.tsx
 msgid "This link is not valid. Ask the clinic for a new one."
@@ -5704,8 +5731,8 @@ msgid "This page was opened for another clinic. Nothing was saved. Check which c
 msgstr "This page was opened for another clinic. Nothing was saved. Check which clinic you are in and try again."
 
 #: src/api/error-messages.ts
-msgid "This password is too easy to guess. Please choose another."
-msgstr "This password is too easy to guess. Please choose another."
+msgid "This password is too easy to guess. Choose another."
+msgstr "This password is too easy to guess. Choose another."
 
 #: src/features/prescriptions/sharing/EmailDialog.tsx
 msgid "This patient has no email address."
@@ -5796,8 +5823,8 @@ msgid "This records that the patient was asked and has no known allergies."
 msgstr "This records that the patient was asked and has no known allergies."
 
 #: src/api/error-messages.ts
-msgid "This request was already sent with different details. Please start again."
-msgstr "This request was already sent with different details. Please start again."
+msgid "This request was already sent with different details. Start again."
+msgstr "This request was already sent with different details. Start again."
 
 #: src/api/error-messages.ts
 msgid "This role cannot be given through an invitation."
@@ -5913,8 +5940,8 @@ msgid "Today, in the branch’s time."
 msgstr "Today, in the branch’s time."
 
 #: src/api/error-messages.ts
-msgid "Too many attempts. Please wait a moment and try again."
-msgstr "Too many attempts. Please wait a moment and try again."
+msgid "Too many attempts. Wait a moment, then try again."
+msgstr "Too many attempts. Wait a moment, then try again."
 
 #: src/features/prescription-public/SharedPrescriptionPage.tsx
 msgid "Too many tries. Wait a minute and try again."
@@ -5933,6 +5960,10 @@ msgstr "Treatment, advice and follow-up."
 #: src/features/appointments/week/WeekDays.tsx
 msgid "Try again"
 msgstr "Try again"
+
+#: src/app/RouteErrorPage.tsx
+msgid "Try again, or come back in a minute."
+msgstr "Try again, or come back in a minute."
 
 #: src/design-system/components/confirm-dialog.tsx
 msgid "Type {typeToConfirm} exactly to continue."
@@ -6094,6 +6125,10 @@ msgstr "Voided on {voidedOn}: {voidReason}"
 msgid "Voiding…"
 msgstr "Voiding…"
 
+#: src/features/auth/rate-limit.ts
+msgid "Wait {duration}, then try again."
+msgstr "Wait {duration}, then try again."
+
 #: src/features/admin/overview/OverviewBlocks.tsx
 msgid "Waiting to set a password"
 msgstr "Waiting to set a password"
@@ -6169,18 +6204,30 @@ msgstr "We could not find this service"
 msgid "We could not find what you were looking for."
 msgstr "We could not find what you were looking for."
 
+#: src/api/error-messages.ts
+msgid "We could not finish that on our side. Try again, or come back in a minute."
+msgstr "We could not finish that on our side. Try again, or come back in a minute."
+
+#: src/app/RouteErrorPage.tsx
+msgid "We could not load this page"
+msgstr "We could not load this page"
+
+#: src/api/error-messages.ts
+msgid "We could not read what was sent. Try again."
+msgstr "We could not read what was sent. Try again."
+
 #: src/features/appointments/day/DayList.tsx
 #: src/features/appointments/week/WeekDays.tsx
 msgid "We could not refresh this list. It may be out of date."
 msgstr "We could not refresh this list. It may be out of date."
 
 #: src/api/error-messages.ts
-msgid "We could not send that request. Please start again."
-msgstr "We could not send that request. Please start again."
+msgid "We could not send that request. Start again."
+msgstr "We could not send that request. Start again."
 
 #: src/api/error-messages.ts
-msgid "We could not understand that request. Please try again."
-msgstr "We could not understand that request. Please try again."
+msgid "We could not understand that request. Try again."
+msgstr "We could not understand that request. Try again."
 
 #: src/features/admin/clinics/NewClinicForm.tsx
 msgid "We email the owner a link to set up their account."
@@ -6474,12 +6521,12 @@ msgid "Your practitioner profile is not active, so a signature cannot be stored.
 msgstr "Your practitioner profile is not active, so a signature cannot be stored."
 
 #: src/features/auth/login-form.tsx
-msgid "Your session ended. Please sign in again."
-msgstr "Your session ended. Please sign in again."
+msgid "Your session ended. Sign in again."
+msgstr "Your session ended. Sign in again."
 
 #: src/api/error-messages.ts
-msgid "Your session needs to be renewed. Please try again."
-msgstr "Your session needs to be renewed. Please try again."
+msgid "Your session needs to be renewed. Try again."
+msgstr "Your session needs to be renewed. Try again."
 
 #: src/features/prescriptions/signature/MySignature.tsx
 msgid "Your stored signature"

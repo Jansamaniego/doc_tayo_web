@@ -45,6 +45,30 @@ function Harness({ initial = {} as UsersSearch }) {
 }
 
 describe('UsersListPage', () => {
+  it('breaks an email only at @ and dots, and keeps the status and the count on one line', async () => {
+    server.use(http.get(`${API}/admin/users`, () => HttpResponse.json(page([user()]))));
+    renderWithProviders(<Harness />);
+    const row = within(await screen.findByRole('table')).getByRole('row', { name: /Ana Cruz/ });
+    expect(row.querySelector('wbr')).not.toBeNull();
+    const cell = (text: string) => within(row).getByText(text).closest('td')?.firstElementChild;
+    expect(cell('Active')).toHaveClass('whitespace-nowrap');
+    expect(cell('2')).toHaveClass('num', 'justify-end');
+  });
+
+  it('keeps the search and the status filter in one filter bar, with the count under it', async () => {
+    server.use(
+      http.get(`${API}/admin/users`, () => HttpResponse.json(page([user(), user({ id: 'x2' })]))),
+    );
+    renderWithProviders(<Harness />);
+    const bar = screen.getByRole('group', { name: 'Find users' });
+    expect(within(bar).getByRole('searchbox', { name: 'Search users' })).toBeInTheDocument();
+    expect(within(bar).getByRole('combobox', { name: 'Status' })).toBeInTheDocument();
+    expect(await within(bar).findByText('2 users found')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1 }).closest('[data-page-header-row]'),
+    ).not.toBeNull();
+  });
+
   it('lists accounts with status in words, a Platform admin badge and the number of clinics', async () => {
     server.use(
       http.get(`${API}/admin/users`, () =>
@@ -159,7 +183,7 @@ describe('UsersListPage', () => {
     renderWithProviders(<Harness />);
     await screen.findByRole('table');
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search users' }), 'zzz{Enter}');
-    expect(await screen.findByText(/No users match/)).toBeInTheDocument();
+    expect(await screen.findByText('No users match “zzz”')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(await screen.findByRole('table')).toBeInTheDocument();
   });

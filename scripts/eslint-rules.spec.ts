@@ -95,3 +95,57 @@ describe('the accent-on-Button rule', () => {
     ).toEqual([]);
   });
 }, 60_000);
+
+describe('the no-shadow-on-a-page rule', () => {
+  async function shadowErrors({ className, filePath }: { className: string; filePath: string }) {
+    const code = `export const box = ${JSON.stringify(className)};\n`;
+    const [result] = await eslint.lintText(code, { filePath });
+    return (result?.messages ?? []).filter((message) => message.message.includes('shadow'));
+  }
+
+  it.each([
+    'src/features/staff/members/MemberDetailPage.tsx',
+    'src/app/NotFoundPage.tsx',
+    'src/routes/_app/account.tsx',
+  ])('rejects a hand-made shadowed card in %s', async (filePath) => {
+    expect(
+      await shadowErrors({ className: 'rounded-lg border bg-surface p-6 shadow-1', filePath }),
+    ).toHaveLength(1);
+  });
+
+  it('leaves the design system its shadows (menus, popovers, dialogs)', async () => {
+    expect(
+      await shadowErrors({
+        className: 'z-50 rounded-lg bg-surface shadow-1',
+        filePath: 'src/design-system/components/date-fields.tsx',
+      }),
+    ).toEqual([]);
+  });
+}, 60_000);
+
+describe('the one-page-header rule', () => {
+  async function headingErrors(filePath: string) {
+    const code = 'export const a = <h1 className="break-words">Title</h1>;\n';
+    const [result] = await eslint.lintText(code, { filePath });
+    return (result?.messages ?? []).filter((message) => message.message.includes('PageHeader'));
+  }
+
+  it.each([
+    'src/features/admin/users/UsersListPage.tsx',
+    'src/features/services/form/NewServicePage.tsx',
+  ])('rejects a hand-written page title in %s', async (filePath) => {
+    expect(await headingErrors(filePath)).toHaveLength(1);
+  });
+
+  it.each([
+    'src/features/auth/AuthPage.tsx',
+    'src/features/auth/select-clinic.tsx',
+    'src/features/home/HomePage.tsx',
+    'src/features/appointments/record/AppointmentPage.tsx',
+    'src/features/prescriptions/print/PrescriptionPrintPage.tsx',
+    'src/features/prescription-public/SharedPrescriptionPage.tsx',
+    'src/design-system/patterns/page-header.tsx',
+  ])('leaves the pages with a heading of their own alone: %s', async (filePath) => {
+    expect(await headingErrors(filePath)).toEqual([]);
+  });
+}, 60_000);

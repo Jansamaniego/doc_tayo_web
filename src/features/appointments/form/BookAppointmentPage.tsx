@@ -5,6 +5,8 @@ import { messageForError } from '@/api/error-messages.ts';
 import { asApiError } from '@/api/errors.ts';
 import { useSession } from '@/api/session/session-store.ts';
 import { EmptyState, ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { useBranches, type Branch } from '@/features/clinic/api/branches.ts';
 import { useClinicProfile } from '@/features/clinic/api/tenant.ts';
 import { can } from '@/lib/permissions.ts';
@@ -102,14 +104,13 @@ export function BookAppointmentPage(props: PageProps) {
   ].filter(({ permission }) => !can(permissions, permission));
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <BackToAppointments />
-      <h1>{t`Book an appointment`}</h1>
+    <PageLayout width="form">
+      <PageHeader title={t`Book an appointment`} back={<BackToAppointments />} />
       {missing.length > 0 ? (
         missing.map(({ permission, reason }) => <p key={permission}>{reason}</p>)
       ) : (
         <ForClinic {...props} clinic={clinic} permissions={permissions} />
       )}
-    </div>
+    </PageLayout>
   );
 }

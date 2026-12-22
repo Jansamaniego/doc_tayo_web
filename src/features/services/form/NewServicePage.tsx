@@ -1,6 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 
 import { notify } from '@/design-system/components/toast.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { AppButtonLink } from '@/lib/app-link.tsx';
 import { useOpenedClinic } from '@/lib/opened-clinic.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
@@ -16,8 +18,8 @@ export function NewServicePage({ onCreated }: { onCreated: (service: Service) =>
   const create = useCreateService();
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Add a service`}</h1>
+    <PageLayout width="form">
+      <PageHeader title={t`Add a service`} />
       <ServiceForm
         initial={EMPTY_SERVICE}
         openedIn={clinic}
@@ -36,6 +38,6 @@ export function NewServicePage({ onCreated }: { onCreated: (service: Service) =>
           onCreated(service);
         }}
       />
-    </div>
+    </PageLayout>
   );
 }

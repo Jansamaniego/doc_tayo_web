@@ -63,7 +63,7 @@ export const PasswordWithServerError: Story = {
   render: () => (
     <PasswordField
       label="New password"
-      error="This password is too easy to guess. Please choose another."
+      error="This password is too easy to guess. Choose another."
     />
   ),
 };

@@ -121,7 +121,14 @@ export function PractitionersPage({
       }
     />
   ) : (
-    <EmptyState topic="people" title={t`No practitioners yet`} action={add} />
+    <EmptyState
+      topic="people"
+      title={t`No practitioners yet`}
+      {...(add && {
+        description: t`Add a practitioner so the front desk can book visits with them.`,
+      })}
+      action={add}
+    />
   );
 
   return (

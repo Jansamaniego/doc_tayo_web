@@ -266,6 +266,16 @@ describe('PractitionersPage: pages and states', () => {
     expect(await screen.findByText('Dr. Person 1')).toBeInTheDocument();
   });
 
+  it('tells a manager with no practitioners what to do next', async () => {
+    manage();
+    serve([entry(1, {}, null)]);
+    renderWithProviders(<Harness />);
+    expect(await screen.findByText('No practitioners yet')).toBeInTheDocument();
+    expect(
+      screen.getByText('Add a practitioner so the front desk can book visits with them.'),
+    ).toBeInTheDocument();
+  });
+
   it('shows loading, then that there are no practitioners yet', async () => {
     serve([entry(1, {}, null)]);
     renderWithProviders(<Harness />);

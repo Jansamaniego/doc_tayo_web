@@ -18,6 +18,7 @@ describe('STATUS_TONES (the one status colour map, plans/17-ui-revamp.md §2.2)'
       branch: { active: 'success', inactive: 'neutral' },
       practitioner: { active: 'success', inactive: 'neutral' },
       service: { active: 'success', inactive: 'neutral' },
+      patient: { active: 'success', archived: 'neutral' },
       clinic: { active: 'success', suspended: 'warning', deactivated: 'neutral' },
       user: { pending: 'info', active: 'success', deactivated: 'neutral' },
     });

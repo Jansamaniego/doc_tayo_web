@@ -16,6 +16,8 @@ import {
   FormErrorSummary,
   type SummaryEntry,
 } from '@/design-system/patterns/form-error-summary.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { NoAccess } from '@/design-system/patterns/permission.tsx';
 import { MySignature, RemoveSignature } from '../signature/MySignature.tsx';
 import { usePractitioner, type Practitioner } from '@/features/practitioners/api/practitioners.ts';
@@ -65,7 +67,7 @@ function Section({
     <section
       id={anchor}
       aria-labelledby={id}
-      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6 shadow-1"
+      className="flex flex-col gap-4 rounded-lg border border-divider bg-surface p-6"
     >
       <h2 id={id} className="text-h3">
         {title}
@@ -371,18 +373,20 @@ function Page({
     can(permissions, 'encounters.sign');
   const unsignable = template.embedSignature && !template.hasActiveSignature;
   return (
-    <div className="flex max-w-reading flex-col gap-8">
-      <AppLink
-        href={`/practitioners/${practitioner.id}`}
-        className="inline-flex min-h-target items-center gap-2 self-start"
-      >
-        <ArrowLeft aria-hidden="true" className="size-5" />
-        {t`Back to ${name}`}
-      </AppLink>
-      <div className="flex flex-col gap-2">
-        <h1>{t`Prescription settings`}</h1>
-        <p className="break-words text-body-lg">{name}</p>
-      </div>
+    <PageLayout width="reading">
+      <PageHeader
+        title={t`Prescription settings`}
+        lead={name}
+        back={
+          <AppLink
+            href={`/practitioners/${practitioner.id}`}
+            className="inline-flex items-center gap-2"
+          >
+            <ArrowLeft aria-hidden="true" className="size-5" />
+            {t`Back to ${name}`}
+          </AppLink>
+        }
+      />
       {unsignable && (
         <Alert variant="warning">
           <p>
@@ -412,7 +416,7 @@ function Page({
       <Section title={t`Specimen`}>
         <PrescriptionSpecimen practitioner={practitioner} />
       </Section>
-    </div>
+    </PageLayout>
   );
 }
 

@@ -8,6 +8,8 @@ import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
 import { notify } from '@/design-system/components/toast.tsx';
 import { FormErrorSummary } from '@/design-system/patterns/form-error-summary.tsx';
+import { PageHeader } from '@/design-system/patterns/page-header.tsx';
+import { PageLayout } from '@/design-system/patterns/page-layout.tsx';
 import { AppButtonLink } from '@/lib/app-link.tsx';
 import { LeaveGuard } from '@/lib/leave-guard.tsx';
 import { SaveFailure, useOpenedClinic } from '@/lib/opened-clinic.tsx';
@@ -59,9 +61,8 @@ function EditForm({ opened, onSaved }: { opened: Practitioner; onSaved: () => vo
   if (missing) return <PractitionerNotFound />;
 
   return (
-    <div className="flex max-w-reading flex-col gap-6">
-      <h1>{t`Edit practitioner`}</h1>
-      <p className="break-words text-body-lg font-semibold">{opened.displayName}</p>
+    <PageLayout width="form">
+      <PageHeader title={t`Edit practitioner`} lead={opened.displayName} />
       <form
         noValidate
         className="flex flex-col gap-6"
@@ -86,7 +87,7 @@ function EditForm({ opened, onSaved }: { opened: Practitioner; onSaved: () => vo
       <LeaveGuard
         shouldBlock={() => !saved.current && sessionStore.get().status === 'signed-in' && isDirty}
       />
-    </div>
+    </PageLayout>
   );
 }
 

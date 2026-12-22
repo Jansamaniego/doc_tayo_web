@@ -252,6 +252,12 @@ describe('PatientsPage: the list', () => {
     const table = await screen.findByRole('table', { name: 'Patients' });
     expect(within(table).getByRole('row', { name: /Old, Juan/ })).toHaveTextContent('Archived');
     expect(within(table).getByRole('row', { name: /Dela Cruz/ })).toHaveTextContent('Active');
+    // The status never wraps, and carries its icon as well as its word.
+    const archived = within(within(table).getByRole('row', { name: /Old, Juan/ }))
+      .getByText('Archived')
+      .closest('td');
+    expect(archived?.firstElementChild).toHaveClass('whitespace-nowrap');
+    expect(archived?.querySelector('svg')).not.toBeNull();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Show archived' }));
     expect(urlState()).toBe('{}');
   });
@@ -273,6 +279,7 @@ describe('PatientsPage: states', () => {
     renderWithProviders(<Harness />);
     expect(screen.getByText('Loading patients…')).toBeInTheDocument();
     expect(await screen.findByText('No patients yet')).toBeInTheDocument();
+    expect(screen.getByText('Register a patient to book their first visit.')).toBeInTheDocument();
   });
 
   it('says no patient matches a search, and clearing it shows the list again', async () => {
@@ -284,7 +291,8 @@ describe('PatientsPage: states', () => {
     renderWithProviders(<Harness />);
     await screen.findByRole('table', { name: 'Patients' });
     await userEvent.type(searchBox(), 'zzzz{Enter}');
-    expect(await screen.findByText('No patient matches your search')).toBeInTheDocument();
+    expect(await screen.findByText('No patients match “zzzz”')).toBeInTheDocument();
+    expect(screen.getByText('Check the spelling or try their number.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(await screen.findByRole('table', { name: 'Patients' })).toBeInTheDocument();
     expect(searchBox()).toHaveValue('');
@@ -314,7 +322,7 @@ describe('PatientsPage: registering', () => {
     expect(links()).toHaveLength(2);
     expect(links()[0]).toHaveAttribute('href', '/patients/new');
     await userEvent.type(searchBox(), 'zzzz{Enter}');
-    await screen.findByText('No patient matches your search');
+    await screen.findByText(/^No patients match/);
     expect(links()).toHaveLength(2);
   });
 
