@@ -1,6 +1,6 @@
 # Phase 16: Filipino language release
 
-Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 and 16.1 built** (2026-12-22, see "As Built" at the end). 16.2 may start now; 16.3 waits for Q4a, 16.5 for D-25.
+Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 to 16.2 built** (2026-12-22, see "As Built" at the end). 16.3 (translation and review) waits for Q4a, 16.5 for D-25.
 
 Master plan: `plan.md` §5.6.1 (languages, decided: Q4, Q4a), §12 D-25, §15.2 Q4a.
 
@@ -70,19 +70,20 @@ Tests first:
 
 Tests first: the switcher specs (shown or not, switching keeps typed input, focus stays on the control, axe); the sign-in frame, the public page and the user menu specs; the router spec (switching from the user menu keeps the page). The e2e that switches to Filipino moved to 16.4 (see As Built).
 
-### 16.2 The translation workflow and the CI check
+### 16.2 The translation workflow and the CI check (built 2026-12-22)
 
 - `src/i18n/locales/fil.po` is filled by the translator; `npm run i18n:extract` keeps it in step with English.
 - **Review record:** `src/i18n/review/fil.json` holds, for each reviewed message, a hash of its English source and its Filipino text. A changed English message or a changed translation makes the record stale, so it needs review again. (A PO flag would be simpler; this works with any PO editor and survives re-extraction. Q79.)
-- **`npm run i18n:check`** (in CI, failing the build) for each language in `RELEASED_LOCALES`:
+- **The reviewer's spreadsheet:** `npm run i18n:review -- export fil review.csv` lists what needs a review (id, English, Filipino, an empty "approved" column); `npm run i18n:review -- record fil review.csv` records the rows marked `yes`, skipping any whose English or Filipino changed since the sheet was made.
+- **`npm run i18n:check`** (already in CI: it also re-extracts and fails if the catalogues are out of date) checks each translated catalogue:
   - every message has a translation;
   - every translation has a current review record;
   - placeholders, plural branches and tags match the English (`{name}`, `{count, plural, …}`, `<0>…</0>`);
   - no translation equals the message id.
-  For a language not yet released it reports the counts and passes, so work in progress can merge.
+  A released language fails on any of these. A language not yet released reports the counts and passes, so work in progress can merge, except that a broken translation (placeholder, plural, tag, id, or not parsing) fails even then.
 - The glossary (§4.1) lives next to the catalogue, `src/i18n/glossary-fil.md`.
 
-Tests first: `scripts/i18n-check.spec.ts` with small fixture catalogues (complete, missing, stale review, a broken placeholder, a broken plural, a released language failing, an unreleased one passing).
+Tests first: `scripts/translation-check.spec.ts` with small fixture catalogues (complete, missing, stale review, a broken placeholder, a broken plural, a released language failing, an unreleased one passing, the review sheet out and back).
 
 ### 16.3 Translation and review (people, not code)
 
@@ -130,10 +131,12 @@ A released language with a missing, unreviewed or stale message, or a broken pla
 src/i18n/index.ts            loads the catalogues: activateLocale (built 16.0)
 src/i18n/locale.ts           Locale, Language, RELEASED_LOCALES, localeToStart, intlLocale, perLocale, documentLanguage (built 16.0)
 src/i18n/locales/fil.po      the Filipino catalogue (created empty in 16.0; filled by the translator)
-src/i18n/review/fil.json     the review record (reviewer)
-src/i18n/glossary-fil.md     the glossary
+src/i18n/review/fil.json     the review record (created empty in 16.2; written by `npm run i18n:review -- record`)
+src/i18n/glossary-fil.md     the glossary and the review steps (16.2; the Filipino column is the translator's)
 src/features/language/       useLanguageChoice (the choices, `choose`) and LanguageSelect (built 16.1); the user menu's group is in the design system's UserMenu
-scripts/i18n-check.ts        the CI check, with its spec
+scripts/translation-check.ts the checks and the review sheet, with its spec (16.2)
+scripts/i18n-check.ts        `npm run i18n:check`'s translation part (16.2)
+scripts/i18n-review.ts       `npm run i18n:review` (16.2)
 ```
 
 ## 7. Backend dependencies
@@ -217,4 +220,29 @@ Checks run:
 - `npm test`: 211 files, 3,403 tests pass; the Manila pass 266. `lint`, `format:check`, `typecheck`, `tokens:check` pass; `i18n:extract` run (no new messages: the switcher's words are not translated).
 - `build` passes; startup JavaScript 168.8 of 170 kB (unchanged: the switcher is in lazy chunks). Storybook builds; axe passes on all 248 stories.
 - Not run: e2e (nothing changes on screen while Filipino is not released).
+
+### 16.2 The translation workflow and the CI check (2026-12-22)
+
+What was built:
+
+- **`scripts/translation-check.ts`:** reads a PO catalogue with `@lingui/format-po`; finds missing translations, translations never reviewed, reviews made stale by a change to the English or the Filipino (`reviewHash`: SHA-256 of both, 16 hex characters), and broken translations (a placeholder, a plural or select and its cases, or a numbered tag that differs from the English; the message id as the translation; a translation that does not parse, using `@messageformat/parser`). Word order and repeats are allowed.
+- **`npm run i18n:check`:** the existing script (re-extract, fail on a diff) now also runs `scripts/i18n-check.ts`. Today it prints `fil (not released): 1472 messages, 1472 missing, 0 not reviewed, 0 changed since review, 0 broken` and passes. It already runs in CI (`.github/workflows/ci.yml`).
+- **`npm run i18n:review`:** the reviewer's spreadsheet out (`export`) and back (`record`), so a clinic staff member reviews in a spreadsheet, not a code editor.
+- **`src/i18n/review/fil.json`** (empty) and **`src/i18n/glossary-fil.md`**: the terms that stay English (proposed), one row per clinic term with an empty Filipino column, the voice, and the review steps.
+- **`@messageformat/parser`** became a direct dev dependency (5.2.0, already installed through Lingui).
+
+Tests added (written first; the module did not exist): `scripts/translation-check.spec.ts`, 19 cases. To show the assertions bite, the placeholder comparison and the "not reviewed" rule were broken on purpose: 10 cases failed, and passed again once restored. By hand: with Filipino released for a moment, `npm run i18n:check` failed (exit 1) and listed the missing messages; the review commands ran on the real catalogue (0 to review) and refused a wrong command.
+
+Deviations from the plan above:
+
+- **The check is split** into `translation-check.ts` (logic, with the spec) and `i18n-check.ts` (the command), as `openapi.ts` and `api-check.ts` are; the spec is `translation-check.spec.ts`, not `i18n-check.spec.ts`.
+- **The review spreadsheet** (`npm run i18n:review`) was not in the plan. Without it the reviewer would have to edit a JSON of hashes.
+- **A broken translation fails before release too**, not only counts: it would show raw text or break a screen in Storybook and staging, where the reviewer works.
+- **The glossary has no Filipino in it yet.** Writing it here would be the unreviewed machine translation Q4a forbids; the translator fills it in 16.3.
+
+Checks run:
+
+- `npm test`: 212 files, 3,422 tests pass; the Manila pass 266. `lint`, `format:check`, `typecheck`, `tokens:check`, `i18n:check` pass.
+- `build` passes; startup JavaScript 168.8 of 170 kB (unchanged: nothing here ships to the browser).
+- Not run: e2e and Storybook (no screen changed).
 

@@ -62,18 +62,19 @@ Settings are documented in [docs/environment.md](docs/environment.md) and valida
 
 ## Scripts
 
-| Script                                                   | Purpose                                                      |
-| -------------------------------------------------------- | ------------------------------------------------------------ |
-| `npm run dev` / `build` / `preview`                      | Dev server, type-check + production build, preview           |
-| `npm run lint` / `format` / `format:check` / `typecheck` | Quality gates                                                |
-| `npm test`                                               | Unit and component specs (Vitest, axe inside)                |
-| `npm run test:e2e`                                       | Playwright, real API (below)                                 |
-| `npm run api:sync`                                       | Copy the contract from `../doc-tayo-api`, regenerate types   |
-| `npm run api:generate` / `api:check`                     | Regenerate / verify `src/api/schema.d.ts`                    |
-| `npm run i18n:extract` / `i18n:check`                    | Update / verify the message catalogues                       |
-| `npm run size`                                           | Startup and per-chunk bundle budgets (after `npm run build`) |
-| `npm run storybook` / `storybook:build`                  | The style guide: every token and component, every state      |
-| `npm run tokens:build` / `tokens:check`                  | Generate / verify the design token files                     |
+| Script                                                   | Purpose                                                          |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev` / `build` / `preview`                      | Dev server, type-check + production build, preview               |
+| `npm run lint` / `format` / `format:check` / `typecheck` | Quality gates                                                    |
+| `npm test`                                               | Unit and component specs (Vitest, axe inside)                    |
+| `npm run test:e2e`                                       | Playwright, real API (below)                                     |
+| `npm run api:sync`                                       | Copy the contract from `../doc-tayo-api`, regenerate types       |
+| `npm run api:generate` / `api:check`                     | Regenerate / verify `src/api/schema.d.ts`                        |
+| `npm run i18n:extract` / `i18n:check`                    | Update / verify the message catalogues (and the Filipino review) |
+| `npm run i18n:review -- export\|record fil <file.csv>`   | The Filipino reviewer's spreadsheet (src/i18n/glossary-fil.md)   |
+| `npm run size`                                           | Startup and per-chunk bundle budgets (after `npm run build`)     |
+| `npm run storybook` / `storybook:build`                  | The style guide: every token and component, every state          |
+| `npm run tokens:build` / `tokens:check`                  | Generate / verify the design token files                         |
 
 ## When the backend changes its contract
 
