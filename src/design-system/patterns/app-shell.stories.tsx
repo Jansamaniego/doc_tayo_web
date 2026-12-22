@@ -116,3 +116,27 @@ export const TabletOwner: Story = { render: () => shell('tablet', OWNER) };
 export const TabletOpened: Story = { render: () => shell('tablet', OWNER, false) };
 export const MobileOwner: Story = { render: () => shell('mobile', OWNER) };
 export const MobileReceptionist: Story = { render: () => shell('mobile', RECEPTIONIST) };
+
+/** Open the menu: once Filipino is released, the language is chosen here (plans/16-filipino.md 16.1). */
+export const UserMenuWithLanguage: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="flex justify-end">
+      <UserMenu
+        name="Ana Cruz"
+        onAccount={() => undefined}
+        onSignOut={() => undefined}
+        onSignOutEverywhere={() => undefined}
+        language={{
+          label: 'Language · Wika',
+          value: 'en',
+          options: [
+            { value: 'en', label: 'English', lang: 'en' },
+            { value: 'fil', label: 'Filipino', lang: 'fil' },
+          ],
+          onChange: () => undefined,
+        }}
+      />
+    </div>
+  ),
+};

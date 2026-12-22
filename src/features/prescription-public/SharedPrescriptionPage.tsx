@@ -6,6 +6,7 @@ import { messageForError } from '@/api/error-messages.ts';
 import { asApiError, type ApiError } from '@/api/errors.ts';
 import { Button } from '@/design-system/components/button.tsx';
 import { ErrorState, LoadingState } from '@/design-system/components/state-views.tsx';
+import { LanguageSelect } from '@/features/language/LanguageSelect.tsx';
 import { PrescriptionPages } from '@/features/prescriptions/print/PrescriptionSheet.tsx';
 import { useSheetPages } from '@/features/prescriptions/print/use-sheet-pages.ts';
 import { deviceTimeZone, formatMomentWithZone } from '@/lib/datetime/index.ts';
@@ -31,6 +32,9 @@ function Frame({ children }: { children: ReactNode }) {
       <meta name="referrer" content="no-referrer" />
       <meta name="robots" content="noindex" />
       {children}
+      <div className="print:hidden">
+        <LanguageSelect />
+      </div>
     </main>
   );
 }

@@ -101,6 +101,23 @@ describe('SelectField (native select, for short lists)', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  // A choice written in another language says so, for screen readers (plans/16-filipino.md 16.1).
+  it('marks an option written in another language', () => {
+    renderWithProviders(
+      <SelectField
+        label="Language"
+        options={[
+          { value: 'en', label: 'English', lang: 'en' },
+          { value: 'fil', label: 'Filipino', lang: 'fil' },
+        ]}
+        value="en"
+        onChange={() => undefined}
+      />,
+    );
+    expect(screen.getByRole('option', { name: 'Filipino' })).toHaveAttribute('lang', 'fil');
+    expect(screen.getByRole('option', { name: 'English' })).toHaveAttribute('lang', 'en');
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = renderWithProviders(
       <SelectField

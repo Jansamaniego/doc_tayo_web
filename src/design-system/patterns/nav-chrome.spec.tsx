@@ -184,6 +184,56 @@ describe('UserMenu', () => {
     expect(within(menu).getByText('Dr. Olivia Owner')).toBeInTheDocument();
   });
 
+  // plans/16-filipino.md 16.1: the language is chosen from the same menu, once there is a choice.
+  describe('the language choice', () => {
+    const language = {
+      label: 'Language · Wika',
+      value: 'en',
+      options: [
+        { value: 'en', label: 'English', lang: 'en' },
+        { value: 'fil', label: 'Filipino', lang: 'fil' },
+      ],
+      onChange: vi.fn(),
+    };
+
+    it('lists each language, marks the current one, and picks another', async () => {
+      renderWithProviders(
+        <UserMenu
+          name="Ana Cruz"
+          onSignOut={() => undefined}
+          onSignOutEverywhere={() => undefined}
+          language={language}
+        />,
+      );
+      await userEvent.click(screen.getByRole('button', { name: /Ana Cruz/ }));
+      const group = await screen.findByRole('group', { name: 'Language · Wika' });
+      const english = within(group).getByRole('menuitemradio', { name: 'English' });
+      const filipino = within(group).getByRole('menuitemradio', { name: 'Filipino' });
+      expect(english).toHaveAttribute('aria-checked', 'true');
+      expect(filipino).toHaveAttribute('aria-checked', 'false');
+      expect(filipino).toHaveAttribute('lang', 'fil');
+      // The menu sits in a portal outside the test's landmarks, as in the open-menu check below.
+      expect(
+        await axe(document.body, { rules: { region: { enabled: false } } }),
+      ).toHaveNoViolations();
+      await userEvent.click(filipino);
+      expect(language.onChange).toHaveBeenCalledWith('fil');
+    });
+
+    it('is not there when there is no choice to make', async () => {
+      renderWithProviders(
+        <UserMenu
+          name="Ana Cruz"
+          onSignOut={() => undefined}
+          onSignOutEverywhere={() => undefined}
+        />,
+      );
+      await userEvent.click(screen.getByRole('button', { name: /Ana Cruz/ }));
+      await screen.findByRole('menu');
+      expect(screen.queryByRole('menuitemradio')).not.toBeInTheDocument();
+    });
+  });
+
   it('works from the keyboard and returns focus to its button', async () => {
     renderWithProviders(
       <UserMenu

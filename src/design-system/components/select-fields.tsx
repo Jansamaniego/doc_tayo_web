@@ -11,6 +11,8 @@ import { controlClass, Field, type FieldProps } from './field.tsx';
 export interface Option {
   value: string;
   label: string;
+  /** The option's language when it is not the page's (a language named in itself). */
+  lang?: string;
 }
 
 type FieldChrome = Pick<FieldProps, 'label' | 'hint' | 'error' | 'optional'>;
@@ -51,7 +53,7 @@ export function SelectField({
   name,
 }: SelectFieldProps) {
   const choice = (option: Option) => (
-    <option key={option.value} value={option.value}>
+    <option key={option.value} value={option.value} lang={option.lang}>
       {option.label}
     </option>
   );

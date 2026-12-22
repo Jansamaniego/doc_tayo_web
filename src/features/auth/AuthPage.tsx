@@ -2,6 +2,7 @@ import { Trans } from '@lingui/react/macro';
 import { Stethoscope } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { LanguageSelect } from '@/features/language/LanguageSelect.tsx';
 import { usePageTitle } from '@/lib/use-page-title.ts';
 
 // A brand name is not translated.
@@ -50,6 +51,7 @@ export function AuthPage({ title, children }: { title?: string; children: ReactN
         <div className="flex w-full max-w-md flex-col gap-6">
           {title && <h1>{title}</h1>}
           {children}
+          <LanguageSelect />
         </div>
       </main>
     </div>

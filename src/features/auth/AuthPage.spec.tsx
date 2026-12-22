@@ -1,10 +1,19 @@
 import { screen, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { released } from '@/test/released-languages.ts';
 import { renderWithProviders } from '@/test/render.tsx';
 
 import { AuthPage } from './AuthPage.tsx';
+
+vi.mock('@/i18n/locale.ts', async (importOriginal) =>
+  (await import('@/test/released-languages.ts')).releasingLanguages(await importOriginal()),
+);
+
+beforeEach(() => {
+  released.value = ['en'];
+});
 
 const TAGLINE = 'Care runs smoother when the front desk and the doctor see the same day.';
 
@@ -58,5 +67,27 @@ describe('AuthPage', () => {
       </AuthPage>,
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  // plans/16-filipino.md 16.1: the language is chosen before signing in, under the form.
+  it('offers the language under the form once Filipino is released, and not before', () => {
+    const { unmount } = renderWithProviders(
+      <AuthPage title="Sign in">
+        <p>form</p>
+      </AuthPage>,
+    );
+    expect(screen.queryByRole('combobox', { name: 'Language · Wika' })).not.toBeInTheDocument();
+    unmount();
+    released.value = ['en', 'fil'];
+    renderWithProviders(
+      <AuthPage title="Sign in">
+        <p>form</p>
+      </AuthPage>,
+    );
+    const main = screen.getByRole('main');
+    const language = within(main).getByRole('combobox', { name: 'Language · Wika' });
+    expect(within(main).getByText('form').compareDocumentPosition(language)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 });

@@ -26,6 +26,7 @@ import { AppShell, type NavItem } from '@/design-system/patterns/app-shell.tsx';
 import { ClinicSwitcher } from '@/design-system/patterns/clinic-switcher.tsx';
 import { UserMenu } from '@/design-system/patterns/user-menu.tsx';
 import { useSessionController } from '@/features/auth/session-context.tsx';
+import { isLanguage, useLanguageChoice } from '@/features/language/useLanguageChoice.ts';
 import { renderRouterLink } from '@/lib/app-link.tsx';
 import { InShell } from '@/lib/in-shell.ts';
 import { readPreference, writePreference } from '@/lib/preferences.ts';
@@ -41,6 +42,7 @@ export function AuthenticatedShell({ children }: { children?: ReactNode }) {
   const { t } = useLingui();
   const session = useSession();
   const controller = useSessionController();
+  const languageChoice = useLanguageChoice();
   const router = useRouter();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [confirmingSignOutAll, setConfirmingSignOutAll] = useState(false);
@@ -238,6 +240,16 @@ export function AuthenticatedShell({ children }: { children?: ReactNode }) {
           onSignOutEverywhere={() => {
             setConfirmingSignOutAll(true);
           }}
+          {...(languageChoice && {
+            language: {
+              label: languageChoice.label,
+              value: languageChoice.value,
+              options: languageChoice.options,
+              onChange: (value: string) => {
+                if (isLanguage(value)) languageChoice.choose(value);
+              },
+            },
+          })}
         />
       }
     >

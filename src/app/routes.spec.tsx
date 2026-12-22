@@ -11,16 +11,21 @@ import type { Membership } from '@/api/session/session-store.ts';
 import { forgetEmailToken } from '@/features/auth/fragment-token.ts';
 import { sessionStore, type SessionState } from '@/api/session/session-store.ts';
 import { SessionControllerProvider } from '@/features/auth/session-context.tsx';
-import { i18n } from '@/i18n/index.ts';
+import { activateLocale, i18n } from '@/i18n/index.ts';
 import { readPreference } from '@/lib/preferences.ts';
 import { fakeController } from '@/test/fake-session.tsx';
 import { appointmentAnswer } from '@/test/appointments.ts';
 import { server } from '@/test/msw/server.ts';
+import { released } from '@/test/released-languages.ts';
 import { printDocument } from '@/test/prescription-print.ts';
 import { mockWideScreen } from '@/test/wide-screen.ts';
 
 import { createQueryClient } from './query-client.ts';
 import { createAppRouter } from './router.ts';
+
+vi.mock('@/i18n/locale.ts', async (importOriginal) =>
+  (await import('@/test/released-languages.ts')).releasingLanguages(await importOriginal()),
+);
 
 const SUNRISE: Membership = {
   tenantId: 'a',
@@ -270,6 +275,32 @@ describe('app shell', () => {
     expect(controller.signOutEverywhere).not.toHaveBeenCalled();
     await userEvent.click(await screen.findByRole('button', { name: 'Sign out everywhere' }));
     expect(controller.signOutEverywhere).toHaveBeenCalledTimes(1);
+  });
+
+  // plans/16-filipino.md 16.1: the language is chosen from the user menu, at once, on this page.
+  it('switches the language from the user menu, and keeps the page', async () => {
+    released.value = ['en', 'fil'];
+    try {
+      signedIn();
+      const { router } = renderAt('/account');
+      await screen.findByRole('heading', { level: 1, name: 'My account' });
+      await userEvent.click(screen.getByRole('button', { name: /Ana Cruz/ }));
+      await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Filipino' }));
+      await waitFor(() => {
+        expect(document.documentElement.lang).toBe('fil');
+      });
+      expect(readPreference('language')).toBe('fil');
+      expect(router.state.location.pathname).toBe('/account');
+      await userEvent.click(screen.getByRole('button', { name: /Ana Cruz/ }));
+      expect(await screen.findByRole('menuitemradio', { name: 'Filipino' })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+    } finally {
+      released.value = ['en'];
+      window.localStorage.removeItem('doctayo.pref.language');
+      await activateLocale('en');
+    }
   });
 
   it('opens the account page from the user menu', async () => {

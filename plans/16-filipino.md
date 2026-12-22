@@ -1,6 +1,6 @@
 # Phase 16: Filipino language release
 
-Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 built** (2026-12-22, see "As Built" at the end). 16.1 and 16.2 may start now; 16.3 waits for Q4a, 16.5 for D-25.
+Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 and 16.1 built** (2026-12-22, see "As Built" at the end). 16.2 may start now; 16.3 waits for Q4a, 16.5 for D-25.
 
 Master plan: `plan.md` §5.6.1 (languages, decided: Q4, Q4a), §12 D-25, §15.2 Q4a.
 
@@ -60,15 +60,15 @@ Tests first:
 - `scripts/eslint-rules.spec.ts`: the locale-literal rule.
 - `npm run size`: startup still at or under 170 kB.
 
-### 16.1 The language switcher
+### 16.1 The language switcher (built 2026-12-22)
 
-- **Sign-in page:** a "Language / Wika" control under the form (each language named in itself: English, Filipino), so someone who reads no English can find it.
-- **User menu:** the same choice; it switches at once, no reload, and keeps what is on screen and typed.
-- **TV display:** a per-display setting stored on that display, built with the TV route (Phase 11). Listed here so it is not forgotten.
-- **Public prescription page `/rx/$token`:** Q83.
+- **Sign-in pages:** a "Language · Wika" select under the form of every page in the sign-in frame (`AuthPage`: sign in, forgot and reset password, the email links, the clinic picker). Each language is named in itself (English, Filipino) and marked with its `lang`, so someone who reads no English can find it.
+- **User menu:** the same choice as a radio group; it switches at once, no reload, and keeps what is on screen and typed.
+- **TV display:** a per-display setting stored on that display, built with the TV route (Phase 11). Not built; listed here so it is not forgotten.
+- **Public prescription page `/rx/$token`:** the same select under the prescription, left off the printout (Q83).
 - Hidden while `RELEASED_LOCALES` has one language.
 
-Tests first: the switcher specs (shown or not, switching keeps typed input, focus stays on the control, axe); `login` and `AuthenticatedShell` specs; an e2e that switches to Filipino on the sign-in page, signs in, and finds the Filipino Home heading (with a test catalogue, §5).
+Tests first: the switcher specs (shown or not, switching keeps typed input, focus stays on the control, axe); the sign-in frame, the public page and the user menu specs; the router spec (switching from the user menu keeps the page). The e2e that switches to Filipino moved to 16.4 (see As Built).
 
 ### 16.2 The translation workflow and the CI check
 
@@ -132,7 +132,7 @@ src/i18n/locale.ts           Locale, Language, RELEASED_LOCALES, localeToStart, 
 src/i18n/locales/fil.po      the Filipino catalogue (created empty in 16.0; filled by the translator)
 src/i18n/review/fil.json     the review record (reviewer)
 src/i18n/glossary-fil.md     the glossary
-src/i18n/LanguageSwitcher.tsx   or under features/shell and features/auth if each differs (decided in 16.1)
+src/features/language/       useLanguageChoice (the choices, `choose`) and LanguageSelect (built 16.1); the user menu's group is in the design system's UserMenu
 scripts/i18n-check.ts        the CI check, with its spec
 ```
 
@@ -193,4 +193,28 @@ Checks run:
 - `lint`, `format:check`, `typecheck`, `tokens:check`, `api:check` pass; `i18n:extract` run (1,472 messages; `fil` 1,472 missing, as it should be).
 - `build` passes; the startup JavaScript is 168.8 of 170 kB (+0.4 kB). Storybook builds; axe passes on all 246 stories.
 - Not run: e2e (16.0 changes no screen in English except the calendar's weekday row and arrow names, covered by `date-fields.spec`).
+
+### 16.1 The language switcher (2026-12-22)
+
+What was built:
+
+- **`src/features/language/`:** `useLanguageChoice()` gives the released languages, each named in itself with its `lang`, the current one, and `choose(language)`, which saves the choice on the device (`language` preference) and switches with `activateLocale` (no reload). It returns `null` while one language is released. The label "Language · Wika" and the names "English" and "Filipino" are not translated, like a brand name. `LanguageSelect` shows it as a `SelectField`.
+- **Where:** under the form of every page in the sign-in frame (`AuthPage`), under the public prescription (`print:hidden`), and in the user menu as a radio group (`UserMenu` `language` prop, passed by `AuthenticatedShell`).
+- **Design system:** `SelectField` options take a `lang`; `UserMenu` takes `language` (a labelled radio group with a check mark on the current one) and has a story, `UserMenuWithLanguage`.
+- **Tests' helper:** `src/test/released-languages.ts` releases Filipino in a spec (`releasingLanguages` with `vi.mock`), so the switcher can be tested before 16.4.
+
+Tests added (written first, seen failing for the expected reason): `LanguageSelect.spec` (hidden with one language; names and `lang`; switching at once keeps typed input and focus, sets `<html lang>`, saves the choice; axe), `nav-chrome.spec` (the user menu's group, checked state, `lang`, axe; absent without a choice), `AuthPage.spec` and `SharedPrescriptionPage.spec` (shown only once released; under the form; not printed), `select-fields.spec` (an option's `lang`), `routes.spec` (switching from the user menu on My account keeps the page and is remembered; seen failing without the shell's wiring).
+
+Deviations from the plan above:
+
+- **The switcher is on every sign-in page**, not only Sign in: they share the frame, and a person who lands on a reset or invitation link needs it as much.
+- **The e2e moved to 16.4.** While Filipino is not released the switcher is not built into the app at all, so an e2e could only test a build that releases an unreviewed language. The Filipino smoke of 16.4 covers it.
+- **What re-renders on a switch:** Lingui re-renders what reads it, and the router's matches are memoised, so a component that formats a date follows a switch through the page above it. Every page reads Lingui (its translated title), so its whole page follows; no date or number is formatted inside `useMemo` or `memo` today (checked). AGENTS.md now says so.
+- **TV display:** not built (no TV route until Phase 11).
+
+Checks run:
+
+- `npm test`: 211 files, 3,403 tests pass; the Manila pass 266. `lint`, `format:check`, `typecheck`, `tokens:check` pass; `i18n:extract` run (no new messages: the switcher's words are not translated).
+- `build` passes; startup JavaScript 168.8 of 170 kB (unchanged: the switcher is in lazy chunks). Storybook builds; axe passes on all 248 stories.
+- Not run: e2e (nothing changes on screen while Filipino is not released).
 

@@ -1,6 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
-import { ChevronDown } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
+
+import { cn } from '@/lib/cn.ts';
 
 import { Avatar } from './avatar.tsx';
 
@@ -12,6 +14,17 @@ export interface UserMenuProps {
   onAccount?: () => void;
   onSignOut: () => void;
   onSignOutEverywhere: () => void;
+  /** The languages to choose from; leave out while there is only one. */
+  language?: LanguageMenu;
+}
+
+export interface LanguageMenu {
+  /** The group's name, written in every language offered (it is not translated). */
+  label: string;
+  value: string;
+  /** Each language named in itself, with its `lang`. */
+  options: { value: string; label: string; lang: string }[];
+  onChange: (value: string) => void;
 }
 
 const ITEM =
@@ -24,6 +37,7 @@ export function UserMenu({
   onAccount,
   onSignOut,
   onSignOutEverywhere,
+  language,
 }: UserMenuProps) {
   const { t } = useLingui();
   return (
@@ -50,6 +64,35 @@ export function UserMenu({
           {/* On a phone the button shows only the avatar: the name is said here. */}
           <DropdownMenu.Label className="px-3 py-2 font-bold">{name}</DropdownMenu.Label>
           <DropdownMenu.Separator className="my-1 h-px bg-divider" />
+          {language && (
+            <>
+              <DropdownMenu.RadioGroup
+                aria-label={language.label}
+                value={language.value}
+                onValueChange={language.onChange}
+              >
+                <DropdownMenu.Label aria-hidden="true" className="px-3 py-2 text-ink-muted">
+                  {language.label}
+                </DropdownMenu.Label>
+                {language.options.map((option) => (
+                  <DropdownMenu.RadioItem
+                    key={option.value}
+                    value={option.value}
+                    lang={option.lang}
+                    className={cn(ITEM, 'gap-2')}
+                  >
+                    <span className="flex size-5 shrink-0 items-center justify-center">
+                      <DropdownMenu.ItemIndicator>
+                        <Check aria-hidden="true" className="size-5" />
+                      </DropdownMenu.ItemIndicator>
+                    </span>
+                    {option.label}
+                  </DropdownMenu.RadioItem>
+                ))}
+              </DropdownMenu.RadioGroup>
+              <DropdownMenu.Separator className="my-1 h-px bg-divider" />
+            </>
+          )}
           {onAccount && (
             <>
               <DropdownMenu.Item className={ITEM} onSelect={onAccount}>

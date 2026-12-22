@@ -7,9 +7,14 @@ import { axe } from 'vitest-axe';
 import { sessionStore } from '@/api/session/session-store.ts';
 import { server } from '@/test/msw/server.ts';
 import { printDocument } from '@/test/prescription-print.ts';
+import { released } from '@/test/released-languages.ts';
 import { renderWithProviders } from '@/test/render.tsx';
 
 import { SharedPrescriptionPage } from './SharedPrescriptionPage.tsx';
+
+vi.mock('@/i18n/locale.ts', async (importOriginal) =>
+  (await import('@/test/released-languages.ts')).releasingLanguages(await importOriginal()),
+);
 
 const EXPIRY_IN_RUNNER_ZONE: Record<string, string> = {
   'America/New_York': 'Jan 5, 2027, 9:15 PM GMT-5',
@@ -87,6 +92,22 @@ afterEach(() => {
 });
 
 describe('SharedPrescriptionPage: a prescription opened from its link, signed out (10.21)', () => {
+  // plans/16-filipino.md Q83: the patient chooses the language here too (kept on that device); it is
+  // not printed.
+  it('offers the language once Filipino is released, and leaves it off the printout', async () => {
+    serveShared();
+    const { unmount } = renderWithProviders(<SharedPrescriptionPage token={TOKEN} />);
+    await screen.findByRole('heading', { level: 1, name: 'Prescription RX-000123' });
+    expect(screen.queryByRole('combobox', { name: 'Language · Wika' })).not.toBeInTheDocument();
+    unmount();
+    released.value = ['en', 'fil'];
+    renderWithProviders(<SharedPrescriptionPage token={TOKEN} />);
+    await screen.findByRole('heading', { level: 1, name: 'Prescription RX-000123' });
+    const language = screen.getByRole('combobox', { name: 'Language · Wika' });
+    expect(language.closest('.print\\:hidden')).not.toBeNull();
+    released.value = ['en'];
+  });
+
   it('shows who issued it, the prescription and until when the link works', async () => {
     const seen = serveShared();
     const { container } = renderWithProviders(<SharedPrescriptionPage token={TOKEN} />);
