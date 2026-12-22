@@ -34,12 +34,14 @@ const COUNT = entry(
 const LINK = entry('dddddd', 'Read the <0>guide</0>.', 'Basahin ang <0>gabay</0>.');
 
 describe('parseCatalogue', () => {
-  it('reads each current message with its id and translation, and skips obsolete ones', async () => {
+  it('reads each current message with its id, translation, notes and where it is used, and skips obsolete ones', async () => {
     const po = [
       'msgid ""',
       'msgstr ""',
       '"Language: fil\\n"',
       '',
+      '#. placeholder {name}: user.name',
+      '#: src/features/home/HomePage.tsx',
       'msgid "Hello {name}"',
       'msgstr "Kumusta {name}"',
       '',
@@ -51,8 +53,20 @@ describe('parseCatalogue', () => {
       '',
     ].join('\n');
     expect(await parseCatalogue({ content: po, locale: 'fil' })).toEqual([
-      { id: 'OVaF9k', message: 'Hello {name}', translation: 'Kumusta {name}' },
-      { id: expect.any(String) as string, message: 'Save', translation: '' },
+      {
+        id: 'OVaF9k',
+        message: 'Hello {name}',
+        translation: 'Kumusta {name}',
+        origins: ['src/features/home/HomePage.tsx'],
+        notes: ['placeholder {name}: user.name'],
+      },
+      {
+        id: expect.any(String) as string,
+        message: 'Save',
+        translation: '',
+        origins: [],
+        notes: [],
+      },
     ]);
   });
 });

@@ -85,11 +85,11 @@ Tests first: the switcher specs (shown or not, switching keeps typed input, focu
 
 Tests first: `scripts/translation-check.spec.ts` with small fixture catalogues (complete, missing, stale review, a broken placeholder, a broken plural, a released language failing, an unreleased one passing, the review sheet out and back).
 
-### 16.3 Translation and review (people, not code)
+### 16.3 Translation and review (people, not code; their tools built 2026-12-22)
 
-- The translator fills `fil.po`, using the glossary. The reviewer reads every message in the running app (a Storybook with the Filipino toolbar, and a staging build) and records the review.
-- Order: sign-in and errors first, then the screens a receptionist uses all day (Home, Appointments, Patients), then the rest.
-- Health, consent and error text get a second read by the reviewer (Q4a).
+- The translator fills `fil.po` through a spreadsheet (`npm run i18n:translate -- export|import fil <file.csv>`), using the glossary. The reviewer reads every message in the running app (a Storybook with the Filipino toolbar, and a staging build) and records the review.
+- Order: sign-in and errors first, then the screens a receptionist uses all day (Home, Appointments, Patients), then the rest. The sheet gives each message its batch (1, 2, 3).
+- Health, consent and error text get a second read by the reviewer (Q4a); the sheet marks them.
 - Layout check in Filipino: Storybook and the e2e overflow checks at 320 px and 1280 px; the "no orphaned AM/PM, date or unit" rule of plans/17 §8 still holds.
 
 Gate: `i18n:check` passes for `fil` as if released.
@@ -132,11 +132,13 @@ src/i18n/index.ts            loads the catalogues: activateLocale (built 16.0)
 src/i18n/locale.ts           Locale, Language, RELEASED_LOCALES, localeToStart, intlLocale, perLocale, documentLanguage (built 16.0)
 src/i18n/locales/fil.po      the Filipino catalogue (created empty in 16.0; filled by the translator)
 src/i18n/review/fil.json     the review record (created empty in 16.2; written by `npm run i18n:review -- record`)
-src/i18n/glossary-fil.md     the glossary and the review steps (16.2; the Filipino column is the translator's)
+src/i18n/glossary-fil.md     the glossary, and the translation and review steps (16.2, 16.3; the Filipino column is the translator's)
 src/features/language/       useLanguageChoice (the choices, `choose`) and LanguageSelect (built 16.1); the user menu's group is in the design system's UserMenu
 scripts/translation-check.ts the checks and the review sheet, with its spec (16.2)
 scripts/i18n-check.ts        `npm run i18n:check`'s translation part (16.2)
 scripts/i18n-review.ts       `npm run i18n:review` (16.2)
+scripts/translation-sheet.ts the translator's sheet: batches, second read, import checks, with its spec (16.3)
+scripts/i18n-translate.ts    `npm run i18n:translate` (16.3)
 ```
 
 ## 7. Backend dependencies
@@ -245,4 +247,24 @@ Checks run:
 - `npm test`: 212 files, 3,422 tests pass; the Manila pass 266. `lint`, `format:check`, `typecheck`, `tokens:check`, `i18n:check` pass.
 - `build` passes; startup JavaScript 168.8 of 170 kB (unchanged: nothing here ships to the browser).
 - Not run: e2e and Storybook (no screen changed).
+
+### 16.3 Translation and review: the tools (2026-12-22)
+
+The translation and the review themselves are not done: they are people's work (a native speaker, and a pilot-clinic staff member, Q4a), and nobody is named yet. `fil.po` has no Filipino in it; nothing was machine-translated, not even as a draft, so a reviewer is never asked to approve machine text in health or consent messages. What was built is what makes their work easy and safe:
+
+- **`npm run i18n:translate -- export fil translate.csv`:** every message with no translation, with its batch (1: sign-in, errors and what every screen shows; 2: Home, Appointments, Patients; 3: the rest), a "second read" mark (error messages, consultations, the clinical summary, prescriptions, the public prescription page, and any message about consent), Lingui's notes on its placeholders, and the files that use it. On today's catalogue: 1,472 messages, roughly 285 / 269 / 918 per batch and roughly 575 marked for a second read (counted with a quick script; a few rows may be off).
+- **`npm run i18n:translate -- import fil translate.csv`:** writes the filled "filipino" column into `fil.po` with Lingui's own PO writer (unchanged output when nothing is filled, so `lingui extract` and CI's drift check stay clean). It skips a row whose English changed since the sheet was made, and refuses (with the reason, exit 1) one that loses a placeholder, plural or tag.
+- **`scripts/translation-sheet.ts`** (`batchOf`, `needsSecondRead`, `translationSheet`, `applyTranslations`); `parseCatalogue` now also returns each message's files and notes.
+- **The glossary** now has the translator's steps beside the reviewer's.
+
+Tests added (written first, seen failing): `scripts/translation-sheet.spec.ts` (11 cases: batches, second read, the sheet, import, skip, refuse, replace) and the extended `parseCatalogue` case. Breaking the batch order and the second-read rule on purpose failed 3 cases. By hand on the real catalogue: an import of the unfilled sheet left `fil.po` byte for byte the same; a test row was written, a row with a lost plural was refused (exit 1), `i18n:check` then counted "1 not reviewed", and `lingui extract` kept the file as written; `fil.po` was then restored.
+
+Deviations from the plan above:
+
+- **The translator works in a spreadsheet**, as the reviewer does, not in a PO editor (one may still be used: the sheet is optional).
+- **The layout check in Filipino** waits for the Filipino text; the pseudo-locale and the 40% stretch in Storybook still stand in for it.
+
+Checks run: `npm test` 213 files, 3,433 tests pass; `lint`, `format:check`, `typecheck`, `i18n:check` pass. Not run: build, size, Storybook, e2e (nothing here reaches the browser).
+
+Still to do in 16.3: name the translator and the reviewer (Q4a); translate batch by batch; review in Storybook and a staging build; the layout check in Filipino. Gate: `i18n:check` passes for `fil` as if released.
 

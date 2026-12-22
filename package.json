@@ -23,6 +23,7 @@
     "i18n:extract": "lingui extract --clean",
     "i18n:check": "lingui extract --clean && git diff --exit-code src/i18n/locales && node scripts/i18n-check.ts",
     "i18n:review": "node scripts/i18n-review.ts",
+    "i18n:translate": "node scripts/i18n-translate.ts",
     "size": "node scripts/bundle-size.ts",
     "font:build": "node scripts/build-fonts.ts",
     "tokens:build": "node scripts/build-tokens.ts",

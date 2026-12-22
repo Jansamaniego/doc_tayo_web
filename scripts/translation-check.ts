@@ -15,6 +15,12 @@ export interface Entry {
   translation: string;
 }
 
+/** An entry as the catalogue has it: also where it is used and Lingui's notes on its placeholders. */
+export interface SourceEntry extends Entry {
+  origins: string[];
+  notes: string[];
+}
+
 /** The review record of one language: message id -> `reviewHash` of what was reviewed. */
 export type Reviews = Record<string, string>;
 
@@ -43,7 +49,7 @@ export async function parseCatalogue({
 }: {
   content: string;
   locale: string;
-}): Promise<Entry[]> {
+}): Promise<SourceEntry[]> {
   const catalogue = await formatter({ lineNumbers: false }).parse(content, {
     locale,
     sourceLocale: 'en',
@@ -55,6 +61,8 @@ export async function parseCatalogue({
       id,
       message: value.message ?? id,
       translation: value.translation ?? '',
+      origins: (value.origin ?? []).map(([file]) => file),
+      notes: value.comments ?? [],
     }));
 }
 
@@ -85,7 +93,8 @@ function structureOf(message: string): string[] {
   return [...found].sort();
 }
 
-function problemWith(entry: Entry): string | undefined {
+/** Why a translation cannot be shown, if it cannot. */
+export function problemWith(entry: Entry): string | undefined {
   if (entry.translation === entry.id) return 'the translation is the message id';
   let expected: string[];
   let actual: string[];
@@ -170,7 +179,8 @@ export function verdict({
   return { ok: result.broken.length === 0 && (!released || complete), lines };
 }
 
-const cell = (value: string): string =>
+/** One CSV cell, quoted when it must be. */
+export const cell = (value: string): string =>
   /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
 /** The translated messages that need a review, as CSV for a spreadsheet: approve a row with "yes". */
@@ -187,7 +197,7 @@ export function reviewSheet({ entries, reviews }: { entries: Entry[]; reviews: R
 }
 
 /** RFC 4180 CSV: quoted cells may hold commas, quotes ("") and line breaks. */
-function parseCsv(text: string): string[][] {
+export function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let value = '';

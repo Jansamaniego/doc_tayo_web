@@ -43,6 +43,24 @@ Proposed; the translator proposes changes and the reviewer decides (Q78).
 - Form of address (Q82): to agree with the reviewer, then one choice everywhere.
 - No exclamation marks in errors.
 
+## How a translation is made
+
+1. `npm run i18n:translate -- export fil translate.csv` lists every message with no translation yet, in
+   three batches (the order of plans/16-filipino.md 16.3):
+   - **1:** sign-in, error messages and what every screen shows;
+   - **2:** the front desk's day: Home, Appointments, Patients;
+   - **3:** everything else.
+
+   `second read` is `yes` for health, consent and error text: the reviewer reads those twice (Q4a).
+   `notes` says what a placeholder such as `{0}` holds; `where` says which screen files use the message.
+
+2. The translator writes the Filipino in the `filipino` column, keeping every `{placeholder}`, every
+   `{count, plural, one {…} other {…}}` with both cases, and every numbered tag such as `<0>…</0>`, and
+   using the words of this glossary.
+3. `npm run i18n:translate -- import fil translate.csv` writes the filled rows into `locales/fil.po`. A row
+   whose English changed since the sheet was made is skipped; one that loses a placeholder, plural or tag
+   is refused with the reason. Then the reviewer reviews it (below).
+
 ## How a review is recorded
 
 1. `npm run i18n:review -- export fil review.csv` lists every translated message that needs a review.

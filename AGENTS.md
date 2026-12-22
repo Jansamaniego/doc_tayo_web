@@ -19,6 +19,7 @@ written as a backend dependency in `plan.md` §12.
 | `npm run api:check`                     | Fails if the generated types differ from `docs/openapi.json`                |
 | `npm run i18n:extract`                  | Update `src/i18n/locales/*.po` after adding or changing messages            |
 | `npm run i18n:check`                    | Catalogues up to date; a released language translated, reviewed and intact |
+| `npm run i18n:translate -- export\|import fil <file.csv>` | The translator's spreadsheet (`src/i18n/glossary-fil.md`) |
 | `npm run i18n:review -- export\|record fil <file.csv>` | The reviewer's spreadsheet (`src/i18n/glossary-fil.md`)        |
 | `npm run build` / `size`                | Type-check + build; the startup JavaScript budget (170 kB gzip, from the build manifest) and 100 kB per lazy chunk |
 | `npm run storybook` / `storybook:build` | The style guide: every token and component in every state                   |
