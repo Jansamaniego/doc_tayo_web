@@ -5,6 +5,7 @@ import { Button } from '@/design-system/components/button.tsx';
 import { CheckboxGroup } from '@/design-system/components/choice-fields.tsx';
 import { Dialog } from '@/design-system/components/dialog.tsx';
 import { weekdayName } from '@/lib/datetime/wall-time.ts';
+import { intlLocale } from '@/i18n/locale.ts';
 
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -27,7 +28,7 @@ export function CopyHoursDialog({
   const source = weekdayName(from);
   const to = WEEKDAYS.filter((day) => ticked.includes(String(day)));
   const replaced = to.filter((day) => daysWithHours.includes(day)).map(weekdayName);
-  const days = new Intl.ListFormat('en-PH', { type: 'conjunction' }).format(replaced);
+  const days = new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(replaced);
 
   return (
     <Dialog

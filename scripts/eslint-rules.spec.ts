@@ -149,3 +149,30 @@ describe('the one-page-header rule', () => {
     expect(await headingErrors(filePath)).toEqual([]);
   });
 }, 60_000);
+
+// plans/16-filipino.md 16.0: every date and number formatter uses the active language's locale
+// (`intlLocale()` / `perLocale()` from src/i18n/locale.ts), never one written in place.
+describe('the one-formatting-locale rule', () => {
+  async function localeErrors({ code, filePath }: { code: string; filePath: string }) {
+    const [result] = await eslint.lintText(code, { filePath });
+    return (result?.messages ?? []).filter((message) => message.message.includes('intlLocale'));
+  }
+
+  it.each([
+    'src/lib/money.ts',
+    'src/lib/datetime/plain-date.ts',
+    'src/design-system/components/date-fields.tsx',
+    'src/design-system/tv/tv-display.tsx',
+    'src/features/reports/ReportsPage.tsx',
+    'src/features/prescriptions/print/PrescriptionPrintPage.tsx',
+  ])('rejects a locale written in place in %s', async (filePath) => {
+    const code =
+      "export const a = new Intl.NumberFormat('en-PH');\nexport const b = new Intl.DateTimeFormat('en');\n";
+    expect(await localeErrors({ code, filePath })).toHaveLength(2);
+  });
+
+  it('leaves the one locale module alone', async () => {
+    const code = "export const a = new Intl.NumberFormat('en-PH');\n";
+    expect(await localeErrors({ code, filePath: 'src/i18n/locale.ts' })).toEqual([]);
+  });
+});

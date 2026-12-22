@@ -16,6 +16,7 @@ const preview: Preview = {
         title: 'Language',
         items: [
           { value: 'en', title: 'English' },
+          { value: 'fil', title: 'Filipino (English where not yet translated)' },
           { value: 'pseudo', title: 'Pseudo (accented)' },
         ],
       },
@@ -34,8 +35,9 @@ const preview: Preview = {
   initialGlobals: { locale: 'en', stretch: 'off' },
   decorators: [
     (Story, context) => {
-      // The pseudo catalogue arrives a moment later; the provider then renders the story again.
-      void activateLocale(context.globals.locale === 'pseudo' ? 'pseudo' : 'en');
+      // The Filipino or pseudo catalogue arrives a moment later; the provider then renders the story again.
+      const locale: unknown = context.globals.locale;
+      void activateLocale(locale === 'pseudo' || locale === 'fil' ? locale : 'en');
       return (
         <I18nProvider i18n={i18n}>
           <div

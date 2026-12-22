@@ -40,7 +40,7 @@ src/features/<x>/   one folder per product area (auth, account, home, shell, adm
 src/design-system/  tokens/ (tokens.json is the source), components/, patterns/ (app shell, forms, permissions), tv/ (waiting-room display). Imports nothing from features/api/routes/app
 src/api/            the ONLY place that calls the API: client, errors, session/, generated schema.d.ts
 src/lib/            datetime/ (the only UTC<->clinic-time code), money.ts, preferences.ts, zod.ts, small helpers
-src/i18n/           Lingui setup and catalogues (en + pseudo; fil arrives in Phase 16)
+src/i18n/           Lingui setup, catalogues (en, fil, pseudo) and locale.ts (languages, the Intl locale)
 tests/e2e/          Playwright, <feature>.spec.ts
 ```
 
@@ -53,6 +53,8 @@ tests/e2e/          Playwright, <feature>.spec.ts
 ## Rules enforced by lint (do not work around them)
 
 - `fetch` only inside `src/api/`. `localStorage`/`sessionStorage` only in `src/lib/preferences.ts`.
+- No locale written in place (`'en-PH'`, `new Intl.NumberFormat('en')`): formatters use `intlLocale()` or
+  `perLocale()` from `src/i18n/locale.ts`, so dates and numbers follow the chosen language.
 - `@date-fns/tz` only in `src/lib/datetime/`. Import `z` from `@/lib/zod.ts`, never from `zod` (CSP: no eval). It is `zod/mini`: function style,
   `z.optional(z.string())`, `z.string().check(z.minLength(1))`. Code that runs before the first screen
   uses plain checks (`src/lib/guards.ts`), never zod: it would join the startup JavaScript.

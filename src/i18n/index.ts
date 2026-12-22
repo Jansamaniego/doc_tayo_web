@@ -1,26 +1,29 @@
 import { i18n } from '@lingui/core';
 
+import { documentLanguage, type Locale } from './locale.ts';
 import { messages as en } from './locales/en.po';
 
-// English is the launch language. `pseudo` stretches every string so layouts are tested against
-// longer text before Filipino arrives (Phase 16, plan.md §5.6.1).
-export type Locale = 'en' | 'pseudo';
+// English is the launch language and the only catalogue in the startup JavaScript. Filipino
+// (plans/16-filipino.md) and `pseudo` are fetched the first time they are chosen.
+export type { Locale } from './locale.ts';
 
 i18n.load({ en });
 i18n.activate('en');
 const loaded = new Set<Locale>(['en']);
 
-/**
- * Switches the language. A catalogue other than English is fetched the first time it is asked for, so
- * it is not part of what every visitor downloads at startup.
- */
+async function load(locale: Locale): Promise<void> {
+  if (loaded.has(locale)) return;
+  const { messages } =
+    locale === 'fil' ? await import('./locales/fil.po') : await import('./locales/pseudo.po');
+  i18n.load({ [locale]: messages });
+  loaded.add(locale);
+}
+
+/** Switches the language, and marks the page with it so a screen reader pronounces it right. */
 export async function activateLocale(locale: Locale): Promise<void> {
-  if (locale === 'pseudo' && !loaded.has('pseudo')) {
-    const { messages } = await import('./locales/pseudo.po');
-    i18n.load({ pseudo: messages });
-    loaded.add('pseudo');
-  }
+  await load(locale);
   i18n.activate(locale);
+  document.documentElement.lang = documentLanguage(locale);
 }
 
 export { i18n };

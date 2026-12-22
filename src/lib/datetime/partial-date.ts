@@ -3,6 +3,7 @@
 // into a date and time. The clinical summary uses it for onsets, starts and ends (backend 5.4a).
 
 import { daysInMonth, formatPlainDate } from './plain-date.ts';
+import { intlLocale } from '@/i18n/locale.ts';
 
 /** The earliest year the API accepts. */
 export const MIN_PARTIAL_YEAR = 1900;
@@ -69,7 +70,7 @@ export function formatPartialDate(value: string): string {
   if (parts.month === undefined) return String(parts.year);
   if (parts.day === undefined) {
     // UTC is only a container here, so the month cannot shift with the computer's zone.
-    return new Intl.DateTimeFormat('en-PH', {
+    return new Intl.DateTimeFormat(intlLocale(), {
       timeZone: 'UTC',
       year: 'numeric',
       month: 'short',

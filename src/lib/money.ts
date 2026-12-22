@@ -1,7 +1,11 @@
+import { perLocale } from '@/i18n/locale.ts';
+
 // Money is whole centavos inside the app and a decimal string ("500.00") on the API
 // (docs/api-conventions.md "Money"). It is converted only here, and never through a float.
 
-const PESO = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
+const peso = perLocale(
+  (locale) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'PHP' }),
+);
 
 function assertCentavos(centavos: number): void {
   if (!Number.isSafeInteger(centavos)) throw new RangeError('Amounts are whole centavos.');
@@ -9,7 +13,7 @@ function assertCentavos(centavos: number): void {
 
 export function formatPeso({ centavos }: { centavos: number }): string {
   assertCentavos(centavos);
-  return PESO.format(centavos / 100);
+  return peso().format(centavos / 100);
 }
 
 /** `"500.00"` → 50000. The API always answers with two decimals; anything else is refused. */

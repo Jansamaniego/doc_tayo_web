@@ -27,6 +27,16 @@ describe('preferences', () => {
     expect(readPreference('sharedComputer')).toBe(false);
   });
 
+  it('remembers the language on this device, English until one is chosen', () => {
+    expect(readPreference('language')).toBe('en');
+    writePreference('language', 'fil');
+    expect(readPreference('language')).toBe('fil');
+    window.localStorage.setItem('doctayo.pref.language', JSON.stringify('pseudo'));
+    expect(readPreference('language')).toBe('en');
+    window.localStorage.setItem('doctayo.pref.language', JSON.stringify('de'));
+    expect(readPreference('language')).toBe('en');
+  });
+
   it('keeps a stored "no branch", and refuses a branch that is not text', () => {
     writePreference('lastBranchId', 'b1');
     writePreference('lastBranchId', null);

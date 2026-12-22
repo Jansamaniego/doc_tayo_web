@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { activateLocale } from '@/i18n/index.ts';
 
 import {
   addMinutes,
@@ -209,5 +211,23 @@ describe('formatMomentWithZone / deviceTimeZone (a page with no clinic: plans/10
 
   it('gives the device’s own zone, only for a page that has no clinic', () => {
     expect(deviceTimeZone()).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  });
+});
+
+// plans/16-filipino.md 16.0: dates follow the chosen language; the zone is still the clinic's.
+describe('in Filipino', () => {
+  beforeEach(async () => {
+    await activateLocale('fil');
+  });
+  afterEach(async () => {
+    await activateLocale('en');
+  });
+
+  it('writes Filipino month and weekday names, and keeps the 12-hour clock', () => {
+    const iso = '2026-12-22T06:30:00Z';
+    expect(formatDate({ iso, timeZone: MANILA, style: 'medium' })).toBe('Dis 22, 2026');
+    expect(formatDate({ iso, timeZone: MANILA, style: 'weekday' })).toBe('Mar, Dis 22, 2026');
+    expect(formatTime({ iso, timeZone: MANILA })).toBe('2:30 PM');
+    expect(formatMomentWithZone({ iso, timeZone: MANILA })).toBe('Dis 22, 2026, 2:30 PM GMT+8');
   });
 });

@@ -2,8 +2,9 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { axe } from 'vitest-axe';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { activateLocale } from '@/i18n/index.ts';
 import { renderWithProviders } from '@/test/render.tsx';
 
 import {
@@ -515,5 +516,53 @@ describe('PartialDateField (a year, then an optional month and day)', () => {
       />,
     );
     expect(screen.getByLabelText('Year')).toHaveAttribute('name', 'onset');
+  });
+});
+
+// plans/16-filipino.md 16.0: the calendar's words come from our formatters and messages, never the
+// picker's English defaults.
+describe('the calendar text follows the language', () => {
+  function Harness() {
+    const [value, setValue] = useState('2026-12-22');
+    return <DatePicker legend="Visit date" value={value} onChange={setValue} />;
+  }
+
+  afterEach(async () => {
+    await activateLocale('en');
+  });
+
+  it('names the month, the weekdays and the arrows in English', async () => {
+    renderWithProviders(<Harness />);
+    await userEvent.click(screen.getByRole('button', { name: 'Choose on calendar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Choose a date' });
+    expect(within(dialog).getByRole('grid', { name: 'December 2026' })).toBeInTheDocument();
+    // The weekday row is hidden from assistive technology (each day button names its weekday).
+    expect(
+      within(dialog).getByRole('columnheader', { name: 'Monday', hidden: true }),
+    ).toHaveTextContent('Mon');
+    expect(dialog.querySelector('[lang]')).toHaveAttribute('lang', 'en');
+    expect(within(dialog).getByRole('button', { name: 'Next month' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Previous month' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: /Tuesday, December 22, 2026/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('names the months, the weekdays and the days in Filipino', async () => {
+    await activateLocale('fil');
+    renderWithProviders(<Harness />);
+    const months = within(screen.getByLabelText('Month')).getAllByRole('option');
+    expect(months.map((option) => option.textContent)).toContain('Disyembre');
+    await userEvent.click(screen.getByRole('button', { name: 'Choose on calendar' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Choose a date' });
+    expect(within(dialog).getByText('Disyembre 2026')).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('columnheader', { name: 'Lunes', hidden: true }),
+    ).toHaveTextContent('Lun');
+    expect(dialog.querySelector('[lang]')).toHaveAttribute('lang', 'fil');
+    expect(
+      within(dialog).getByRole('button', { name: /Martes, Disyembre 22, 2026/ }),
+    ).toBeInTheDocument();
+    expect(await axe(dialog)).toHaveNoViolations();
   });
 });

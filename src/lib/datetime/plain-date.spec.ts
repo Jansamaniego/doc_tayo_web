@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { activateLocale } from '@/i18n/index.ts';
 
 import {
   addDays,
@@ -211,5 +213,21 @@ describe('formatPlainDateRange', () => {
     expect(() => formatPlainDateRange({ from: '2026-02-30', to: '2026-03-01' })).toThrow(
       RangeError,
     );
+  });
+});
+
+describe('in Filipino (plans/16-filipino.md 16.0)', () => {
+  beforeEach(async () => {
+    await activateLocale('fil');
+  });
+  afterEach(async () => {
+    await activateLocale('en');
+  });
+
+  it('writes a date, a range and a month with Filipino month names', () => {
+    expect(formatPlainDate({ date: '2026-12-22', style: 'medium' })).toBe('Dis 22, 2026');
+    expect(formatPlainDate({ date: '2026-12-22', style: 'weekday' })).toBe('Mar, Dis 22, 2026');
+    expect(formatPlainDateRange({ from: '2026-12-01', to: '2026-12-21' })).toBe('Dis 1–21, 2026');
+    expect(formatPlainMonth('2026-11')).toBe('Nob 2026');
   });
 });

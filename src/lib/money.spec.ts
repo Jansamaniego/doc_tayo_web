@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { activateLocale } from '@/i18n/index.ts';
 
 import { centavosFromApi, centavosToApi, formatPeso } from './money.ts';
 
@@ -71,5 +73,18 @@ describe('centavosToApi', () => {
     for (let centavos = 0; centavos <= 100_000; centavos += 1) {
       expect(centavosFromApi(centavosToApi(centavos))).toBe(centavos);
     }
+  });
+});
+
+describe('formatPeso in Filipino (plans/16-filipino.md 16.0)', () => {
+  beforeEach(async () => {
+    await activateLocale('fil');
+  });
+  afterEach(async () => {
+    await activateLocale('en');
+  });
+
+  it('writes pesos the same way', () => {
+    expect(formatPeso({ centavos: 123450 })).toBe('₱1,234.50');
   });
 });

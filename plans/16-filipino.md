@@ -1,6 +1,6 @@
 # Phase 16: Filipino language release
 
-Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). Nothing here is built. 16.0 to 16.2 may start now; 16.3 waits for Q4a, 16.5 for D-25.
+Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 built** (2026-12-22, see "As Built" at the end). 16.1 and 16.2 may start now; 16.3 waits for Q4a, 16.5 for D-25.
 
 Master plan: `plan.md` §5.6.1 (languages, decided: Q4, Q4a), §12 D-25, §15.2 Q4a.
 
@@ -42,13 +42,13 @@ Master plan: `plan.md` §5.6.1 (languages, decided: Q4, Q4a), §12 D-25, §15.2 
 
 Each sub-phase starts with its specs, seen failing (CLAUDE.md "Tests first").
 
-### 16.0 Foundations (code only, no Filipino text shown)
+### 16.0 Foundations (code only, no Filipino text shown) (built 2026-12-22)
 
 - Add `fil` to `lingui.config.ts` and `Locale`; `activateLocale('fil')` fetches its catalogue on first use.
 - A `language` device preference (`'en' | 'fil'`, default `'en'`), read at boot. When it is `fil`, the first screen waits for the catalogue, with the existing boot screen (Q81).
 - `document.documentElement.lang` follows the active language (`en`, `fil`).
-- **One formatting locale:** `src/i18n` exports the `Intl` locale of the active language (`en-PH`, `fil-PH`). Every formatter listed in §1 reads it, and caches one formatter per locale. A lint rule bans a locale string literal (`'en-PH'`, `'en-US'`, `'fil-PH'`) outside that module.
-- The date picker's captions and weekday names come from our `Intl` formatters (react-day-picker `formatters`), not its English default. date-fns has no Filipino locale (to verify in 16.0).
+- **One formatting locale:** `src/i18n/locale.ts` gives the `Intl` locale of the active language (`intlLocale()`: `en-PH`, `fil-PH`) and `perLocale()`, which builds a formatter once per language. Every formatter listed in §1 uses one of them. A lint rule bans a locale written in place (`'en-PH'`, `'en-US'`, or any literal passed to `new Intl.…`) outside that module.
+- The date picker's captions, weekday names, arrow labels and `lang` come from our formatters and messages (react-day-picker `formatters`, `labels`, `lang`), not its English defaults. date-fns has no Filipino locale (checked in 16.0).
 - **Released languages:** a constant `RELEASED_LOCALES` (`['en']` until 16.4). The switcher of 16.1 offers only released languages, so 16.0 to 16.3 can merge without showing Filipino to anyone.
 
 Tests first:
@@ -124,11 +124,12 @@ A released language with a missing, unreviewed or stale message, or a broken pla
 - E2E stays English, plus the Filipino smoke of 16.4.
 - Manual: a screen reader pass in Filipino on Home, Appointments, Patient record and Login (pronunciation follows `lang`); 200% zoom on the longest Filipino strings.
 
-## 6. Code layout (planned)
+## 6. Code layout (planned; built parts marked)
 
 ```
-src/i18n/index.ts            Locale ('en' | 'fil' | 'pseudo'), activateLocale, the Intl locale, RELEASED_LOCALES
-src/i18n/locales/fil.po      the Filipino catalogue (translator)
+src/i18n/index.ts            loads the catalogues: activateLocale (built 16.0)
+src/i18n/locale.ts           Locale, Language, RELEASED_LOCALES, localeToStart, intlLocale, perLocale, documentLanguage (built 16.0)
+src/i18n/locales/fil.po      the Filipino catalogue (created empty in 16.0; filled by the translator)
 src/i18n/review/fil.json     the review record (reviewer)
 src/i18n/glossary-fil.md     the glossary
 src/i18n/LanguageSwitcher.tsx   or under features/shell and features/auth if each differs (decided in 16.1)
@@ -159,3 +160,37 @@ scripts/i18n-check.ts        the CI check, with its spec
 - Other Philippine languages (Cebuano, Ilocano and others): the same workflow would serve them later.
 - Translating anything people type.
 - Right-to-left support (not needed for these languages).
+
+## 10. As Built
+
+### 16.0 Foundations (2026-12-22)
+
+What was built:
+
+- **Languages:** `fil` in `lingui.config.ts` (`fallbackLocales: { fil: 'en', pseudo: 'en' }`) and an empty `src/i18n/locales/fil.po` (1,472 messages, none translated). `activateLocale('fil')` fetches it the first time; it is a lazy chunk of 24.5 kB (it carries the English fallback).
+- **`src/i18n/locale.ts`** (no catalogue import, so `src/lib` can use it): `Locale` (`en`, `fil`, `pseudo`), `Language` (`en`, `fil`), `RELEASED_LOCALES = ['en']`, `localeToStart({ saved, released })`, `intlLocale()`, `perLocale(make)` and `documentLanguage(locale)`.
+- **The page's language:** `activateLocale` sets `<html lang>` (`fil` in Filipino, `en` otherwise).
+- **Boot:** `src/main.tsx` reads the `language` device preference (`src/lib/preferences.ts`) and, if it is released and not English, waits for its catalogue before the first screen (Q81). Until 16.4 a saved `fil` starts in English.
+- **Formatters:** `src/lib/datetime/` (`index.ts`, `plain-date.ts`, `partial-date.ts`, `wall-time.ts`), `money.ts`, the amount field (`text-fields.tsx`), the date fields, the Reports percent and the Copy hours day list follow the active language.
+- **Date picker:** month names, the caption, the weekday row, the arrow labels ("Next month", "Previous month") and the calendar's `lang` follow the language.
+- **Lint:** `LOCALE_SYNTAX` in `eslint.config.js`, part of every block's rules; only `src/i18n/locale.ts` is exempt.
+- **Storybook:** a "Filipino (English where not yet translated)" choice in the Language toolbar, for the review in 16.3.
+
+Tests added (written first, seen failing for the expected reason): `src/i18n/locale.spec.ts` (new), `i18n.spec` (lazy Filipino, English fallback by id, `<html lang>`), `preferences.spec` (`language`), the Filipino cases in `datetime.spec`, `plain-date.spec`, `partial-date.spec`, `wall-time.spec` and `money.spec`, `date-fields.spec` (the calendar's words in English and in Filipino, `lang`, axe), `CopyHoursDialog.spec` (the day list), `scripts/eslint-rules.spec.ts` (the locale rule).
+
+Deviations from the plan above:
+
+- **The weekday row of the calendar reads "Mon", not "Mo".** react-day-picker's two-letter names come from date-fns; `Intl` has short ("Mon", "Lun") or narrow ("M") names, and narrow is ambiguous. The row is hidden from assistive technology; each day button names its weekday in full.
+- **Two new English messages** for the calendar's arrows ("Next month", "Previous month"), which were react-day-picker's English "Go to the Next Month".
+- **The picker's `lang`** was found while writing the spec: react-day-picker marks its root with its date-fns locale (`en-US`), which would make a screen reader read Filipino words as English.
+- **The time zone check and the zone offset** (`assertTimeZone`, `formatMomentWithZone`) used `en-US`; they now use `intlLocale()`. The offset reads `GMT+8` in both languages.
+- **The Storybook choice** was planned for 16.3; it came with 16.0 because it costs nothing and lets the work be seen early.
+- **Boot has no unit spec** (it is top-level code in `src/main.tsx`); `localeToStart` is tested, and a manual check in Chromium found a saved `fil` starting in English with `lang="en"` and no errors.
+
+Checks run:
+
+- `npm test`: 210 files, 3,391 tests pass; the Manila pass (`src/lib`, `src/test`) 266.
+- `lint`, `format:check`, `typecheck`, `tokens:check`, `api:check` pass; `i18n:extract` run (1,472 messages; `fil` 1,472 missing, as it should be).
+- `build` passes; the startup JavaScript is 168.8 of 170 kB (+0.4 kB). Storybook builds; axe passes on all 246 stories.
+- Not run: e2e (16.0 changes no screen in English except the calendar's weekday row and arrow names, covered by `date-fields.spec`).
+

@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { intlLocale } from '@/i18n/locale.ts';
 
 // A wall-clock time is what a clock on a branch's wall says: "09:00", no date and no time zone, as the
 // weekly schedules store it. It is never converted. (Instants go through ./index.ts.)
@@ -22,7 +23,7 @@ export function weekdayName(weekday: number): string {
   if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) {
     throw new RangeError('Expected a weekday from 1 (Monday) to 7 (Sunday).');
   }
-  return new Intl.DateTimeFormat('en-PH', { weekday: 'long', timeZone: 'UTC' }).format(
+  return new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', timeZone: 'UTC' }).format(
     new Date(A_MONDAY + (weekday - 1) * DAY_MS),
   );
 }

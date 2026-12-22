@@ -1,3 +1,5 @@
+import { intlLocale } from '@/i18n/locale.ts';
+
 // A plain date is a calendar day with no time and no time zone: "2026-11-21", what a person types into
 // a date field. Nothing here reads the computer's time zone. (Instants, such as appointment times,
 // go through ./index.ts, the only place that converts between UTC and clinic time.)
@@ -95,7 +97,7 @@ export function formatPlainDate({
   const parts = parsePlainDate(date);
   if (!parts) throw new RangeError(`Not a valid date: ${date}`);
   // UTC is only a container here, so the day cannot shift with the computer's zone.
-  return new Intl.DateTimeFormat('en-PH', {
+  return new Intl.DateTimeFormat(intlLocale(), {
     timeZone: 'UTC',
     year: 'numeric',
     month: 'short',
@@ -110,7 +112,7 @@ export function formatPlainDateRange({ from, to }: { from: string; to: string })
   const end = parsePlainDate(to);
   if (!start || !end) throw new RangeError(`Not a valid range: ${from} to ${to}`);
   // UTC is only a container here, so the days cannot shift with the computer's zone.
-  return new Intl.DateTimeFormat('en-PH', {
+  return new Intl.DateTimeFormat(intlLocale(), {
     timeZone: 'UTC',
     year: 'numeric',
     month: 'short',
@@ -137,7 +139,7 @@ export function formatPlainMonth(month: string): string {
   const parts = parsePlainDate(`${month}-01`);
   if (!parts) throw new RangeError(`Not a valid month: ${month}`);
   // UTC is only a container here, so the month cannot shift with the computer's zone.
-  return new Intl.DateTimeFormat('en-PH', {
+  return new Intl.DateTimeFormat(intlLocale(), {
     timeZone: 'UTC',
     year: 'numeric',
     month: 'short',

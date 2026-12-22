@@ -14,6 +14,7 @@ import { cn } from '@/lib/cn.ts';
 
 import { Button } from './button.tsx';
 import { controlClass, Field, type FieldProps } from './field.tsx';
+import { perLocale } from '@/i18n/locale.ts';
 
 type FieldChrome = Pick<FieldProps, 'label' | 'hint' | 'error' | 'optional'>;
 
@@ -159,10 +160,9 @@ export function PasswordField({
   );
 }
 
-const AMOUNT = new Intl.NumberFormat('en-PH', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+const amount = perLocale(
+  (locale) => new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+);
 
 /** `1,250.5` -> 125050 centavos; '' -> null; anything else -> 'invalid'. No floating-point money. */
 function parseAmount(text: string): number | null | 'invalid' {
@@ -193,7 +193,7 @@ export function MoneyField({
   disabled,
 }: MoneyFieldProps) {
   const { t } = useLingui();
-  const [text, setText] = useState(value === null ? '' : AMOUNT.format(value / 100));
+  const [text, setText] = useState(value === null ? '' : amount().format(value / 100));
   const parsed = parseAmount(text);
 
   // A change made elsewhere (a reset, a loaded record) replaces the text; typing never does.
@@ -201,7 +201,7 @@ export function MoneyField({
   if (value !== seenValue) {
     setSeenValue(value);
     if (parsed !== 'invalid' && parsed !== value)
-      setText(value === null ? '' : AMOUNT.format(value / 100));
+      setText(value === null ? '' : amount().format(value / 100));
   }
 
   const message =
@@ -230,7 +230,7 @@ export function MoneyField({
               onChange(next === 'invalid' ? null : next);
             }}
             onBlur={() => {
-              if (parsed !== 'invalid' && parsed !== null) setText(AMOUNT.format(parsed / 100));
+              if (parsed !== 'invalid' && parsed !== null) setText(amount().format(parsed / 100));
             }}
             // eslint-disable-next-line no-restricted-syntax -- clears the ₱ sign placed at left-4
             className={cn(controlClass({ invalid: !!message }), 'pl-10')}

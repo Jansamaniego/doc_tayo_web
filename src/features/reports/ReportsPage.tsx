@@ -30,6 +30,7 @@ import { toCsv } from './csv.ts';
 import { fillGaps, presetPeriod, type Period } from './period.ts';
 import { ReportFilters } from './ReportFilters.tsx';
 import type { GroupBy, ReportSearch } from './report-search.ts';
+import { perLocale } from '@/i18n/locale.ts';
 
 export type { ReportKind };
 
@@ -78,12 +79,14 @@ const REPORTS: Record<ReportKind, Definition> = {
   },
 };
 
-const percent = new Intl.NumberFormat('en-PH', { style: 'percent', maximumFractionDigits: 1 });
+const percent = perLocale(
+  (locale) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }),
+);
 
 function written({ measure, values }: { measure: Measure; values: Values }): string {
   const value = values[measure];
   if (value === null || value === undefined) return '—';
-  return measure === 'noShowRate' ? percent.format(value) : String(value);
+  return measure === 'noShowRate' ? percent().format(value) : String(value);
 }
 
 function useLabels() {
@@ -193,7 +196,7 @@ function Results({
       ...columns.map((measure) => {
         const value = row.values[measure];
         if (value === null || value === undefined) return '';
-        return measure === 'noShowRate' ? percent.format(value) : value;
+        return measure === 'noShowRate' ? percent().format(value) : value;
       }),
     ]);
     saveBlob({

@@ -3308,6 +3308,10 @@ msgstr "Next call coming up"
 msgid "Next day"
 msgstr "Next day"
 
+#: src/design-system/components/date-fields.tsx
+msgid "Next month"
+msgstr "Next month"
+
 #: src/features/appointments/week/WeekViewPage.tsx
 msgid "Next week"
 msgstr "Next week"
@@ -4186,6 +4190,10 @@ msgstr "Previous"
 #: src/features/appointments/day/DayPickerBar.tsx
 msgid "Previous day"
 msgstr "Previous day"
+
+#: src/design-system/components/date-fields.tsx
+msgid "Previous month"
+msgstr "Previous month"
 
 #: src/features/appointments/week/WeekViewPage.tsx
 msgid "Previous week"

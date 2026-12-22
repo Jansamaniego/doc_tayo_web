@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
+import { activateLocale } from '@/i18n/index.ts';
 import { renderWithProviders } from '@/test/render.tsx';
 
 import { CopyHoursDialog } from './CopyHoursDialog.tsx';
@@ -19,6 +20,10 @@ const day = (name: string) => screen.getByRole('checkbox', { name: new RegExp(`^
 const copyButton = () => screen.getByRole('button', { name: 'Copy hours' });
 
 describe('CopyHoursDialog', () => {
+  afterEach(async () => {
+    await activateLocale('en');
+  });
+
   it('offers the six other days, unticked, marking those that have hours', () => {
     setup();
     expect(screen.getByRole('dialog', { name: "Copy Monday's hours" })).toBeInTheDocument();
@@ -44,6 +49,17 @@ describe('CopyHoursDialog', () => {
     await userEvent.click(day('Tuesday'));
     expect(status).toHaveTextContent('Thursday already has hours. They will be replaced.');
     expect(onCopy).not.toHaveBeenCalled();
+  });
+
+  // plans/16-filipino.md 16.0: the list of days follows the language (its sentence is still English
+  // until the Filipino catalogue has it).
+  it('joins the days in the chosen language', async () => {
+    await activateLocale('fil');
+    setup();
+    await userEvent.click(day('Martes'));
+    await userEvent.click(day('Huwebes'));
+    expect(screen.getByRole('status')).toHaveTextContent('Martes at Huwebes');
+    await activateLocale('en');
   });
 
   it('copies to the ticked days, in week order', async () => {

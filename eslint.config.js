@@ -41,6 +41,18 @@ const ACCENT_MESSAGE =
   'No accent or tint colour on a Button: accents are decoration only (plans/17-ui-revamp.md Q12).';
 const BUTTON_CLASS = "JSXOpeningElement[name.name='Button'] JSXAttribute[name.name='className']";
 
+// plans/16-filipino.md 16.0: dates and numbers follow the chosen language, so no formatter names a
+// locale itself. src/i18n/locale.ts is the one place that does.
+const LOCALE_MESSAGE =
+  'No locale written in place: use intlLocale() or perLocale() from src/i18n/locale.ts (plans/16-filipino.md).';
+const LOCALE_SYNTAX = [
+  { selector: String.raw`Literal[value=/^[a-z]{2,3}-[A-Z]{2}$/]`, message: LOCALE_MESSAGE },
+  {
+    selector: String.raw`NewExpression[callee.object.name='Intl'] > Literal:not([value=/^[a-z]{2,3}-[A-Z]{2}$/])`,
+    message: LOCALE_MESSAGE,
+  },
+];
+
 const BASE_SYNTAX = [
   { selector: `${BUTTON_CLASS} Literal[value=/${ACCENT_ON_BUTTON}/]`, message: ACCENT_MESSAGE },
   {
@@ -55,6 +67,7 @@ const BASE_SYNTAX = [
     selector: JSX_TEXT_SELECTOR,
     message: 'No hard-coded text: use <Trans> or t`...` from Lingui (plan.md §5.6.1).',
   },
+  ...LOCALE_SYNTAX,
 ];
 
 // §2.4 of plans/17-ui-revamp.md: a card has one border and no shadow on the page. Shadows belong to
@@ -144,6 +157,17 @@ export default tseslint.config(
   },
   { files: ['src/lib/datetime/**'], rules: { 'no-restricted-imports': 'off' } },
   { files: ['src/lib/zod.ts'], rules: { 'no-restricted-imports': 'off' } },
+  // The one module that names a locale (plans/16-filipino.md 16.0).
+  {
+    files: ['src/i18n/locale.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...BASE_SYNTAX.filter((rule) => !LOCALE_SYNTAX.includes(rule)),
+        ...SPACING_SYNTAX,
+      ],
+    },
+  },
   // The design system is feature-agnostic: no features, no API.
   {
     files: ['src/design-system/**'],

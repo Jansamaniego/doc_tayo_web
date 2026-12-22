@@ -5,6 +5,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/style.css';
 
+import { documentLanguage, perLocale, type Locale } from '@/i18n/locale.ts';
 import { cn } from '@/lib/cn.ts';
 import { MIN_PARTIAL_YEAR, parsePartialDate, partialDateOf } from '@/lib/datetime/partial-date.ts';
 import {
@@ -20,11 +21,10 @@ import {
 import { Button } from './button.tsx';
 import { controlClass } from './field.tsx';
 
-const MONTHS = Array.from({ length: 12 }, (_, index) =>
-  new Intl.DateTimeFormat('en-PH', { month: 'long', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(2026, index, 1)),
-  ),
-);
+const months = perLocale((locale) => {
+  const month = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
+  return Array.from({ length: 12 }, (_, index) => month.format(new Date(Date.UTC(2026, index, 1))));
+});
 
 interface PartsChrome {
   legend: string;
@@ -189,7 +189,7 @@ export function DateField({
                 className={cn(controlClass({ invalid: !!invalid }), 'w-44')}
               >
                 <option value="" />
-                {MONTHS.map((name, index) => (
+                {months().map((name, index) => (
                   <option key={name} value={String(index + 1)}>
                     {name}
                   </option>
@@ -357,7 +357,7 @@ export function PartialDateField({
                 className={cn(controlClass({ invalid: !!invalid }), 'w-44')}
               >
                 <option value="" />
-                {MONTHS.map((month, index) => (
+                {months().map((month, index) => (
                   <option key={month} value={String(index + 1)}>
                     {month}
                   </option>
@@ -394,29 +394,53 @@ export function PartialDateField({
 
 export type DatePickerProps = DateFieldProps;
 
-const DAY_NAME = new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
+const calendarText = perLocale((locale) => {
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
+  return {
+    day: format({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+    monthYear: format({ month: 'long', year: 'numeric' }),
+    weekday: format({ weekday: 'long' }),
+    shortWeekday: format({ weekday: 'short' }),
+  };
 });
+
+/** The calendar's local `Date` is only a container for a calendar day: read it through UTC. */
+const asUtcDay = (date: Date): Date =>
+  new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 
 const CALENDAR_POPOVER =
   'z-50 rounded-lg border border-divider bg-surface p-3 shadow-2 [--rdp-accent-background-color:var(--color-selected)] [--rdp-accent-color:var(--color-primary)] [--rdp-day-height:3rem] [--rdp-day-width:3rem] [--rdp-day_button-height:2.75rem] [--rdp-day_button-width:2.75rem] [--rdp-nav_button-height:2.75rem] [--rdp-nav_button-width:2.75rem] [--rdp-today-color:var(--color-primary)]';
 
 /**
- * A day button shows "25", so its name must say "25" too ("25th" would not match what is seen, and
- * voice control could not press it): "Wednesday, November 25, 2026".
+ * Every word of the calendar in the active language, never react-day-picker's English defaults
+ * (plans/16-filipino.md 16.0). A day button shows "25", so its name must say "25" too ("25th" would
+ * not match what is seen, and voice control could not press it): "Wednesday, November 25, 2026".
  */
-function useDayName() {
-  const { t } = useLingui();
-  return (date: Date, { today, selected }: { today?: boolean; selected?: boolean }): string => {
-    const day = DAY_NAME.format(
-      new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())),
-    );
-    const named = today ? t`Today, ${day}` : day;
-    return selected ? t`${named}, selected` : named;
+function useCalendarText() {
+  const { i18n, t } = useLingui();
+  const text = calendarText();
+  return {
+    // react-day-picker would mark the calendar with its own date-fns locale (en-US).
+    lang: documentLanguage(i18n.locale as Locale),
+    labels: {
+      labelDayButton: (
+        date: Date,
+        { today, selected }: { today?: boolean; selected?: boolean },
+      ) => {
+        const day = text.day.format(asUtcDay(date));
+        const named = today ? t`Today, ${day}` : day;
+        return selected ? t`${named}, selected` : named;
+      },
+      labelNext: () => t`Next month`,
+      labelPrevious: () => t`Previous month`,
+      labelGrid: (date: Date) => text.monthYear.format(asUtcDay(date)),
+      labelWeekday: (date: Date) => text.weekday.format(asUtcDay(date)),
+    },
+    formatters: {
+      formatCaption: (date: Date) => text.monthYear.format(asUtcDay(date)),
+      formatWeekdayName: (date: Date) => text.shortWeekday.format(asUtcDay(date)),
+    },
   };
 }
 
@@ -432,7 +456,7 @@ function outside({ min, max }: { min?: string | undefined; max?: string | undefi
 export function DatePicker(props: DatePickerProps) {
   const { t } = useLingui();
   const [open, setOpen] = useState(false);
-  const dayName = useDayName();
+  const calendar = useCalendarText();
   const selected = parsePlainDate(props.value) ? plainDateToLocalDate(props.value) : undefined;
   return (
     <DateField
@@ -457,7 +481,7 @@ export function DatePicker(props: DatePickerProps) {
             >
               <DayPicker
                 mode="single"
-                labels={{ labelDayButton: dayName }}
+                {...calendar}
                 {...(selected && { selected, defaultMonth: selected })}
                 onSelect={(date) => {
                   if (date) {
@@ -644,7 +668,7 @@ export interface DateRangePickerProps {
  */
 export function DateRangePicker({ legend, value, onChange, min, max }: DateRangePickerProps) {
   const { t } = useLingui();
-  const dayName = useDayName();
+  const calendar = useCalendarText();
   const [open, setOpen] = useState(false);
   /** The start picked on the calendar, while it waits for the end. */
   const [start, setStart] = useState<string | null>(null);
@@ -699,7 +723,7 @@ export function DateRangePicker({ legend, value, onChange, min, max }: DateRange
           >
             <DayPicker
               mode="range"
-              labels={{ labelDayButton: dayName }}
+              {...calendar}
               selected={selected}
               {...(selected.from && { defaultMonth: selected.from })}
               onSelect={(_range, date) => {

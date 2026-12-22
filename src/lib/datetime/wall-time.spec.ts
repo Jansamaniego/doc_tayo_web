@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { activateLocale } from '@/i18n/index.ts';
 
 import { formatWallTime, weekdayName } from './wall-time.ts';
 
@@ -34,5 +36,18 @@ describe('weekdayName (1 = Monday … 7 = Sunday, as the API counts)', () => {
 
   it.each([0, 8, 1.5, -1])('refuses %d', (weekday) => {
     expect(() => weekdayName(weekday)).toThrow(RangeError);
+  });
+});
+
+describe('weekdayName in Filipino (plans/16-filipino.md 16.0)', () => {
+  beforeEach(async () => {
+    await activateLocale('fil');
+  });
+  afterEach(async () => {
+    await activateLocale('en');
+  });
+
+  it('names the days in Filipino', () => {
+    expect([1, 2, 7].map(weekdayName)).toEqual(['Lunes', 'Martes', 'Linggo']);
   });
 });

@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { activateLocale } from '@/i18n/index.ts';
 
 import { todayInZone } from './index.ts';
 import {
@@ -78,5 +80,20 @@ describe('isBeforeStart: an end compared with its start at the coarser precision
     ['2020-05-10', '2020-05-10', false],
   ])('%s before %s: %s', (date, start, before) => {
     expect(isBeforeStart({ date, start })).toBe(before);
+  });
+});
+
+describe('formatPartialDate in Filipino (plans/16-filipino.md 16.0)', () => {
+  beforeEach(async () => {
+    await activateLocale('fil');
+  });
+  afterEach(async () => {
+    await activateLocale('en');
+  });
+
+  it('writes the month in Filipino, as precise as it was entered', () => {
+    expect(formatPartialDate('2018')).toBe('2018');
+    expect(formatPartialDate('2018-12')).toBe('Dis 2018');
+    expect(formatPartialDate('2018-12-05')).toBe('Dis 5, 2018');
   });
 });

@@ -1,4 +1,5 @@
 import { TZDate } from '@date-fns/tz';
+import { intlLocale } from '@/i18n/locale.ts';
 
 // The ONLY module that converts between UTC (the API) and clinic time (the screen).
 // The computer's own time zone must never matter: specs run in New York and in Manila.
@@ -13,7 +14,7 @@ export interface ClinicDateTime {
 function assertTimeZone(timeZone: string): void {
   if (!timeZone) throw new RangeError('A time zone is required.');
   // Throws RangeError for an unknown zone.
-  new Intl.DateTimeFormat('en-US', { timeZone });
+  new Intl.DateTimeFormat(intlLocale(), { timeZone });
 }
 
 const pad = (value: number, length = 2): string => String(value).padStart(length, '0');
@@ -92,8 +93,6 @@ export function isSameDayInZone({
   );
 }
 
-const LOCALE = 'en-PH';
-
 export type DateStyle = 'medium' | 'weekday';
 
 /** `Nov 21, 2026` or `Sat, Nov 21, 2026`: month names, never an ambiguous `11/12/2026`. */
@@ -107,7 +106,7 @@ export function formatDate({
   style: DateStyle;
 }): string {
   assertTimeZone(timeZone);
-  return new Intl.DateTimeFormat(LOCALE, {
+  return new Intl.DateTimeFormat(intlLocale(), {
     timeZone,
     year: 'numeric',
     month: 'short',
@@ -119,7 +118,7 @@ export function formatDate({
 /** `2:30 PM`: 12-hour clock, upper-case AM/PM and a plain space whatever the browser's ICU says. */
 export function formatTime({ iso, timeZone }: { iso: string; timeZone: string }): string {
   assertTimeZone(timeZone);
-  return new Intl.DateTimeFormat(LOCALE, {
+  return new Intl.DateTimeFormat(intlLocale(), {
     timeZone,
     hour: 'numeric',
     minute: '2-digit',
@@ -136,7 +135,7 @@ export function formatTime({ iso, timeZone }: { iso: string; timeZone: string })
  */
 export function formatMomentWithZone({ iso, timeZone }: { iso: string; timeZone: string }): string {
   const offset =
-    new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' })
+    new Intl.DateTimeFormat(intlLocale(), { timeZone, timeZoneName: 'shortOffset' })
       .formatToParts(new Date(iso))
       .find((part) => part.type === 'timeZoneName')
       // ICU versions write UTC as `GMT` or `GMT+0`: always the first.
