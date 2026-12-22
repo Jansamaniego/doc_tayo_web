@@ -551,11 +551,13 @@ describe('the calendar text follows the language', () => {
   it('names the months, the weekdays and the days in Filipino', async () => {
     await activateLocale('fil');
     renderWithProviders(<Harness />);
-    const months = within(screen.getByLabelText('Month')).getAllByRole('option');
+    const months = within(screen.getByLabelText('Buwan')).getAllByRole('option');
     expect(months.map((option) => option.textContent)).toContain('Disyembre');
-    await userEvent.click(screen.getByRole('button', { name: 'Choose on calendar' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Choose a date' });
+    await userEvent.click(screen.getByRole('button', { name: 'Pumili sa kalendaryo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Pumili ng petsa' });
     expect(within(dialog).getByText('Disyembre 2026')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Susunod na buwan' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Nakaraang buwan' })).toBeInTheDocument();
     expect(
       within(dialog).getByRole('columnheader', { name: 'Lunes', hidden: true }),
     ).toHaveTextContent('Lun');

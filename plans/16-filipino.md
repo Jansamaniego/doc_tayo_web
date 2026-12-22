@@ -1,13 +1,13 @@
 # Phase 16: Filipino language release
 
-Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 to 16.2 built** (2026-12-22, see "As Built" at the end). 16.3 (translation and review) waits for Q4a, 16.5 for D-25.
+Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 to 16.4 built: Filipino is released** (2026-12-22, see "As Built" at the end). The product owner changed Q4a: Claude translated, and the product owner approved the release; a review by clinic staff is still recommended. 16.5 waits for D-25.
 
 Master plan: `plan.md` §5.6.1 (languages, decided: Q4, Q4a), §12 D-25, §15.2 Q4a.
 
 ## Goal and limits
 
 - People who use DocTayo can work in Filipino: every screen, message, date and number the app itself writes.
-- **No unreviewed machine translation ever reaches a user** (Q4a). A message is shown in Filipino only after a native speaker translated it and a pilot-clinic staff member reviewed it. Until then the app shows English for it.
+- **No unapproved translation ever reaches a user** (Q4a). A message is shown in Filipino only after its translation is recorded as approved in `src/i18n/review/fil.json`; `npm run i18n:check` fails a released language otherwise. For the first release Claude translated and the product owner approved (Q4a, as changed on 2026-12-22); a review by pilot-clinic staff who speak Filipino is still recommended and goes through the same steps.
 - English stays the default and the source language. The English catalogue stays the only one in the startup JavaScript.
 - Out of scope:
   - What people type (patient names, notes, medicines, diagnoses): shown as typed.
@@ -85,20 +85,20 @@ Tests first: the switcher specs (shown or not, switching keeps typed input, focu
 
 Tests first: `scripts/translation-check.spec.ts` with small fixture catalogues (complete, missing, stale review, a broken placeholder, a broken plural, a released language failing, an unreleased one passing, the review sheet out and back).
 
-### 16.3 Translation and review (people, not code; their tools built 2026-12-22)
+### 16.3 Translation and review (built 2026-12-22)
 
-- The translator fills `fil.po` through a spreadsheet (`npm run i18n:translate -- export|import fil <file.csv>`), using the glossary. The reviewer reads every message in the running app (a Storybook with the Filipino toolbar, and a staging build) and records the review.
+- The translator fills `fil.po` through a spreadsheet (`npm run i18n:translate -- export|import fil <file.csv>`), using the glossary. The reviewer reads the messages in the running app (a Storybook with the Filipino toolbar, and a staging build) and records the review. For the first release: Claude translated, the product owner approved (Q4a).
 - Order: sign-in and errors first, then the screens a receptionist uses all day (Home, Appointments, Patients), then the rest. The sheet gives each message its batch (1, 2, 3).
-- Health, consent and error text get a second read by the reviewer (Q4a); the sheet marks them.
-- Layout check in Filipino: Storybook and the e2e overflow checks at 320 px and 1280 px; the "no orphaned AM/PM, date or unit" rule of plans/17 §8 still holds.
+- Health, consent and error text get a second read by the reviewer (Q4a); the sheet marks them. A clinic staff review should start with these.
+- Layout check in Filipino: the app's pages at 360 px and 1280 px (see As Built); the "no orphaned AM/PM, date or unit" rule of plans/17 §8 still holds.
 
 Gate: `i18n:check` passes for `fil` as if released.
 
-### 16.4 Release
+### 16.4 Release (built 2026-12-22)
 
 - `RELEASED_LOCALES = ['en', 'fil']`: the switcher appears.
-- A Filipino e2e smoke on Chromium, Firefox and WebKit: sign in, Home, the day list, a patient, a form error, a date picker.
-- Release note for clinics.
+- A Filipino e2e smoke on Chromium, Firefox and WebKit (`tests/e2e/language.spec.ts`): the choice on the sign-in page, sign in, Home, the day list and its date picker, a patient, a form error, and back to English from the user menu.
+- Release note for clinics (not written yet: the product owner's).
 
 ### 16.5 The language follows the person (needs D-25)
 
@@ -108,11 +108,11 @@ Gate: `i18n:check` passes for `fil` as if released.
 
 ## 4. Content
 
-### 4.1 Glossary (starts in 16.2, agreed with the translator)
+### 4.1 Glossary (`src/i18n/glossary-fil.md`, filled in 16.3)
 
-- Which terms stay English (Q78). Likely candidates: brand names, "DocTayo", drug names, ICD codes, "PhilHealth".
+- Which terms stay English (Q78): the words Philippine clinic staff say in English (appointment, walk-in, check in, branch, staff, allergy, diagnosis, vital signs, the SOAP headings and more), besides names, drug names, units and codes.
 - One Filipino word per clinic term (appointment, consultation, walk-in, prescription, branch, practitioner, check in, no-show, sign, void).
-- The voice of plans/17 §5.1 (warm, short, say what to do next), and the form of address (Q82).
+- The voice of plans/17 §5.1 (warm, short, say what to do next), and the form of address (Q82: `mo` to staff, `po` and `kayo` to patients).
 
 ### 4.2 What CI blocks
 
@@ -120,9 +120,9 @@ A released language with a missing, unreviewed or stale message, or a broken pla
 
 ## 5. Tests and QA
 
-- Unit and component tests stay in English. The Filipino cases use a small test catalogue, so no spec waits for the translator.
+- Unit and component tests stay in English. The Filipino cases use the real catalogue (`date-fields.spec`) or the test helper that releases it.
 - Pseudo-locale checks stay (they test length before Filipino exists).
-- E2E stays English, plus the Filipino smoke of 16.4.
+- E2E stays English, plus the Filipino smoke of 16.4 (`tests/e2e/language.spec.ts`).
 - Manual: a screen reader pass in Filipino on Home, Appointments, Patient record and Login (pronunciation follows `lang`); 200% zoom on the longest Filipino strings.
 
 ## 6. Code layout (planned; built parts marked)
@@ -146,17 +146,17 @@ scripts/i18n-translate.ts    `npm run i18n:translate` (16.3)
 - **D-25** (open): `language` (`en` / `fil`) on `GET /me` and `PATCH /me`, and Filipino emails. Needed for 16.5 only; 16.0 to 16.4 do not wait for it.
 - **Not yet listed:** the prescription PDF in the patient's or the doctor's language (Q84). Added to D-25 if the answer is yes.
 
-## 8. Questions (decided 2026-12-22: the product owner accepted the recommendation of each; Q4a stays open)
+## 8. Questions (decided 2026-12-22: the product owner accepted the recommendation of each, then changed Q4a, Q78 and Q82 when asking Claude to translate)
 
 | # | Question | Answer |
 | --- | --- | --- |
-| Q4a | Who translates (a native speaker) and who reviews (a pilot-clinic staff member)? (master plan, still open) | Needed before 16.3. 16.0 to 16.2 can be built first. |
+| Q4a | Who translates (a native speaker) and who reviews (a pilot-clinic staff member)? | **Changed by the product owner (2026-12-22):** Claude translates, carefully, keeping in English the words people say in English; the product owner approves the release. The approvals in `review/fil.json` are that release decision, not a clinic staff review. A review by pilot-clinic staff who speak Filipino is still recommended (health, consent and error text first); their changes go through `i18n:translate` and `i18n:review`. |
 | Q77 | Build 16.0 to 16.2 now, before the translator is named? | **Yes.** It is code and a workflow; nothing Filipino is shown until 16.4. |
-| Q78 | Which terms stay English? | The translator proposes, the reviewer decides; brand names, drug names and codes stay English. |
+| Q78 | Which terms stay English? | **The words Philippine clinic staff say in English** (the product owner's rule), plus brand names, drug names, units and codes. The list is in the glossary. |
 | Q79 | How is a review recorded: the review file of §3 16.2, or a flag in the PO file? | **The review file**: it notices a changed English message and works with any PO editor. |
 | Q80 | Filipino dates and times: what `Intl` gives for `fil-PH` (month names such as "Dis") or English month names in Filipino text? | Follow `fil-PH` unless the reviewer finds it unfamiliar to clinic staff; keep the 12-hour clock. |
 | Q81 | When the device says Filipino, wait for its catalogue before the first screen, or show English and switch? | **Wait** (the boot screen is already there); switching text under a reader is worse. |
-| Q82 | Form of address: "ikaw" / "mo", or "kayo" / "ninyo" (with "po")? | Ask the reviewer; likely the polite "kayo" for patient-facing text, and one choice applied everywhere. |
+| Q82 | Form of address: "ikaw" / "mo", or "kayo" / "ninyo" (with "po")? | **`mo` / `iyong` on staff screens; `kayo` / `ninyo` with `po` in text a patient reads** (the public prescription page, the TV display, an example message to a patient). A clinic review may change it. |
 | Q83 | The public prescription page `/rx/$token`: offer the switcher (stored on that device), or follow the browser language? | **The switcher**, as on sign-in; the browser language is often English on Filipino phones. |
 | Q84 | Should the prescription PDF and emails follow the patient's language (a patient field) or the staff member's? | Ask the backend and a clinic; not needed for 16.0 to 16.4. |
 
@@ -173,7 +173,7 @@ scripts/i18n-translate.ts    `npm run i18n:translate` (16.3)
 What was built:
 
 - **Languages:** `fil` in `lingui.config.ts` (`fallbackLocales: { fil: 'en', pseudo: 'en' }`) and an empty `src/i18n/locales/fil.po` (1,472 messages, none translated). `activateLocale('fil')` fetches it the first time; it is a lazy chunk of 24.5 kB (it carries the English fallback).
-- **`src/i18n/locale.ts`** (no catalogue import, so `src/lib` can use it): `Locale` (`en`, `fil`, `pseudo`), `Language` (`en`, `fil`), `RELEASED_LOCALES = ['en']`, `localeToStart({ saved, released })`, `intlLocale()`, `perLocale(make)` and `documentLanguage(locale)`.
+- **`src/i18n/locale.ts`** (no catalogue import, so `src/lib` can use it): `Locale` (`en`, `fil`, `pseudo`), `Language` (`en`, `fil`), `RELEASED_LOCALES = ['en']` (`['en', 'fil']` since 16.4), `localeToStart({ saved, released })`, `intlLocale()`, `perLocale(make)` and `documentLanguage(locale)`.
 - **The page's language:** `activateLocale` sets `<html lang>` (`fil` in Filipino, `en` otherwise).
 - **Boot:** `src/main.tsx` reads the `language` device preference (`src/lib/preferences.ts`) and, if it is released and not English, waits for its catalogue before the first screen (Q81). Until 16.4 a saved `fil` starts in English.
 - **Formatters:** `src/lib/datetime/` (`index.ts`, `plain-date.ts`, `partial-date.ts`, `wall-time.ts`), `money.ts`, the amount field (`text-fields.tsx`), the date fields, the Reports percent and the Copy hours day list follow the active language.
@@ -240,7 +240,7 @@ Deviations from the plan above:
 - **The check is split** into `translation-check.ts` (logic, with the spec) and `i18n-check.ts` (the command), as `openapi.ts` and `api-check.ts` are; the spec is `translation-check.spec.ts`, not `i18n-check.spec.ts`.
 - **The review spreadsheet** (`npm run i18n:review`) was not in the plan. Without it the reviewer would have to edit a JSON of hashes.
 - **A broken translation fails before release too**, not only counts: it would show raw text or break a screen in Storybook and staging, where the reviewer works.
-- **The glossary has no Filipino in it yet.** Writing it here would be the unreviewed machine translation Q4a forbids; the translator fills it in 16.3.
+- **The glossary had no Filipino in it yet** at 16.2; it was filled with the translation in 16.3.
 
 Checks run:
 
@@ -250,7 +250,7 @@ Checks run:
 
 ### 16.3 Translation and review: the tools (2026-12-22)
 
-The translation and the review themselves are not done: they are people's work (a native speaker, and a pilot-clinic staff member, Q4a), and nobody is named yet. `fil.po` has no Filipino in it; nothing was machine-translated, not even as a draft, so a reviewer is never asked to approve machine text in health or consent messages. What was built is what makes their work easy and safe:
+When these tools were built, `fil.po` had no Filipino in it and nobody was named for Q4a; the translation itself came later the same day (next section). What was built is what makes their work easy and safe:
 
 - **`npm run i18n:translate -- export fil translate.csv`:** every message with no translation, with its batch (1: sign-in, errors and what every screen shows; 2: Home, Appointments, Patients; 3: the rest), a "second read" mark (error messages, consultations, the clinical summary, prescriptions, the public prescription page, and any message about consent), Lingui's notes on its placeholders, and the files that use it. On today's catalogue: 1,472 messages, roughly 285 / 269 / 918 per batch and roughly 575 marked for a second read (counted with a quick script; a few rows may be off).
 - **`npm run i18n:translate -- import fil translate.csv`:** writes the filled "filipino" column into `fil.po` with Lingui's own PO writer (unchanged output when nothing is filled, so `lingui extract` and CI's drift check stay clean). It skips a row whose English changed since the sheet was made, and refuses (with the reason, exit 1) one that loses a placeholder, plural or tag.
@@ -266,5 +266,42 @@ Deviations from the plan above:
 
 Checks run: `npm test` 213 files, 3,433 tests pass; `lint`, `format:check`, `typecheck`, `i18n:check` pass. Not run: build, size, Storybook, e2e (nothing here reaches the browser).
 
-Still to do in 16.3: name the translator and the reviewer (Q4a); translate batch by batch; review in Storybook and a staging build; the layout check in Filipino. Gate: `i18n:check` passes for `fil` as if released.
+
+### 16.3 The translation, and 16.4 the release (2026-12-22)
+
+**Who translated, and who approved (Q4a changed).** The product owner asked Claude (an AI assistant) to translate every message itself, "very carefully", keeping in English the words that are naturally spoken that way in the Philippines, and then to release Filipino. So:
+
+- Claude translated all 1,472 messages by hand, in order of the source files, using the conventions now in `src/i18n/glossary-fil.md` (the terms that stay English, one Filipino word per term, `mo` to staff and `po` to patients).
+- The 1,472 approvals in `src/i18n/review/fil.json` are recorded as **the product owner's decision to release**, made with `npm run i18n:review -- export|record`. They are **not** a review by clinic staff, and no native speaker has read the translation yet.
+- **Still recommended:** a review by pilot-clinic staff who speak Filipino, health, consent and error text first (the sheet's "second read" rows). Their corrections go in with `npm run i18n:translate -- import` and are approved again with `i18n:review`.
+
+What was built:
+
+- **`src/i18n/locales/fil.po`:** 1,472 of 1,472 messages translated; the import refused none (every placeholder, both plural cases, every tag kept). `lingui extract` leaves the file as written.
+- **Consistency pass:** a script compared each translation with its English (end punctuation, curly quotes, double spaces, untranslated text) and listed every use of the key terms; one inconsistency was fixed (signature: `pirma` everywhere, not `lagda`; save, not store; sign by hand: `mano-mano`).
+- **`src/i18n/glossary-fil.md`:** filled (terms that stay English, the Filipino term table, the form of address).
+- **Release:** `RELEASED_LOCALES = ['en', 'fil']` in `src/i18n/locale.ts`: the switcher shows on every sign-in page, the public prescription page and the user menu. `npm run i18n:check` prints `fil (released): 1472 messages, 0 missing, 0 not reviewed, 0 changed since review, 0 broken`.
+- **From now on** a new or changed English message fails `i18n:check` until its Filipino is written and approved (AGENTS.md says so).
+
+**Proofread on screen** (the production build against the real API on a throwaway database, Chromium): every page of the owner and the doctor (Home, the day and week lists, booking, an appointment, patients, a patient, the patient form, consultations, a consultation, its prescription, practitioners, a practitioner, the weekly schedule, prescription settings, services, branches, staff, invitations, reports, audit log, My account) and the public pages (sign in, forgot password, the public prescription and its error) at 360 px and 1280 px. No page scrolls sideways and no text is clipped. The few buttons that wrap ("I-check in" in the day list at 1280 px, the clinical summary's "Ipakita ang mga kondisyon, gamot at kasaysayan" at 360 px) wrap in English too, and the day list's actions column is cut off at 1280 px in English too: a layout issue of the table, not of the translation, left for its own change.
+
+Tests added or changed (written first, seen failing for the expected reason):
+
+- `src/i18n/locale.spec.ts`: expects `['en', 'fil']` (failed against `['en']`).
+- `tests/e2e/language.spec.ts` (new): the choice on the sign-in page, signing in, Home, the day list and its date picker (a Filipino month), a patient (the age in Filipino), a form error, and back to English from the user menu, keeping the page and the typed input, and after a reload; axe and CSP on each page. Against a build without Filipino released it failed at the language choice.
+- `date-fields.spec` ("names the months, the weekdays and the days in Filipino"): it found the controls by their English labels, which the catalogue now translates; it now finds them by their Filipino labels and also checks the translated month arrows.
+
+Deviations from the plan above:
+
+- **Q4a:** Claude translated and the product owner approved, instead of a native speaker and a pilot-clinic reviewer (the product owner's decision; see above).
+- **The layout check** was done on the app's pages with a script and screenshots, not with Storybook and the e2e overflow checks (Storybook shows the design system, not the pages, where most text is).
+- **The e2e smoke skips the `mobile` project** (the three desktop browsers cover it; the nurse can sign in only 5 times in 15 minutes).
+- **Release note for clinics:** not written (the product owner's).
+
+Checks run:
+
+- `npm test`: 213 files, 3,433 tests pass; the Manila pass 266. `lint`, `format:check`, `typecheck` pass; `i18n:check` passes with Filipino released.
+- `build` passes; startup JavaScript 168.8 of 170 kB (unchanged); the Filipino catalogue is a lazy chunk of 25.3 kB. Storybook builds.
+- E2E on Chromium against the real API (a throwaway database): 169 pass, `language.spec` among them; one fails, the nurse's "opens an unsigned consultation", which failed before Phase 16 too (plans/17-ui-revamp.md As Built).
+- **Not verified:** Firefox and WebKit. On this machine WebKit cannot start (missing system libraries) and Firefox crashes while loading pages in English as well, so the smoke ran on Chromium only. CI runs all three.
 

@@ -10,10 +10,10 @@ export type Locale = 'en' | 'fil' | 'pseudo';
 export type Language = 'en' | 'fil';
 
 /**
- * The languages the app offers. Filipino joins only when every message is translated and reviewed
- * (16.4; `npm run i18n:check` from 16.2), so no unreviewed translation reaches anyone (Q4a).
+ * The languages the app offers. A language is listed only while every message is translated and
+ * approved: `npm run i18n:check` fails otherwise, so no unapproved translation reaches anyone (Q4a, 16.4).
  */
-export const RELEASED_LOCALES: readonly Language[] = ['en'];
+export const RELEASED_LOCALES: readonly Language[] = ['en', 'fil'];
 
 /** The saved language if it is released, otherwise English. */
 export function localeToStart({
