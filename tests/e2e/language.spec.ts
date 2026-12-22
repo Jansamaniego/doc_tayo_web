@@ -7,8 +7,9 @@ import {
   test,
   watchCsp,
 } from './fixtures/test.ts';
+import { RELEASED_LOCALES } from '../../src/i18n/locale.ts';
 
-// Filipino is released (plans/16-filipino.md 16.4): a smoke pass in Filipino against the real API on
+// While Filipino is released (plans/16-filipino.md 16.4; withdrawn for now, so this skips): a smoke pass in Filipino against the real API on
 // each desktop browser. Choosing it on the sign-in page, signing in, Home, the day list and its date
 // picker, a patient, a form error, and back to English from the user menu. The nurse signs in once per
 // browser (the API allows 5 sign-ins an account in 15 minutes; one other spec signs her in).
@@ -21,6 +22,7 @@ test('works in Filipino from the sign-in page to the user menu, and switches bac
   baseURL,
 }, testInfo) => {
   test.skip(testInfo.project.name === 'mobile', 'the three desktop browsers cover it');
+  test.skip(!RELEASED_LOCALES.includes('fil'), 'Filipino is not released (plans/16-filipino.md)');
   const context = await browser.newContext(baseURL ? { baseURL } : {});
   const page = await context.newPage();
   await watchCsp(page);

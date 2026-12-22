@@ -12,8 +12,9 @@ export type Language = 'en' | 'fil';
 /**
  * The languages the app offers. A language is listed only while every message is translated and
  * approved: `npm run i18n:check` fails otherwise, so no unapproved translation reaches anyone (Q4a, 16.4).
+ * Filipino is translated but withdrawn for now (the product owner, 2026-12-22): English only, no switcher.
  */
-export const RELEASED_LOCALES: readonly Language[] = ['en', 'fil'];
+export const RELEASED_LOCALES: readonly Language[] = ['en'];
 
 /** The saved language if it is released, otherwise English. */
 export function localeToStart({

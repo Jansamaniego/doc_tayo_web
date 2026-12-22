@@ -1,6 +1,6 @@
 # Phase 16: Filipino language release
 
-Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 to 16.4 built: Filipino is released** (2026-12-22, see "As Built" at the end). The product owner changed Q4a: Claude translated, and the product owner approved the release; a review by clinic staff is still recommended. 16.5 waits for D-25.
+Status: **approved** (2026-12-22) with the recommended answers to Q77 to Q84 (§8). **16.0 to 16.4 built; Filipino released, then withdrawn the same day** (2026-12-22, see "As Built" at the end). The product owner changed Q4a: Claude translated and the product owner approved the release, then, reading it, withdrew Filipino: the app shows English only and no switcher until the translation is reviewed by clinic staff. 16.5 waits for D-25.
 
 Master plan: `plan.md` §5.6.1 (languages, decided: Q4, Q4a), §12 D-25, §15.2 Q4a.
 
@@ -94,9 +94,9 @@ Tests first: `scripts/translation-check.spec.ts` with small fixture catalogues (
 
 Gate: `i18n:check` passes for `fil` as if released.
 
-### 16.4 Release (built 2026-12-22)
+### 16.4 Release (built 2026-12-22, withdrawn the same day)
 
-- `RELEASED_LOCALES = ['en', 'fil']`: the switcher appears.
+- `RELEASED_LOCALES = ['en', 'fil']`: the switcher appears. **Withdrawn:** back to `['en']` until the translation is reviewed (see As Built).
 - A Filipino e2e smoke on Chromium, Firefox and WebKit (`tests/e2e/language.spec.ts`): the choice on the sign-in page, sign in, Home, the day list and its date picker, a patient, a form error, and back to English from the user menu.
 - Release note for clinics (not written yet: the product owner's).
 
@@ -122,7 +122,7 @@ A released language with a missing, unreviewed or stale message, or a broken pla
 
 - Unit and component tests stay in English. The Filipino cases use the real catalogue (`date-fields.spec`) or the test helper that releases it.
 - Pseudo-locale checks stay (they test length before Filipino exists).
-- E2E stays English, plus the Filipino smoke of 16.4 (`tests/e2e/language.spec.ts`).
+- E2E stays English, plus the Filipino smoke of 16.4 (`tests/e2e/language.spec.ts`), which skips while Filipino is not released.
 - Manual: a screen reader pass in Filipino on Home, Appointments, Patient record and Login (pronunciation follows `lang`); 200% zoom on the longest Filipino strings.
 
 ## 6. Code layout (planned; built parts marked)
@@ -305,3 +305,13 @@ Checks run:
 - E2E on Chromium against the real API (a throwaway database): 169 pass, `language.spec` among them; one fails, the nurse's "opens an unsigned consultation", which failed before Phase 16 too (plans/17-ui-revamp.md As Built).
 - **Not verified:** Firefox and WebKit. On this machine WebKit cannot start (missing system libraries) and Firefox crashes while loading pages in English as well, so the smoke ran on Chromium only. CI runs all three.
 
+### 16.4 withdrawn (2026-12-22)
+
+After reading the translation in the app, the product owner found it unnatural ("so funny") and asked to hide the language choice and show English only. So:
+
+- `RELEASED_LOCALES` is `['en']` again: no switcher on the sign-in pages, the public prescription page or the user menu, and a device that saved `fil` starts in English (`localeToStart`).
+- **Kept:** the translated `fil.po`, the approvals in `review/fil.json`, the glossary and the tools, so a review by clinic staff who speak Filipino can correct it and release it again by putting `'fil'` back in the list. The approvals were the product owner's release decision; a reviewer should treat every row as unreviewed.
+- `npm run i18n:check` passes with `fil (not released)`; new messages no longer need Filipino before CI passes.
+- `tests/e2e/language.spec.ts` stays and skips while Filipino is not released.
+
+Tests: `src/i18n/locale.spec.ts` expects `['en']` again (seen failing against `['en', 'fil']`). Checks run: `npm test` 213 files, 3,433 tests pass; `lint`, `typecheck`, `format:check`, `i18n:check` pass; `language.spec` skips on Chromium.

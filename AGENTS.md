@@ -83,12 +83,12 @@ tests/e2e/          Playwright, <feature>.spec.ts
   Query keys for clinic data start with the active clinic id (`useActiveTenantId()`; a list that keeps the previous page while loading must do so only within the same clinic); platform admin data (`/admin/*`) starts with `'admin'`. All API failures are thrown as `ApiError`. A `4xx` is not retried.
   The client sends `X-Expected-Tenant-Id` itself. A form on its own page keeps what it first read in state, so a clinic switch in another tab (which reloads the queries) neither removes it nor mixes in the other clinic's data. What a form's pickers read is held with `useKeptForClinic()` for the same reason. A form that saves clinic data passes the clinic it was opened in (`useOpenedClinic()` from `src/lib/opened-clinic.tsx`, then `headers: requestHeaders({ tenantId })`), and a creating request goes through `createIdempotentAction()` (`src/api/idempotency.ts`, one instance per open form) with `requestHeaders({ idempotencyKey })`.
   Branch on `error.code`, never on `error.message`; user text comes from `src/api/error-messages.ts`.
-- **Language:** English and Filipino are released (`RELEASED_LOCALES`). The choice comes from `useLanguageChoice()`
-  (`src/features/language/`), hidden while only one language is released. A switch re-renders what reads Lingui;
+- **Language:** only English is released (`RELEASED_LOCALES`); Filipino is translated but withdrawn until a clinic
+  review. The choice comes from `useLanguageChoice()` (`src/features/language/`), hidden while only one language is released. A switch re-renders what reads Lingui;
   the router's matches are memoised, so a page reads Lingui (its translated title) and nothing formats a date or
-  number inside `useMemo`/`memo`. A spec sets the released languages with `src/test/released-languages.ts`. A new
-  or changed message needs its Filipino (`i18n:translate`, words from `src/i18n/glossary-fil.md`) and an approval
-  (`i18n:review`) before `npm run i18n:check` passes.
+  number inside `useMemo`/`memo`. A spec sets the released languages with `src/test/released-languages.ts`. While a
+  language is released, a new or changed message needs its translation (`i18n:translate`, words from
+  `src/i18n/glossary-fil.md`) and an approval (`i18n:review`) before `npm run i18n:check` passes.
 - **Time and money:** the API speaks UTC. Convert only through `src/lib/datetime`; the time zone is always an
   explicit argument, never the computer's. Never write an amount as a float. The one exception is the public
   `/rx/` page, which has no clinic: it names the device's zone (`deviceTimeZone()`, `formatMomentWithZone`).

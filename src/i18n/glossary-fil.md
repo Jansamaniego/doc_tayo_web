@@ -2,8 +2,8 @@
 
 For the translator and the reviewer of `locales/fil.po` (plans/16-filipino.md §4.1, 16.3). It keeps one
 word for each clinic term across every screen. The first release was translated by Claude (an AI
-assistant) at the product owner's request and approved for release by the product owner (16.4); a review by
-clinic staff who speak Filipino is still recommended, and their changes go through the steps below.
+assistant) at the product owner's request and approved for release by the product owner (16.4), then withdrawn the same day; a review by
+clinic staff who speak Filipino is needed before it is released again, and their changes go through the steps below.
 
 ## Terms that stay in English
 

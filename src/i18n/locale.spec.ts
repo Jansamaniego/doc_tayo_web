@@ -8,9 +8,9 @@ afterEach(async () => {
 });
 
 describe('released languages (plans/16-filipino.md 16.0)', () => {
-  // Filipino was released in 16.4, once every message was translated and approved (npm run i18n:check).
-  it('offers English and Filipino', () => {
-    expect(RELEASED_LOCALES).toEqual(['en', 'fil']);
+  // Filipino was released in 16.4, then withdrawn by the product owner: English only until a clinic review.
+  it('offers English only', () => {
+    expect(RELEASED_LOCALES).toEqual(['en']);
   });
 
   it('starts in the saved language only when it is released', () => {
